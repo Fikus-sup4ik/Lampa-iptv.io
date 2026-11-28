@@ -1,5 +1,5 @@
 /*!
- * ZORIO v6.1.1 — IPTV Engine 2.0 (User Playlists, SourceResolver, ErrorHandler, StreamHealthChecker, SmartCache & Dedicated Player)
+ * ZORIO v6.2.0 — IPTV Engine 2.0 (User Playlists, SourceResolver, ErrorHandler, StreamHealthChecker, SmartCache & Dedicated Player)
  * Built from modular source tree (src/, css/, templates/)
  * ES5-compatible for Smart TV (WebOS, Tizen), Android TV, Desktop & Mobile
  * License: MIT
@@ -12,7 +12,7 @@
     if (typeof document !== "undefined" && !document.getElementById("zorio-styles")) {
         var style = document.createElement("style");
         style.id = "zorio-styles";
-        style.textContent = "/* css/theme.css */\n/* ==========================================================================\n * ZORIO — Visual Theme Tokens (Dark Graphite + Bright Turquoise Glow)\n * ========================================================================== */\n\n:root {\n    --zorio-bg-deep: #080b10;\n    --zorio-bg-graphite: #0e131a;\n    --zorio-bg-elevated: rgba(19, 25, 34, 0.90);\n    --zorio-bg-glass: rgba(15, 20, 28, 0.84);\n    --zorio-bg-card: rgba(23, 30, 41, 0.78);\n    --zorio-bg-card-hover: rgba(30, 42, 56, 0.94);\n\n    --zorio-accent: #18e0d2;\n    --zorio-accent-bright: #49fff2;\n    --zorio-accent-deep: #09999c;\n    --zorio-accent-soft: rgba(24, 224, 210, 0.16);\n    --zorio-accent-glow: rgba(24, 224, 210, 0.48);\n\n    --zorio-text-primary: #f5f9fc;\n    --zorio-text-secondary: #b4c3cf;\n    --zorio-text-muted: #768899;\n    --zorio-text-on-accent: #041619;\n\n    --zorio-border: rgba(164, 186, 204, 0.14);\n    --zorio-border-strong: rgba(24, 224, 210, 0.58);\n\n    --zorio-live: #ff4757;\n    --zorio-success: #2ed573;\n    --zorio-warning: #ffa502;\n    --zorio-danger: #ff5c6c;\n    --zorio-fav: #ffd32a;\n\n    --zorio-radius-sm: 8px;\n    --zorio-radius-md: 14px;\n    --zorio-radius-lg: 20px;\n\n    --zorio-shadow-lg: 0 20px 52px rgba(0, 0, 0, 0.62);\n    --zorio-shadow-focus: 0 0 0 2px var(--zorio-accent-bright), 0 0 24px var(--zorio-accent-glow);\n\n    --zorio-font: \"Segoe UI\", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;\n}\n\n.zorio-root {\n    position: relative;\n    width: 100%;\n    min-height: 100vh;\n    background:\n        radial-gradient(circle at 8% 8%, rgba(24, 224, 210, 0.16) 0%, rgba(8, 11, 16, 0) 36%),\n        radial-gradient(circle at 92% 92%, rgba(24, 224, 210, 0.18) 0%, rgba(8, 11, 16, 0) 40%),\n        linear-gradient(155deg, var(--zorio-bg-deep) 0%, var(--zorio-bg-graphite) 100%);\n    color: var(--zorio-text-primary);\n    font-family: var(--zorio-font);\n    box-sizing: border-box;\n    overflow: hidden;\n}\n\n.zorio-root *,\n.zorio-root *::before,\n.zorio-root *::after {\n    box-sizing: border-box;\n}\n\n.zorio-root.zorio-compact {\n    font-size: 0.92em;\n}\n\n\n/* css/layout.css */\n/* ==========================================================================\n * ZORIO — Layout, Top Filter Bar, Two-Zone TV & Playlists Manager\n * ========================================================================== */\n\n.zorio-shell {\n    display: flex;\n    flex-direction: column;\n    height: 100vh;\n    width: 100%;\n    padding: 1.05em 1.75em 1.2em;\n    gap: 1em;\n}\n\n/* --- Splash Screen --- */\n.zorio-splash {\n    position: fixed;\n    inset: 0;\n    z-index: 9500;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 1.1em;\n    background:\n        radial-gradient(circle at 12% 10%, rgba(45, 245, 231, 0.24) 0%, rgba(8, 11, 16, 0) 40%),\n        radial-gradient(circle at 88% 90%, rgba(24, 224, 210, 0.28) 0%, rgba(8, 11, 16, 0) 42%),\n        linear-gradient(150deg, #070a0f 0%, #0e141d 100%);\n    transition: opacity 0.42s ease, transform 0.42s ease;\n}\n\n.zorio-splash.is-leaving {\n    opacity: 0;\n    transform: scale(1.03);\n    pointer-events: none;\n}\n\n.zorio-splash__logo {\n    display: flex;\n    align-items: center;\n    gap: 0.9em;\n    filter: drop-shadow(0 0 26px rgba(24, 224, 210, 0.42));\n}\n\n.zorio-splash__sub {\n    font-size: 0.94em;\n    letter-spacing: 0.22em;\n    text-transform: uppercase;\n    color: var(--zorio-text-secondary);\n}\n\n/* --- Top Header with Horizontal Channel Filters --- */\n.zorio-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1.1em;\n    padding: 0.62em 1.05em;\n    background: var(--zorio-bg-glass);\n    border: 1px solid var(--zorio-border);\n    border-radius: var(--zorio-radius-lg);\n    backdrop-filter: blur(16px);\n    -webkit-backdrop-filter: blur(16px);\n    flex-shrink: 0;\n}\n\n.zorio-brand {\n    display: flex;\n    align-items: center;\n    gap: 0.55em;\n    flex-shrink: 0;\n    padding-right: 0.35em;\n}\n\n.zorio-brand__svg {\n    height: 2.15em;\n    width: auto;\n    display: block;\n    filter: drop-shadow(0 0 12px rgba(24, 224, 210, 0.35));\n}\n\n.zorio-filters {\n    display: flex;\n    align-items: center;\n    gap: 0.42em;\n    flex: 1;\n    overflow-x: auto;\n    scrollbar-width: none;\n    padding: 0.15em 0.1em;\n}\n\n.zorio-filters::-webkit-scrollbar {\n    display: none;\n}\n\n.zorio-filter-item {\n    position: relative;\n    display: inline-flex;\n    align-items: center;\n    gap: 0.42em;\n    padding: 0.52em 0.95em;\n    border-radius: 11px;\n    font-size: 0.92em;\n    font-weight: 700;\n    color: var(--zorio-text-secondary);\n    background: rgba(255, 255, 255, 0.03);\n    border: 1px solid transparent;\n    white-space: nowrap;\n    cursor: pointer;\n    transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;\n}\n\n.zorio-filter-item:hover {\n    color: var(--zorio-text-primary);\n    background: rgba(255, 255, 255, 0.07);\n}\n\n.zorio-filter-item.is-active {\n    color: var(--zorio-accent-bright);\n    background: var(--zorio-accent-soft);\n    border-color: var(--zorio-border-strong);\n    box-shadow: 0 0 18px rgba(24, 224, 210, 0.22);\n}\n\n.zorio-filter-item.zorio-focus {\n    background: linear-gradient(135deg, var(--zorio-accent-bright), var(--zorio-accent-deep));\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n    transform: translateY(-1px) scale(1.03);\n}\n\n.zorio-filter-item__count {\n    font-size: 0.8em;\n    font-weight: 800;\n    padding: 0.1em 0.45em;\n    border-radius: 999px;\n    background: rgba(0, 0, 0, 0.28);\n    color: inherit;\n    opacity: 0.88;\n}\n\n.zorio-header__tools {\n    display: flex;\n    align-items: center;\n    gap: 0.48em;\n    flex-shrink: 0;\n}\n\n.zorio-tool-btn {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.4em;\n    padding: 0.5em 0.82em;\n    border-radius: 10px;\n    background: rgba(255, 255, 255, 0.06);\n    border: 1px solid var(--zorio-border);\n    color: var(--zorio-text-primary);\n    font-size: 0.86em;\n    font-weight: 600;\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.zorio-tool-btn:hover {\n    background: rgba(255, 255, 255, 0.12);\n}\n\n.zorio-tool-btn.is-active {\n    color: var(--zorio-accent-bright);\n    border-color: var(--zorio-border-strong);\n    background: var(--zorio-accent-soft);\n}\n\n.zorio-tool-btn.zorio-focus {\n    background: var(--zorio-accent);\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n}\n\n.zorio-clock {\n    font-size: 1.02em;\n    font-weight: 700;\n    color: var(--zorio-text-secondary);\n    padding-left: 0.35em;\n    min-width: 3.3em;\n    text-align: right;\n}\n\n/* --- Main Stage --- */\n.zorio-stage {\n    flex: 1;\n    min-height: 0;\n    position: relative;\n    overflow: hidden;\n}\n\n/* --- Two-Zone TV Layout --- */\n.zorio-tv {\n    display: flex;\n    gap: 1.25em;\n    height: 100%;\n    min-height: 0;\n}\n\n.zorio-tv__left {\n    width: 46%;\n    min-width: 340px;\n    max-width: 620px;\n    display: flex;\n    flex-direction: column;\n    gap: 0.65em;\n    min-height: 0;\n}\n\n.zorio-tv__right {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.85em;\n    min-height: 0;\n}\n\n.zorio-list-meta {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.6em;\n    padding: 0 0.25em;\n    font-size: 0.84em;\n    color: var(--zorio-text-muted);\n    flex-shrink: 0;\n}\n\n.zorio-list-meta__playlist {\n    color: var(--zorio-accent-bright);\n    font-weight: 600;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n/* Channel List */\n.zorio-channels {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    display: flex;\n    flex-direction: column;\n    gap: 0.48em;\n    padding: 0.2em 0.35em 0.6em 0.15em;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(24, 224, 210, 0.38) transparent;\n}\n\n.zorio-channel {\n    display: flex;\n    align-items: center;\n    gap: 0.78em;\n    padding: 0.62em 0.85em;\n    border-radius: var(--zorio-radius-md);\n    background: var(--zorio-bg-card);\n    border: 1px solid var(--zorio-border);\n    cursor: pointer;\n    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;\n    flex-shrink: 0;\n}\n\n.zorio-channel:hover {\n    background: var(--zorio-bg-card-hover);\n}\n\n.zorio-channel.is-selected {\n    background: rgba(24, 224, 210, 0.14);\n    border-color: rgba(24, 224, 210, 0.52);\n}\n\n.zorio-channel.zorio-focus {\n    background: linear-gradient(90deg, rgba(24, 224, 210, 0.28) 0%, rgba(16, 44, 54, 0.94) 100%);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n    transform: translateX(4px);\n}\n\n.zorio-channel.is-offline {\n    opacity: 0.64;\n    border-color: rgba(255, 92, 108, 0.28);\n}\n\n.zorio-channel.is-offline .zorio-channel__epg {\n    color: var(--zorio-danger);\n}\n\n.zorio-channel__num {\n    width: 2.35em;\n    text-align: center;\n    font-size: 0.92em;\n    font-weight: 800;\n    color: var(--zorio-text-muted);\n    flex-shrink: 0;\n}\n\n.zorio-channel.is-selected .zorio-channel__num,\n.zorio-channel.zorio-focus .zorio-channel__num {\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-channel__logo {\n    width: 3.1em;\n    height: 2.25em;\n    border-radius: 8px;\n    background: rgba(255, 255, 255, 0.08);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    overflow: hidden;\n    flex-shrink: 0;\n    padding: 0.2em;\n}\n\n.zorio-channel__logo img {\n    max-width: 100%;\n    max-height: 100%;\n    object-fit: contain;\n    display: block;\n}\n\n.zorio-channel__logo-fallback {\n    font-size: 0.78em;\n    font-weight: 800;\n    color: var(--zorio-accent-bright);\n    letter-spacing: 0.04em;\n}\n\n.zorio-channel__info {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.18em;\n}\n\n.zorio-channel__title-row {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n    min-width: 0;\n}\n\n.zorio-channel__name {\n    font-size: 0.98em;\n    font-weight: 700;\n    color: var(--zorio-text-primary);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n\n.zorio-res-badge {\n    padding: 0.1em 0.42em;\n    border-radius: 5px;\n    background: rgba(24, 224, 210, 0.16);\n    border: 1px solid rgba(24, 224, 210, 0.42);\n    color: var(--zorio-accent-bright);\n    font-size: 0.68em;\n    font-weight: 800;\n    letter-spacing: 0.04em;\n    flex-shrink: 0;\n}\n\n.zorio-channel__epg {\n    font-size: 0.8em;\n    color: var(--zorio-text-secondary);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n\n.zorio-channel__badges {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n    flex-shrink: 0;\n}\n\n.zorio-playing-eq {\n    display: none;\n    align-items: flex-end;\n    gap: 2px;\n    height: 14px;\n}\n\n.zorio-channel.is-playing .zorio-playing-eq {\n    display: inline-flex;\n}\n\n.zorio-playing-eq span {\n    width: 3px;\n    border-radius: 2px;\n    background: var(--zorio-accent-bright);\n}\n\n.zorio-fav-btn {\n    width: 2em;\n    height: 2em;\n    border-radius: 8px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--zorio-text-muted);\n    background: rgba(255, 255, 255, 0.05);\n    border: 1px solid transparent;\n    cursor: pointer;\n    transition: all 0.16s ease;\n}\n\n.zorio-fav-btn.is-fav {\n    color: var(--zorio-fav);\n    background: rgba(255, 211, 42, 0.14);\n}\n\n/* --- Right Panel: Preview Screen & EPG Card --- */\n.zorio-preview-screen {\n    position: relative;\n    width: 100%;\n    height: 240px;\n    height: clamp(160px, 34vh, 320px);\n    max-height: 38vh;\n    min-height: 150px;\n    border-radius: var(--zorio-radius-lg);\n    background: #03060a;\n    border: 1px solid rgba(24, 224, 210, 0.30);\n    overflow: hidden;\n    box-shadow: var(--zorio-shadow-lg);\n    flex: 0 0 auto;\n    cursor: pointer;\n}\n\n.zorio-preview-screen.zorio-focus {\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n}\n\n.zorio-preview-video {\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    background: #000;\n    display: block;\n}\n\n.zorio-preview-overlay {\n    position: absolute;\n    inset: 0;\n    z-index: 1;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 0.65em;\n    background: radial-gradient(circle at center, rgba(14, 22, 32, 0.72), rgba(5, 8, 12, 0.92));\n    text-align: center;\n    padding: 2.6em 1.2em 1.2em;\n    transition: opacity 0.25s ease;\n}\n\n.zorio-preview-logo {\n    width: 4.2em;\n    height: 2.9em;\n    border-radius: 10px;\n    background: rgba(255, 255, 255, 0.08);\n    border: 1px solid rgba(24, 224, 210, 0.28);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    overflow: hidden;\n    padding: 0.28em;\n    flex-shrink: 0;\n}\n\n.zorio-preview-logo img {\n    max-width: 100%;\n    max-height: 100%;\n    object-fit: contain;\n    display: block;\n}\n\n.zorio-preview-logo__fallback {\n    font-size: 1em;\n    font-weight: 800;\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-preview-overlay.is-hidden {\n    opacity: 0;\n    pointer-events: none;\n}\n\n.zorio-preview-topbar {\n    position: absolute;\n    top: 0.75em;\n    left: 0.85em;\n    right: 0.85em;\n    z-index: 2;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    pointer-events: none;\n}\n\n.zorio-live-pill {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.4em;\n    padding: 0.25em 0.65em;\n    border-radius: 999px;\n    background: rgba(8, 12, 18, 0.78);\n    border: 1px solid rgba(255, 71, 87, 0.55);\n    font-size: 0.76em;\n    font-weight: 800;\n    letter-spacing: 0.08em;\n    color: #fff;\n}\n\n.zorio-live-dot {\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background: var(--zorio-live);\n}\n\n.zorio-stream-badge {\n    padding: 0.25em 0.65em;\n    border-radius: 8px;\n    background: rgba(8, 12, 18, 0.78);\n    border: 1px solid var(--zorio-border);\n    font-size: 0.75em;\n    font-weight: 700;\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-epg-card {\n    flex: 1;\n    min-height: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.65em;\n    padding: 1.05em 1.25em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-elevated);\n    border: 1px solid var(--zorio-border);\n    overflow-y: auto;\n}\n\n.zorio-epg-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1em;\n}\n\n.zorio-epg-channel-title {\n    font-size: 1.24em;\n    font-weight: 800;\n    color: var(--zorio-text-primary);\n}\n\n.zorio-epg-actions {\n    display: flex;\n    align-items: center;\n    gap: 0.55em;\n    flex-shrink: 0;\n}\n\n.zorio-btn-primary {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.5em;\n    padding: 0.62em 1.2em;\n    border-radius: 11px;\n    background: linear-gradient(135deg, var(--zorio-accent), var(--zorio-accent-deep));\n    color: var(--zorio-text-on-accent);\n    font-size: 0.92em;\n    font-weight: 800;\n    border: 1px solid var(--zorio-accent-bright);\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.zorio-btn-primary:hover,\n.zorio-btn-primary.zorio-focus {\n    background: linear-gradient(135deg, var(--zorio-accent-bright), var(--zorio-accent));\n    box-shadow: var(--zorio-shadow-focus);\n    transform: translateY(-1px) scale(1.02);\n}\n\n.zorio-btn-secondary {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.45em;\n    padding: 0.62em 1em;\n    border-radius: 11px;\n    background: rgba(255, 255, 255, 0.07);\n    color: var(--zorio-text-primary);\n    font-size: 0.9em;\n    font-weight: 600;\n    border: 1px solid var(--zorio-border);\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.zorio-btn-secondary:hover {\n    background: rgba(255, 255, 255, 0.13);\n}\n\n.zorio-btn-secondary.zorio-focus {\n    background: var(--zorio-accent);\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n}\n\n.zorio-btn-danger {\n    background: rgba(255, 92, 108, 0.15);\n    border-color: rgba(255, 92, 108, 0.45);\n    color: #ff99a4;\n}\n\n.zorio-btn-danger.zorio-focus {\n    background: var(--zorio-danger);\n    color: #fff;\n    border-color: #ff8e99;\n}\n\n.zorio-epg-now {\n    display: flex;\n    flex-direction: column;\n    gap: 0.35em;\n}\n\n.zorio-epg-now__row {\n    display: flex;\n    align-items: baseline;\n    justify-content: space-between;\n    gap: 1em;\n}\n\n.zorio-epg-now__title {\n    font-size: 1.04em;\n    font-weight: 700;\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-epg-now__time {\n    font-size: 0.88em;\n    font-weight: 700;\n    color: var(--zorio-text-secondary);\n    white-space: nowrap;\n}\n\n.zorio-epg-now__desc {\n    font-size: 0.85em;\n    color: var(--zorio-text-secondary);\n    line-height: 1.4;\n    display: -webkit-box;\n    -webkit-line-clamp: 2;\n    -webkit-box-orient: vertical;\n    overflow: hidden;\n}\n\n.zorio-progress {\n    width: 100%;\n    height: 6px;\n    border-radius: 999px;\n    background: rgba(255, 255, 255, 0.1);\n    overflow: hidden;\n}\n\n.zorio-progress__bar {\n    height: 100%;\n    width: 0%;\n    border-radius: 999px;\n    background: linear-gradient(90deg, var(--zorio-accent-deep), var(--zorio-accent-bright));\n    transition: width 0.4s ease;\n}\n\n.zorio-epg-next {\n    display: flex;\n    align-items: center;\n    gap: 0.6em;\n    font-size: 0.86em;\n    color: var(--zorio-text-secondary);\n    padding-top: 0.25em;\n    border-top: 1px solid var(--zorio-border);\n}\n\n.zorio-epg-next__label {\n    color: var(--zorio-text-muted);\n    font-weight: 700;\n    text-transform: uppercase;\n    font-size: 0.82em;\n    letter-spacing: 0.06em;\n}\n\n.zorio-epg-schedule {\n    display: flex;\n    flex-direction: column;\n    gap: 0.28em;\n    margin-top: 0.2em;\n}\n\n.zorio-epg-slot {\n    display: flex;\n    align-items: center;\n    gap: 0.75em;\n    font-size: 0.82em;\n    color: var(--zorio-text-secondary);\n    padding: 0.22em 0.45em;\n    border-radius: 6px;\n    background: rgba(255, 255, 255, 0.03);\n}\n\n.zorio-epg-slot__time {\n    color: var(--zorio-accent);\n    font-weight: 700;\n    min-width: 6.2em;\n}\n\n/* --- Playlists Manager --- */\n.zorio-playlists {\n    display: flex;\n    flex-direction: column;\n    gap: 1em;\n    height: 100%;\n    min-height: 0;\n    overflow-y: auto;\n    padding-right: 0.35em;\n}\n\n.zorio-playlists__actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 0.65em;\n    flex-shrink: 0;\n}\n\n.zorio-playlists__grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));\n    gap: 1em;\n}\n\n.zorio-pl-card {\n    display: flex;\n    flex-direction: column;\n    gap: 0.7em;\n    padding: 1.15em 1.25em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-elevated);\n    border: 1px solid var(--zorio-border);\n}\n\n.zorio-pl-card.is-active {\n    border-color: var(--zorio-border-strong);\n    background: linear-gradient(160deg, rgba(24, 224, 210, 0.12), rgba(19, 25, 34, 0.94));\n}\n\n.zorio-pl-card__head {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    gap: 0.7em;\n}\n\n.zorio-pl-card__name {\n    font-size: 1.08em;\n    font-weight: 800;\n    color: var(--zorio-text-primary);\n}\n\n.zorio-pl-card__status {\n    font-size: 0.76em;\n    font-weight: 800;\n    padding: 0.24em 0.62em;\n    border-radius: 999px;\n    white-space: nowrap;\n}\n\n.zorio-pl-card__status.is-ok {\n    background: rgba(46, 213, 115, 0.16);\n    color: var(--zorio-success);\n}\n\n.zorio-pl-card__status.is-err {\n    background: rgba(255, 92, 108, 0.16);\n    color: var(--zorio-danger);\n}\n\n.zorio-pl-card__status.is-loading {\n    background: rgba(255, 165, 2, 0.16);\n    color: var(--zorio-warning);\n}\n\n.zorio-pl-card__stats {\n    display: grid;\n    grid-template-columns: repeat(2, 1fr);\n    gap: 0.45em 0.9em;\n    font-size: 0.85em;\n    color: var(--zorio-text-secondary);\n}\n\n.zorio-pl-card__stats strong {\n    color: var(--zorio-text-primary);\n}\n\n.zorio-pl-card__url {\n    font-size: 0.78em;\n    color: var(--zorio-text-muted);\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.zorio-pl-card__btns {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 0.5em;\n    margin-top: 0.25em;\n}\n\n.zorio-epg-box {\n    padding: 1.1em 1.25em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-card);\n    border: 1px solid var(--zorio-border);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.9em;\n}\n\n.zorio-empty {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    text-align: center;\n    gap: 0.85em;\n    padding: 2.4em 1.8em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-elevated);\n    border: 1px dashed rgba(24, 224, 210, 0.35);\n    margin: auto;\n    max-width: 540px;\n}\n\n.zorio-empty__title {\n    font-size: 1.22em;\n    font-weight: 800;\n    color: var(--zorio-text-primary);\n}\n\n.zorio-empty__text {\n    font-size: 0.92em;\n    color: var(--zorio-text-secondary);\n    line-height: 1.5;\n}\n\n/* Tablet layout: keep side-by-side two-column layout with compact right preview mini-window */\n@media (max-width: 1180px) {\n    .zorio-shell {\n        padding: 0.8em 1em;\n    }\n    .zorio-tv__left {\n        width: 45%;\n        min-width: 240px;\n    }\n    .zorio-preview-screen {\n        height: 200px;\n        height: clamp(150px, 28vh, 230px);\n        max-height: 30vh;\n    }\n}\n\n/* Narrow phone layout only */\n@media (max-width: 680px) {\n    .zorio-shell {\n        padding: 0.65em 0.75em;\n    }\n    .zorio-header {\n        flex-wrap: wrap;\n        gap: 0.55em;\n    }\n    .zorio-tv {\n        flex-direction: column-reverse;\n        overflow-y: auto;\n    }\n    .zorio-tv__left {\n        width: 100%;\n        max-width: none;\n        min-width: 0;\n        height: 46vh;\n    }\n    .zorio-preview-screen {\n        height: 170px;\n        max-height: 26vh;\n    }\n}\n\n\n/* css/animations.css */\n/* ==========================================================================\n * ZORIO — Animations, Loaders & Focus Micro-Interactions\n * ========================================================================== */\n\n@keyframes zorioFadeSlide {\n    from {\n        opacity: 0;\n        transform: translateY(10px);\n    }\n    to {\n        opacity: 1;\n        transform: translateY(0);\n    }\n}\n\n@keyframes zorioSpin {\n    from { transform: rotate(0deg); }\n    to { transform: rotate(360deg); }\n}\n\n@keyframes zorioPulseLive {\n    0%, 100% { opacity: 1; transform: scale(1); }\n    50% { opacity: 0.45; transform: scale(0.8); }\n}\n\n@keyframes zorioEqBar {\n    0%, 100% { height: 4px; }\n    50% { height: 14px; }\n}\n\n.zorio-section-enter {\n    animation: zorioFadeSlide 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;\n}\n\n.zorio-spinner {\n    width: 40px;\n    height: 40px;\n    border-radius: 50%;\n    border: 3px solid rgba(24, 224, 210, 0.22);\n    border-top-color: var(--zorio-accent-bright);\n    animation: zorioSpin 0.85s linear infinite;\n}\n\n.zorio-live-dot {\n    animation: zorioPulseLive 1.6s ease-in-out infinite;\n}\n\n.zorio-playing-eq span:nth-child(1) { animation: zorioEqBar 0.85s ease-in-out infinite; }\n.zorio-playing-eq span:nth-child(2) { animation: zorioEqBar 0.85s ease-in-out 0.22s infinite; }\n.zorio-playing-eq span:nth-child(3) { animation: zorioEqBar 0.85s ease-in-out 0.44s infinite; }\n\n.zorio-root.zorio-no-anim *,\n.zorio-root.zorio-no-anim *::before,\n.zorio-root.zorio-no-anim *::after {\n    animation: none !important;\n    transition: none !important;\n}\n";
+        style.textContent = "/* css/theme.css */\n/* ==========================================================================\n * ZORIO — Visual Theme Tokens (Dark Graphite + Bright Turquoise Glow)\n * ========================================================================== */\n\n:root {\n    --zorio-bg-deep: #080b10;\n    --zorio-bg-graphite: #0e131a;\n    --zorio-bg-elevated: rgba(19, 25, 34, 0.90);\n    --zorio-bg-glass: rgba(15, 20, 28, 0.84);\n    --zorio-bg-card: rgba(23, 30, 41, 0.78);\n    --zorio-bg-card-hover: rgba(30, 42, 56, 0.94);\n\n    --zorio-accent: #18e0d2;\n    --zorio-accent-bright: #49fff2;\n    --zorio-accent-deep: #09999c;\n    --zorio-accent-soft: rgba(24, 224, 210, 0.16);\n    --zorio-accent-glow: rgba(24, 224, 210, 0.48);\n\n    --zorio-text-primary: #f5f9fc;\n    --zorio-text-secondary: #b4c3cf;\n    --zorio-text-muted: #768899;\n    --zorio-text-on-accent: #041619;\n\n    --zorio-border: rgba(164, 186, 204, 0.14);\n    --zorio-border-strong: rgba(24, 224, 210, 0.58);\n\n    --zorio-live: #ff4757;\n    --zorio-success: #2ed573;\n    --zorio-warning: #ffa502;\n    --zorio-danger: #ff5c6c;\n    --zorio-fav: #ffd32a;\n\n    --zorio-radius-sm: 8px;\n    --zorio-radius-md: 14px;\n    --zorio-radius-lg: 20px;\n\n    --zorio-shadow-lg: 0 20px 52px rgba(0, 0, 0, 0.62);\n    --zorio-shadow-focus: 0 0 0 2px var(--zorio-accent-bright), 0 0 24px var(--zorio-accent-glow);\n\n    --zorio-font: \"Segoe UI\", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;\n}\n\n.zorio-root {\n    position: relative;\n    width: 100%;\n    min-height: 100vh;\n    background:\n        radial-gradient(circle at 8% 8%, rgba(24, 224, 210, 0.16) 0%, rgba(8, 11, 16, 0) 36%),\n        radial-gradient(circle at 92% 92%, rgba(24, 224, 210, 0.18) 0%, rgba(8, 11, 16, 0) 40%),\n        linear-gradient(155deg, var(--zorio-bg-deep) 0%, var(--zorio-bg-graphite) 100%);\n    color: var(--zorio-text-primary);\n    font-family: var(--zorio-font);\n    box-sizing: border-box;\n    overflow: hidden;\n}\n\n.zorio-root *,\n.zorio-root *::before,\n.zorio-root *::after {\n    box-sizing: border-box;\n}\n\n.zorio-root.zorio-compact {\n    font-size: 0.92em;\n}\n\n\n/* css/layout.css */\n/* ==========================================================================\n * ZORIO — Layout, Top Filter Bar, Two-Zone TV & Playlists Manager\n * ========================================================================== */\n\n.zorio-shell {\n    display: flex;\n    flex-direction: column;\n    height: 100vh;\n    width: 100%;\n    padding: 1.05em 1.75em 1.2em;\n    gap: 1em;\n}\n\n/* --- Splash Screen --- */\n.zorio-splash {\n    position: fixed;\n    inset: 0;\n    z-index: 9500;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 1.1em;\n    background:\n        radial-gradient(circle at 12% 10%, rgba(45, 245, 231, 0.24) 0%, rgba(8, 11, 16, 0) 40%),\n        radial-gradient(circle at 88% 90%, rgba(24, 224, 210, 0.28) 0%, rgba(8, 11, 16, 0) 42%),\n        linear-gradient(150deg, #070a0f 0%, #0e141d 100%);\n    transition: opacity 0.42s ease, transform 0.42s ease;\n}\n\n.zorio-splash.is-leaving {\n    opacity: 0;\n    transform: scale(1.03);\n    pointer-events: none;\n}\n\n.zorio-splash__logo {\n    display: flex;\n    align-items: center;\n    gap: 0.9em;\n    filter: drop-shadow(0 0 26px rgba(24, 224, 210, 0.42));\n}\n\n.zorio-splash__sub {\n    font-size: 0.94em;\n    letter-spacing: 0.22em;\n    text-transform: uppercase;\n    color: var(--zorio-text-secondary);\n}\n\n/* --- Top Header with Horizontal Channel Filters --- */\n.zorio-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1.1em;\n    padding: 0.62em 1.05em;\n    background: var(--zorio-bg-glass);\n    border: 1px solid var(--zorio-border);\n    border-radius: var(--zorio-radius-lg);\n    backdrop-filter: blur(16px);\n    -webkit-backdrop-filter: blur(16px);\n    flex-shrink: 0;\n}\n\n.zorio-brand {\n    display: flex;\n    align-items: center;\n    gap: 0.55em;\n    flex-shrink: 0;\n    padding-right: 0.35em;\n}\n\n.zorio-brand__svg {\n    height: 2.15em;\n    width: auto;\n    display: block;\n    filter: drop-shadow(0 0 12px rgba(24, 224, 210, 0.35));\n}\n\n.zorio-filters {\n    display: flex;\n    align-items: center;\n    gap: 0.42em;\n    flex: 1;\n    overflow-x: auto;\n    scrollbar-width: none;\n    padding: 0.15em 0.1em;\n}\n\n.zorio-filters::-webkit-scrollbar {\n    display: none;\n}\n\n.zorio-filter-item {\n    position: relative;\n    display: inline-flex;\n    align-items: center;\n    gap: 0.42em;\n    padding: 0.52em 0.95em;\n    border-radius: 11px;\n    font-size: 0.92em;\n    font-weight: 700;\n    color: var(--zorio-text-secondary);\n    background: rgba(255, 255, 255, 0.03);\n    border: 1px solid transparent;\n    white-space: nowrap;\n    cursor: pointer;\n    transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;\n}\n\n.zorio-filter-item:hover {\n    color: var(--zorio-text-primary);\n    background: rgba(255, 255, 255, 0.07);\n}\n\n.zorio-filter-item.is-active {\n    color: var(--zorio-accent-bright);\n    background: var(--zorio-accent-soft);\n    border-color: var(--zorio-border-strong);\n    box-shadow: 0 0 18px rgba(24, 224, 210, 0.22);\n}\n\n.zorio-filter-item.zorio-focus {\n    background: linear-gradient(135deg, var(--zorio-accent-bright), var(--zorio-accent-deep));\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n    transform: translateY(-1px) scale(1.03);\n}\n\n.zorio-filter-item__count {\n    font-size: 0.8em;\n    font-weight: 800;\n    padding: 0.1em 0.45em;\n    border-radius: 999px;\n    background: rgba(0, 0, 0, 0.28);\n    color: inherit;\n    opacity: 0.88;\n}\n\n.zorio-header__tools {\n    display: flex;\n    align-items: center;\n    gap: 0.48em;\n    flex-shrink: 0;\n}\n\n.zorio-tool-btn {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.4em;\n    padding: 0.5em 0.82em;\n    border-radius: 10px;\n    background: rgba(255, 255, 255, 0.06);\n    border: 1px solid var(--zorio-border);\n    color: var(--zorio-text-primary);\n    font-size: 0.86em;\n    font-weight: 600;\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.zorio-tool-btn:hover {\n    background: rgba(255, 255, 255, 0.12);\n}\n\n.zorio-tool-btn.is-active {\n    color: var(--zorio-accent-bright);\n    border-color: var(--zorio-border-strong);\n    background: var(--zorio-accent-soft);\n}\n\n.zorio-tool-btn.zorio-focus {\n    background: var(--zorio-accent);\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n}\n\n.zorio-clock {\n    font-size: 1.02em;\n    font-weight: 700;\n    color: var(--zorio-text-secondary);\n    padding-left: 0.35em;\n    min-width: 3.3em;\n    text-align: right;\n}\n\n/* --- Main Stage --- */\n.zorio-stage {\n    flex: 1;\n    min-height: 0;\n    position: relative;\n    overflow: hidden;\n}\n\n/* --- Two-Zone TV Layout --- */\n.zorio-tv {\n    display: flex;\n    gap: 1.25em;\n    height: 100%;\n    min-height: 0;\n}\n\n.zorio-tv__left {\n    width: 46%;\n    min-width: 340px;\n    max-width: 620px;\n    display: flex;\n    flex-direction: column;\n    gap: 0.65em;\n    min-height: 0;\n}\n\n.zorio-tv__right {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.85em;\n    min-height: 0;\n}\n\n.zorio-list-meta {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.6em;\n    padding: 0 0.25em;\n    font-size: 0.84em;\n    color: var(--zorio-text-muted);\n    flex-shrink: 0;\n}\n\n.zorio-list-meta__playlist {\n    color: var(--zorio-accent-bright);\n    font-weight: 600;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n/* Channel List */\n.zorio-channels {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    display: flex;\n    flex-direction: column;\n    gap: 0.48em;\n    padding: 0.2em 0.35em 0.6em 0.15em;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(24, 224, 210, 0.38) transparent;\n}\n\n.zorio-channel {\n    display: flex;\n    align-items: center;\n    gap: 0.78em;\n    padding: 0.62em 0.85em;\n    border-radius: var(--zorio-radius-md);\n    background: var(--zorio-bg-card);\n    border: 1px solid var(--zorio-border);\n    cursor: pointer;\n    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;\n    flex-shrink: 0;\n}\n\n.zorio-channel:hover {\n    background: var(--zorio-bg-card-hover);\n}\n\n.zorio-channel.is-selected {\n    background: rgba(24, 224, 210, 0.14);\n    border-color: rgba(24, 224, 210, 0.52);\n}\n\n.zorio-channel.zorio-focus {\n    background: linear-gradient(90deg, rgba(24, 224, 210, 0.28) 0%, rgba(16, 44, 54, 0.94) 100%);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n    transform: translateX(4px);\n}\n\n.zorio-channel.is-offline {\n    opacity: 0.64;\n    border-color: rgba(255, 92, 108, 0.28);\n}\n\n.zorio-channel.is-offline .zorio-channel__epg {\n    color: var(--zorio-danger);\n}\n\n.zorio-channel__num {\n    width: 2.35em;\n    text-align: center;\n    font-size: 0.92em;\n    font-weight: 800;\n    color: var(--zorio-text-muted);\n    flex-shrink: 0;\n}\n\n.zorio-channel.is-selected .zorio-channel__num,\n.zorio-channel.zorio-focus .zorio-channel__num {\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-channel__logo {\n    width: 3.1em;\n    height: 2.25em;\n    border-radius: 8px;\n    background: rgba(255, 255, 255, 0.08);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    overflow: hidden;\n    flex-shrink: 0;\n    padding: 0.2em;\n}\n\n.zorio-channel__logo img {\n    max-width: 100%;\n    max-height: 100%;\n    object-fit: contain;\n    display: block;\n}\n\n.zorio-channel__logo-fallback {\n    font-size: 0.78em;\n    font-weight: 800;\n    color: var(--zorio-accent-bright);\n    letter-spacing: 0.04em;\n}\n\n.zorio-channel__info {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.18em;\n}\n\n.zorio-channel__title-row {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n    min-width: 0;\n}\n\n.zorio-channel__name {\n    font-size: 0.98em;\n    font-weight: 700;\n    color: var(--zorio-text-primary);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n\n.zorio-res-badge {\n    padding: 0.1em 0.42em;\n    border-radius: 5px;\n    background: rgba(24, 224, 210, 0.16);\n    border: 1px solid rgba(24, 224, 210, 0.42);\n    color: var(--zorio-accent-bright);\n    font-size: 0.68em;\n    font-weight: 800;\n    letter-spacing: 0.04em;\n    flex-shrink: 0;\n}\n\n.zorio-channel__epg {\n    font-size: 0.8em;\n    color: var(--zorio-text-secondary);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n\n.zorio-channel__badges {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n    flex-shrink: 0;\n}\n\n.zorio-playing-eq {\n    display: none;\n    align-items: flex-end;\n    gap: 2px;\n    height: 14px;\n}\n\n.zorio-channel.is-playing .zorio-playing-eq {\n    display: inline-flex;\n}\n\n.zorio-playing-eq span {\n    width: 3px;\n    border-radius: 2px;\n    background: var(--zorio-accent-bright);\n}\n\n.zorio-fav-btn {\n    width: 2em;\n    height: 2em;\n    border-radius: 8px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--zorio-text-muted);\n    background: rgba(255, 255, 255, 0.05);\n    border: 1px solid transparent;\n    cursor: pointer;\n    transition: all 0.16s ease;\n}\n\n.zorio-fav-btn.is-fav {\n    color: var(--zorio-fav);\n    background: rgba(255, 211, 42, 0.14);\n}\n\n/* --- Right Panel: Preview Screen & EPG Card --- */\n.zorio-preview-screen {\n    position: relative;\n    width: 100%;\n    height: 240px;\n    height: clamp(160px, 34vh, 320px);\n    max-height: 38vh;\n    min-height: 150px;\n    border-radius: var(--zorio-radius-lg);\n    background: #03060a;\n    border: 1px solid rgba(24, 224, 210, 0.30);\n    overflow: hidden;\n    box-shadow: var(--zorio-shadow-lg);\n    flex: 0 0 auto;\n    cursor: pointer;\n    transform: translateZ(0);\n    contain: layout paint;\n}\n\n.zorio-preview-screen.zorio-focus {\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n}\n\n.zorio-preview-video {\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    background: #000;\n    display: block;\n}\n\n.zorio-preview-overlay {\n    position: absolute;\n    inset: 0;\n    z-index: 1;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 0.65em;\n    background: radial-gradient(circle at center, rgba(14, 22, 32, 0.72), rgba(5, 8, 12, 0.92));\n    text-align: center;\n    padding: 2.6em 1.2em 1.2em;\n    transition: opacity 0.25s ease;\n}\n\n.zorio-preview-logo {\n    width: 4.2em;\n    height: 2.9em;\n    border-radius: 10px;\n    background: rgba(255, 255, 255, 0.08);\n    border: 1px solid rgba(24, 224, 210, 0.28);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    overflow: hidden;\n    padding: 0.28em;\n    flex-shrink: 0;\n}\n\n.zorio-preview-logo img {\n    max-width: 100%;\n    max-height: 100%;\n    object-fit: contain;\n    display: block;\n}\n\n.zorio-preview-logo__fallback {\n    font-size: 1em;\n    font-weight: 800;\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-preview-overlay.is-hidden {\n    opacity: 0;\n    pointer-events: none;\n}\n\n.zorio-preview-topbar {\n    position: absolute;\n    top: 0.75em;\n    left: 0.85em;\n    right: 0.85em;\n    z-index: 2;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    pointer-events: none;\n}\n\n.zorio-live-pill {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.4em;\n    padding: 0.25em 0.65em;\n    border-radius: 999px;\n    background: rgba(8, 12, 18, 0.78);\n    border: 1px solid rgba(255, 71, 87, 0.55);\n    font-size: 0.76em;\n    font-weight: 800;\n    letter-spacing: 0.08em;\n    color: #fff;\n}\n\n.zorio-live-dot {\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background: var(--zorio-live);\n}\n\n.zorio-stream-badge {\n    padding: 0.25em 0.65em;\n    border-radius: 8px;\n    background: rgba(8, 12, 18, 0.78);\n    border: 1px solid var(--zorio-border);\n    font-size: 0.75em;\n    font-weight: 700;\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-epg-card {\n    flex: 1;\n    min-height: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.65em;\n    padding: 1.05em 1.25em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-elevated);\n    border: 1px solid var(--zorio-border);\n    overflow-y: auto;\n}\n\n.zorio-epg-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1em;\n}\n\n.zorio-epg-channel-title {\n    font-size: 1.24em;\n    font-weight: 800;\n    color: var(--zorio-text-primary);\n}\n\n.zorio-epg-actions {\n    display: flex;\n    align-items: center;\n    gap: 0.55em;\n    flex-shrink: 0;\n}\n\n.zorio-btn-primary {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.5em;\n    padding: 0.62em 1.2em;\n    border-radius: 11px;\n    background: linear-gradient(135deg, var(--zorio-accent), var(--zorio-accent-deep));\n    color: var(--zorio-text-on-accent);\n    font-size: 0.92em;\n    font-weight: 800;\n    border: 1px solid var(--zorio-accent-bright);\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.zorio-btn-primary:hover,\n.zorio-btn-primary.zorio-focus {\n    background: linear-gradient(135deg, var(--zorio-accent-bright), var(--zorio-accent));\n    box-shadow: var(--zorio-shadow-focus);\n    transform: translateY(-1px) scale(1.02);\n}\n\n.zorio-btn-secondary {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.45em;\n    padding: 0.62em 1em;\n    border-radius: 11px;\n    background: rgba(255, 255, 255, 0.07);\n    color: var(--zorio-text-primary);\n    font-size: 0.9em;\n    font-weight: 600;\n    border: 1px solid var(--zorio-border);\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.zorio-btn-secondary:hover {\n    background: rgba(255, 255, 255, 0.13);\n}\n\n.zorio-btn-secondary.zorio-focus {\n    background: var(--zorio-accent);\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n}\n\n.zorio-btn-danger {\n    background: rgba(255, 92, 108, 0.15);\n    border-color: rgba(255, 92, 108, 0.45);\n    color: #ff99a4;\n}\n\n.zorio-btn-danger.zorio-focus {\n    background: var(--zorio-danger);\n    color: #fff;\n    border-color: #ff8e99;\n}\n\n.zorio-epg-now {\n    display: flex;\n    flex-direction: column;\n    gap: 0.35em;\n}\n\n.zorio-epg-now__row {\n    display: flex;\n    align-items: baseline;\n    justify-content: space-between;\n    gap: 1em;\n}\n\n.zorio-epg-now__title {\n    font-size: 1.04em;\n    font-weight: 700;\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-epg-now__time {\n    font-size: 0.88em;\n    font-weight: 700;\n    color: var(--zorio-text-secondary);\n    white-space: nowrap;\n}\n\n.zorio-epg-now__desc {\n    font-size: 0.85em;\n    color: var(--zorio-text-secondary);\n    line-height: 1.4;\n    display: -webkit-box;\n    -webkit-line-clamp: 2;\n    -webkit-box-orient: vertical;\n    overflow: hidden;\n}\n\n.zorio-progress {\n    width: 100%;\n    height: 6px;\n    border-radius: 999px;\n    background: rgba(255, 255, 255, 0.1);\n    overflow: hidden;\n}\n\n.zorio-progress__bar {\n    height: 100%;\n    width: 0%;\n    border-radius: 999px;\n    background: linear-gradient(90deg, var(--zorio-accent-deep), var(--zorio-accent-bright));\n    transition: width 0.4s ease;\n}\n\n.zorio-epg-next {\n    display: flex;\n    align-items: center;\n    gap: 0.6em;\n    font-size: 0.86em;\n    color: var(--zorio-text-secondary);\n    padding-top: 0.25em;\n    border-top: 1px solid var(--zorio-border);\n}\n\n.zorio-epg-next__label {\n    color: var(--zorio-text-muted);\n    font-weight: 700;\n    text-transform: uppercase;\n    font-size: 0.82em;\n    letter-spacing: 0.06em;\n}\n\n.zorio-epg-schedule {\n    display: flex;\n    flex-direction: column;\n    gap: 0.28em;\n    margin-top: 0.2em;\n}\n\n.zorio-epg-slot {\n    display: flex;\n    align-items: center;\n    gap: 0.75em;\n    font-size: 0.82em;\n    color: var(--zorio-text-secondary);\n    padding: 0.22em 0.45em;\n    border-radius: 6px;\n    background: rgba(255, 255, 255, 0.03);\n}\n\n.zorio-epg-slot__time {\n    color: var(--zorio-accent);\n    font-weight: 700;\n    min-width: 6.2em;\n}\n\n/* --- Playlists Manager --- */\n.zorio-playlists {\n    display: flex;\n    flex-direction: column;\n    gap: 1em;\n    height: 100%;\n    min-height: 0;\n    overflow-y: auto;\n    padding-right: 0.35em;\n}\n\n.zorio-playlists__actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 0.65em;\n    flex-shrink: 0;\n}\n\n.zorio-playlists__grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));\n    gap: 1em;\n}\n\n.zorio-pl-card {\n    display: flex;\n    flex-direction: column;\n    gap: 0.7em;\n    padding: 1.15em 1.25em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-elevated);\n    border: 1px solid var(--zorio-border);\n}\n\n.zorio-pl-card.is-active {\n    border-color: var(--zorio-border-strong);\n    background: linear-gradient(160deg, rgba(24, 224, 210, 0.12), rgba(19, 25, 34, 0.94));\n}\n\n.zorio-pl-card__head {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    gap: 0.7em;\n}\n\n.zorio-pl-card__name {\n    font-size: 1.08em;\n    font-weight: 800;\n    color: var(--zorio-text-primary);\n}\n\n.zorio-pl-card__status {\n    font-size: 0.76em;\n    font-weight: 800;\n    padding: 0.24em 0.62em;\n    border-radius: 999px;\n    white-space: nowrap;\n}\n\n.zorio-pl-card__status.is-ok {\n    background: rgba(46, 213, 115, 0.16);\n    color: var(--zorio-success);\n}\n\n.zorio-pl-card__status.is-err {\n    background: rgba(255, 92, 108, 0.16);\n    color: var(--zorio-danger);\n}\n\n.zorio-pl-card__status.is-loading {\n    background: rgba(255, 165, 2, 0.16);\n    color: var(--zorio-warning);\n}\n\n.zorio-pl-card__stats {\n    display: grid;\n    grid-template-columns: repeat(2, 1fr);\n    gap: 0.45em 0.9em;\n    font-size: 0.85em;\n    color: var(--zorio-text-secondary);\n}\n\n.zorio-pl-card__stats strong {\n    color: var(--zorio-text-primary);\n}\n\n.zorio-pl-card__url {\n    font-size: 0.78em;\n    color: var(--zorio-text-muted);\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.zorio-pl-card__btns {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 0.5em;\n    margin-top: 0.25em;\n}\n\n.zorio-epg-box {\n    padding: 1.1em 1.25em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-card);\n    border: 1px solid var(--zorio-border);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.9em;\n}\n\n.zorio-empty {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    text-align: center;\n    gap: 0.85em;\n    padding: 2.4em 1.8em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-elevated);\n    border: 1px dashed rgba(24, 224, 210, 0.35);\n    margin: auto;\n    max-width: 540px;\n}\n\n.zorio-empty__title {\n    font-size: 1.22em;\n    font-weight: 800;\n    color: var(--zorio-text-primary);\n}\n\n.zorio-empty__text {\n    font-size: 0.92em;\n    color: var(--zorio-text-secondary);\n    line-height: 1.5;\n}\n\n/* Tablet layout: keep side-by-side two-column layout with compact right preview mini-window */\n@media (max-width: 1180px) {\n    .zorio-shell {\n        padding: 0.8em 1em;\n    }\n    .zorio-tv__left {\n        width: 45%;\n        min-width: 240px;\n    }\n    .zorio-preview-screen {\n        height: 200px;\n        height: clamp(150px, 28vh, 230px);\n        max-height: 30vh;\n    }\n}\n\n/* Narrow phone layout only */\n@media (max-width: 680px) {\n    .zorio-shell {\n        padding: 0.65em 0.75em;\n    }\n    .zorio-header {\n        flex-wrap: wrap;\n        gap: 0.55em;\n    }\n    .zorio-tv {\n        flex-direction: column-reverse;\n        overflow-y: auto;\n    }\n    .zorio-tv__left {\n        width: 100%;\n        max-width: none;\n        min-width: 0;\n        height: 46vh;\n    }\n    .zorio-preview-screen {\n        height: 170px;\n        max-height: 26vh;\n    }\n}\n\n\n/* css/player.css */\n/* ==========================================================================\n * ZORIO v6.2.0 — Enhanced Dedicated Fullscreen Video Player Overlay & HUD\n * ========================================================================== */\n\n.zorio-player {\n    position: fixed;\n    inset: 0;\n    z-index: 9990;\n    background: #000;\n    color: var(--zorio-text-primary);\n    font-family: var(--zorio-font);\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n    overflow: hidden;\n    animation: zorioPlayerEnter 0.22s ease-out both;\n}\n\n.zorio-player__video {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    background: #000;\n    display: block;\n}\n\n.zorio-player__hud {\n    position: relative;\n    z-index: 2;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n    height: 100%;\n    padding: 1.4em 2em 1.6em;\n    background:\n        linear-gradient(180deg, rgba(6, 10, 15, 0.88) 0%, rgba(6, 10, 15, 0) 28%),\n        linear-gradient(0deg, rgba(6, 10, 15, 0.92) 0%, rgba(6, 10, 15, 0) 36%);\n    transition: opacity 0.25s ease;\n}\n\n.zorio-player.is-hud-hidden .zorio-player__hud {\n    opacity: 0;\n    pointer-events: none;\n}\n\n.zorio-player__top {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    gap: 1.2em;\n}\n\n.zorio-player__meta {\n    display: flex;\n    flex-direction: column;\n    gap: 0.35em;\n    min-width: 0;\n}\n\n.zorio-player__title-row {\n    display: flex;\n    align-items: center;\n    gap: 0.65em;\n    flex-wrap: wrap;\n}\n\n.zorio-player__channel {\n    font-size: 1.5em;\n    font-weight: 800;\n    letter-spacing: 0.02em;\n    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);\n}\n\n.zorio-player__tech-badge {\n    display: none;\n    padding: 0.18em 0.55em;\n    border-radius: 7px;\n    background: rgba(24, 224, 210, 0.16);\n    border: 1px solid rgba(24, 224, 210, 0.42);\n    color: var(--zorio-accent-bright);\n    font-size: 0.78em;\n    font-weight: 800;\n    letter-spacing: 0.03em;\n}\n\n.zorio-player__tech-badge.is-visible {\n    display: inline-flex;\n    align-items: center;\n}\n\n.zorio-player__epg {\n    font-size: 0.94em;\n    color: var(--zorio-text-secondary);\n}\n\n.zorio-player__audio-warn {\n    display: none;\n    align-self: flex-start;\n    margin-top: 0.2em;\n    padding: 0.36em 0.78em;\n    border-radius: 8px;\n    background: rgba(255, 165, 2, 0.2);\n    border: 1px solid rgba(255, 165, 2, 0.55);\n    color: #ffd07a;\n    font-size: 0.84em;\n    font-weight: 700;\n}\n\n.zorio-player__audio-warn.is-visible {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.5em;\n}\n\n/* Center Loading / Error Overlay */\n.zorio-player__center {\n    position: absolute;\n    inset: 0;\n    z-index: 1;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 0.9em;\n    text-align: center;\n    padding: 2em;\n    pointer-events: none;\n    transition: opacity 0.22s ease;\n}\n\n.zorio-player__center.is-hidden {\n    opacity: 0;\n}\n\n.zorio-player__center.is-interactive {\n    pointer-events: auto;\n    background: rgba(5, 9, 14, 0.82);\n}\n\n.zorio-player__status-text {\n    font-size: 1.1em;\n    font-weight: 700;\n    max-width: 580px;\n    color: var(--zorio-text-primary);\n    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);\n}\n\n.zorio-player__error-actions {\n    display: none;\n    align-items: center;\n    gap: 0.7em;\n    flex-wrap: wrap;\n    justify-content: center;\n}\n\n.zorio-player__error-actions.is-visible {\n    display: flex;\n}\n\n/* Bottom Controls Bar */\n.zorio-player__bottom {\n    display: flex;\n    flex-direction: column;\n    gap: 0.75em;\n}\n\n.zorio-player__controls {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.85em;\n    padding: 0.8em 1.1em;\n    border-radius: var(--zorio-radius-lg);\n    background: rgba(12, 18, 26, 0.88);\n    border: 1px solid rgba(24, 224, 210, 0.28);\n    backdrop-filter: blur(16px);\n    -webkit-backdrop-filter: blur(16px);\n    flex-wrap: wrap;\n}\n\n.zorio-player__group {\n    display: flex;\n    align-items: center;\n    gap: 0.5em;\n}\n\n.zorio-pbtn {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 0.4em;\n    min-width: 2.65em;\n    height: 2.65em;\n    padding: 0 0.85em;\n    border-radius: 12px;\n    background: rgba(255, 255, 255, 0.08);\n    border: 1px solid rgba(255, 255, 255, 0.12);\n    color: var(--zorio-text-primary);\n    font-size: 0.92em;\n    font-weight: 700;\n    cursor: pointer;\n    transition: all 0.16s ease;\n    white-space: nowrap;\n}\n\n.zorio-pbtn:hover {\n    background: rgba(255, 255, 255, 0.16);\n}\n\n.zorio-pbtn.zorio-focus {\n    background: linear-gradient(135deg, var(--zorio-accent-bright), var(--zorio-accent-deep));\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n    transform: scale(1.04);\n}\n\n.zorio-pbtn--primary {\n    background: var(--zorio-accent-soft);\n    border-color: var(--zorio-border-strong);\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-volume-wrap {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n}\n\n.zorio-volume-meter {\n    width: 100px;\n    height: 7px;\n    border-radius: 999px;\n    background: rgba(255, 255, 255, 0.16);\n    overflow: hidden;\n}\n\n.zorio-volume-meter__fill {\n    height: 100%;\n    width: 100%;\n    border-radius: 999px;\n    background: linear-gradient(90deg, var(--zorio-accent-deep), var(--zorio-accent-bright));\n    transition: width 0.15s ease;\n}\n\n.zorio-volume-pct {\n    min-width: 3em;\n    text-align: right;\n    font-size: 0.86em;\n    font-weight: 800;\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-player__hint {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    font-size: 0.78em;\n    color: var(--zorio-text-muted);\n    padding: 0 0.35em;\n}\n\n@keyframes zorioPlayerEnter {\n    from { opacity: 0; transform: scale(0.985); }\n    to { opacity: 1; transform: scale(1); }\n}\n\n\n/* css/animations.css */\n/* ==========================================================================\n * ZORIO — Animations, Loaders & Focus Micro-Interactions\n * ========================================================================== */\n\n@keyframes zorioFadeSlide {\n    from {\n        opacity: 0;\n        transform: translateY(10px);\n    }\n    to {\n        opacity: 1;\n        transform: translateY(0);\n    }\n}\n\n@keyframes zorioSpin {\n    from { transform: rotate(0deg); }\n    to { transform: rotate(360deg); }\n}\n\n@keyframes zorioPulseLive {\n    0%, 100% { opacity: 1; transform: scale(1); }\n    50% { opacity: 0.45; transform: scale(0.8); }\n}\n\n@keyframes zorioEqBar {\n    0%, 100% { height: 4px; }\n    50% { height: 14px; }\n}\n\n.zorio-section-enter {\n    animation: zorioFadeSlide 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;\n}\n\n.zorio-spinner {\n    width: 40px;\n    height: 40px;\n    border-radius: 50%;\n    border: 3px solid rgba(24, 224, 210, 0.22);\n    border-top-color: var(--zorio-accent-bright);\n    animation: zorioSpin 0.85s linear infinite;\n}\n\n.zorio-live-dot {\n    animation: zorioPulseLive 1.6s ease-in-out infinite;\n}\n\n.zorio-playing-eq span:nth-child(1) { animation: zorioEqBar 0.85s ease-in-out infinite; }\n.zorio-playing-eq span:nth-child(2) { animation: zorioEqBar 0.85s ease-in-out 0.22s infinite; }\n.zorio-playing-eq span:nth-child(3) { animation: zorioEqBar 0.85s ease-in-out 0.44s infinite; }\n\n.zorio-root.zorio-no-anim *,\n.zorio-root.zorio-no-anim *::before,\n.zorio-root.zorio-no-anim *::after {\n    animation: none !important;\n    transition: none !important;\n}\n";
         (document.head || document.getElementsByTagName("head")[0]).appendChild(style);
     }
 })(typeof window !== "undefined" ? window : global);
@@ -23,7 +23,7 @@
 
     var Zorio = global.Zorio = global.Zorio || {};
 
-    Zorio.VERSION = '6.1.1';
+    Zorio.VERSION = '6.2.0';
     Zorio.PLUGIN_ID = 'zorio';
     Zorio.PLUGIN_NAME = 'ZORIO';
 
@@ -4437,32 +4437,95 @@
 
     var Zorio = global.Zorio = global.Zorio || {};
 
-    /**
-     * PlayerService v6.0.0 — 100% Lampa Native Player (`Lampa.Player`).
-     * Custom ZORIO player & HTML5/HLS.js playback engine completely removed.
-     * Handles:
-     * - Ranked candidate selection via SourceResolver (preferring verified + HLS .m3u8 + HTTPS)
-     * - Official per-source headers passthrough (User-Agent, Referer) to Lampa.Player
-     * - Automatic failover to next untried alternative URL of the same channel on Lampa player error
-     * - Recording verified working URLs in SmartCache for instant launch next time
-     */
+    function ensureNoReferrerMeta() {
+        if (typeof document === 'undefined' || !document.head) return;
+        if (document.getElementById('zorio-no-referrer')) return;
+        try {
+            var meta = document.createElement('meta');
+            meta.id = 'zorio-no-referrer';
+            meta.name = 'referrer';
+            meta.content = 'no-referrer';
+            document.head.appendChild(meta);
+        } catch (e) {}
+    }
+
+    function detectStreamFormat(url) {
+        if (Zorio.sourceResolver && typeof Zorio.sourceResolver.detectStreamType === 'function') {
+            return Zorio.sourceResolver.detectStreamType(url);
+        }
+        if (!url) return 'unknown';
+        if (/\.m3u8(\?|$)/i.test(url) || /\/hls\//i.test(url) || /format=m3u8/i.test(url)) return 'hls';
+        if (/\.mpd(\?|$)/i.test(url)) return 'dash';
+        if (/\.mp4(\?|$)|\.webm(\?|$)/i.test(url)) return 'progressive';
+        if (/\.ts(\?|$)/i.test(url)) return 'mpegts';
+        return 'hls';
+    }
+
+    function applyUserCorsProxy(url) {
+        var settings = Zorio.Storage ? Zorio.Storage.getSettings() : { corsProxy: '' };
+        var proxy = settings.corsProxy;
+        if (!proxy || !url || url.indexOf(proxy) === 0) return '';
+        if (/[=?]$/.test(proxy)) return proxy + encodeURIComponent(url);
+        if (proxy.charAt(proxy.length - 1) !== '/') proxy += '/';
+        return proxy + url;
+    }
+
+    function isHttpsPage() {
+        try { return typeof global.location !== 'undefined' && global.location.protocol === 'https:'; } catch (e) { return false; }
+    }
+
     function PlayerService() {
+        this._videoEl = null;
+        this._hls = null;
+        this._dash = null;
+        this._mode = 'idle';
+        this._currentUrl = '';
         this._currentChannel = null;
-        this._channelList = [];
+        this._sessionToken = 0;
+        this._isSwitching = false;
+
         this._candidates = [];
         this._candidateIdx = 0;
         this._triedUrls = {};
-        this._isSwitching = false;
-        this._sessionToken = 0;
+        this._engineOrder = ['hlsjs', 'native'];
+        this._engineIdx = 0;
+        this._retryCount = 0;
+        this._maxRetriesPerCandidate = 1;
+        this._totalAttempts = 0;
+        this._maxTotalAttempts = 14;
         this._attemptStartedAt = 0;
-        this._onReturn = null;
-        this._healthByKey = {};
+        this._attemptTimeoutMs = 7500;
+        this._lastErrorObj = null;
 
+        this._retryTimer = null;
+        this._startTimer = null;
+        this._watchdogTimer = null;
+        this._stallTimer = null;
+        this._lastVideoTime = -1;
+        this._verifyTimer = null;
+
+        this._statusCallback = null;
+        this._audioCallback = null;
+        this._tracksCallback = null;
+        this._streamInfoCallback = null;
+        this._healthByKey = {};
         this._lampaDestroyHandler = null;
-        this._lampaErrorHandler = null;
-        this._pvErrorHandler = null;
-        this._pvPlayingHandler = null;
+        this._boundOnlineHandler = null;
+        this._bindNetworkRecovery();
     }
+
+    PlayerService.prototype._bindNetworkRecovery = function () {
+        var self = this;
+        if (typeof global.addEventListener !== 'function') return;
+        this._boundOnlineHandler = function () {
+            if (self._currentChannel && self._videoEl && (self._mode === 'fullscreen' || self._mode === 'preview')) {
+                self._notifyStatus('reconnecting', 'Інтернет відновлено — підключення…');
+                self._initRecoverySession(self._currentChannel);
+                self._runCurrentCandidate(self._mode === 'fullscreen');
+            }
+        };
+        global.addEventListener('online', this._boundOnlineHandler, false);
+    };
 
     PlayerService.prototype.getChannelHealth = function (channelKey) {
         return this._healthByKey[channelKey] || 'unknown';
@@ -4474,133 +4537,272 @@
         Zorio.events.emit('channel:health', { key: channel.key, status: status });
     };
 
-    PlayerService.prototype._unbindLampaListeners = function () {
-        if (typeof Lampa !== 'undefined' && Lampa.Player && Lampa.Player.listener && typeof Lampa.Player.listener.remove === 'function') {
-            if (this._lampaDestroyHandler) {
-                try { Lampa.Player.listener.remove('destroy', this._lampaDestroyHandler); } catch (e) {}
-            }
-            if (this._lampaErrorHandler) {
-                try { Lampa.Player.listener.remove('error', this._lampaErrorHandler); } catch (e2) {}
+    PlayerService.prototype._clearTimers = function () {
+        if (this._startTimer) { clearTimeout(this._startTimer); this._startTimer = null; }
+        if (this._retryTimer) { clearTimeout(this._retryTimer); this._retryTimer = null; }
+        if (this._watchdogTimer) { clearTimeout(this._watchdogTimer); this._watchdogTimer = null; }
+        if (this._stallTimer) { clearInterval(this._stallTimer); this._stallTimer = null; }
+        if (this._verifyTimer) { clearTimeout(this._verifyTimer); this._verifyTimer = null; }
+    };
+
+    PlayerService.prototype._notifyStatus = function (state, text) {
+        if (this._statusCallback) this._statusCallback({ state: state, text: text || '' });
+    };
+
+    PlayerService.prototype._notifyAudio = function (info) {
+        if (this._audioCallback) this._audioCallback(info);
+    };
+
+    PlayerService.prototype._notifyTracks = function () {
+        if (this._tracksCallback) {
+            this._tracksCallback({
+                audioTracks: this.getAudioTracks(),
+                qualityLevels: this.getQualityLevels()
+            });
+        }
+    };
+
+    PlayerService.prototype._notifyStreamInfo = function () {
+        if (!this._streamInfoCallback) return;
+        var parts = [];
+        var video = this._videoEl;
+        if (video && video.videoHeight > 0) {
+            parts.push(video.videoHeight + 'p');
+        }
+        if (this._hls && this._hls.levels && this._hls.currentLevel >= 0) {
+            var lv = this._hls.levels[this._hls.currentLevel];
+            if (lv && lv.bitrate) {
+                parts.push((lv.bitrate / 1000000).toFixed(1) + ' Mbps');
             }
         }
-        if (typeof Lampa !== 'undefined' && Lampa.PlayerVideo && Lampa.PlayerVideo.listener && typeof Lampa.PlayerVideo.listener.remove === 'function') {
-            if (this._pvErrorHandler) {
-                try { Lampa.PlayerVideo.listener.remove('error', this._pvErrorHandler); } catch (e3) {}
-            }
-            if (this._pvPlayingHandler) {
-                try { Lampa.PlayerVideo.listener.remove('playing', this._pvPlayingHandler); } catch (e4) {}
-                try { Lampa.PlayerVideo.listener.remove('play', this._pvPlayingHandler); } catch (e5) {}
-                try { Lampa.PlayerVideo.listener.remove('canplay', this._pvPlayingHandler); } catch (e6) {}
-            }
+        this._streamInfoCallback({
+            label: parts.join(' • '),
+            sourceIndex: Math.min(this._candidateIdx + 1, Math.max(1, this._candidates.length)),
+            totalSources: this._candidates.length
+        });
+    };
+
+    PlayerService.prototype._teardownMedia = function () {
+        this._clearTimers();
+        this._lastVideoTime = -1;
+
+        if (this._dash) {
+            try { this._dash.reset(); } catch (de) {}
+            this._dash = null;
         }
-        this._lampaDestroyHandler = null;
-        this._lampaErrorHandler = null;
-        this._pvErrorHandler = null;
-        this._pvPlayingHandler = null;
+
+        if (this._hls) {
+            try {
+                this._hls.stopLoad();
+                this._hls.detachMedia();
+                this._hls.destroy();
+            } catch (e) {}
+            this._hls = null;
+        }
+
+        if (this._videoEl) {
+            try {
+                this._videoEl.onplaying = null;
+                this._videoEl.onerror = null;
+                this._videoEl.onwaiting = null;
+                this._videoEl.onstalled = null;
+                this._videoEl.onpause = null;
+                this._videoEl.onloadedmetadata = null;
+                this._videoEl.pause();
+                this._videoEl.muted = true;
+                this._videoEl.removeAttribute('src');
+                this._videoEl.load();
+            } catch (e2) {}
+        }
+
+        this._currentUrl = '';
     };
 
     PlayerService.prototype.stopAll = function () {
         this._sessionToken += 1;
         this._isSwitching = false;
-        this._unbindLampaListeners();
+        if (Zorio.streamRecovery) Zorio.streamRecovery.cancelActive();
+        this._teardownMedia();
         this._candidates = [];
         this._candidateIdx = 0;
         this._triedUrls = {};
+        this._retryCount = 0;
+        this._totalAttempts = 0;
+        this._lastErrorObj = null;
     };
 
-    PlayerService.prototype._buildLampaItem = function (channel, candidate) {
-        var url = (candidate && candidate.url) ? candidate.url : (channel ? channel.url : '');
-        var item = {
-            title: channel ? channel.name : 'IPTV',
-            url: url,
-            iptv: true,
-            tv: true
-        };
-        var headers = (candidate && candidate.headers && Object.keys(candidate.headers).length)
-            ? candidate.headers
-            : (channel && channel.headers && Object.keys(channel.headers).length ? channel.headers : null);
-        if (headers) item.headers = headers;
-        return item;
-    };
-
-    PlayerService.prototype._buildLampaPlaylist = function (list) {
-        var playlist = [];
-        var src = Array.isArray(list) && list.length ? list : [];
-        for (var i = 0; i < src.length; i++) {
-            var ch = src[i];
-            if (!ch || !ch.url) continue;
-            // Pick best known URL for each channel in the Lampa playlist
-            var bestUrl = ch.url;
-            var bestHeaders = ch.headers || null;
-            if (Zorio.sourceResolver) {
-                var resolved = Zorio.sourceResolver.resolve(ch, { capabilities: { hls: true, dash: true, progressive: true } });
-                if (resolved.length) {
-                    bestUrl = resolved[0].url;
-                    if (resolved[0].headers && Object.keys(resolved[0].headers).length) bestHeaders = resolved[0].headers;
-                }
-            }
-            var item = {
-                title: ch.name,
-                url: bestUrl,
-                iptv: true,
-                tv: true
-            };
-            if (bestHeaders && Object.keys(bestHeaders).length) item.headers = bestHeaders;
-            playlist.push(item);
+    PlayerService.prototype.stopPreview = function () {
+        if (this._mode === 'preview') {
+            this.stopAll();
+            this._mode = 'idle';
         }
-        return playlist;
     };
 
-    /**
-     * Opens a channel directly in Lampa's native player (`Lampa.Player.play`).
-     * Automatically fails over to the next alternative URL of the same channel on playback error.
-     */
-    PlayerService.prototype.playChannel = function (channel, list, onReturn) {
-        if (!channel || !channel.url) return false;
-
+    PlayerService.prototype.attachPreview = function (videoEl, onStatus) {
         this.stopAll();
+        ensureNoReferrerMeta();
+        this._mode = 'preview';
+        this._videoEl = videoEl || null;
+        if (this._videoEl) {
+            try {
+                this._videoEl.referrerPolicy = 'no-referrer';
+                this._videoEl.removeAttribute('crossorigin');
+            } catch (e) {}
+        }
+        this._statusCallback = typeof onStatus === 'function' ? onStatus : null;
+        this._audioCallback = null;
+        this._tracksCallback = null;
+        this._streamInfoCallback = null;
+    };
+
+    PlayerService.prototype.attachFullscreen = function (videoEl, callbacks) {
+        var cb = callbacks || {};
+        this.stopAll();
+        ensureNoReferrerMeta();
+        this._mode = 'fullscreen';
+        this._videoEl = videoEl || null;
+        if (this._videoEl) {
+            try {
+                this._videoEl.referrerPolicy = 'no-referrer';
+                this._videoEl.removeAttribute('crossorigin');
+            } catch (e) {}
+        }
+        this._statusCallback = typeof cb.onStatus === 'function' ? cb.onStatus : null;
+        this._audioCallback = typeof cb.onAudio === 'function' ? cb.onAudio : null;
+        this._tracksCallback = typeof cb.onTracks === 'function' ? cb.onTracks : null;
+        this._streamInfoCallback = typeof cb.onStreamInfo === 'function' ? cb.onStreamInfo : null;
+    };
+
+    PlayerService.prototype._applyQualityPref = function (hls) {
+        if (!hls || !hls.levels || hls.levels.length < 2) return;
+        var pref = Zorio.Storage.getSettings().qualityPref;
+        if (pref === 'auto') { hls.currentLevel = -1; return; }
+        var maxIdx = hls.levels.length - 1;
+        if (pref === 'high') hls.currentLevel = maxIdx;
+        else if (pref === 'low') hls.currentLevel = 0;
+        else if (pref === 'medium') hls.currentLevel = Math.floor(maxIdx / 2);
+    };
+
+    PlayerService.prototype._applyAudioState = function (isFullscreen) {
+        if (!this._videoEl) return;
+        var saved = Zorio.Storage.getPlayerAudio();
+        if (isFullscreen) {
+            this._videoEl.volume = saved.volume;
+            this._videoEl.muted = !!saved.muted;
+        } else {
+            var settings = Zorio.Storage.getSettings();
+            this._videoEl.volume = saved.volume;
+            this._videoEl.muted = !!settings.previewMuted;
+        }
+    };
+
+    PlayerService.prototype._initRecoverySession = function (channel) {
         this._currentChannel = channel;
-        this._channelList = Array.isArray(list) && list.length ? list : [channel];
-        this._onReturn = typeof onReturn === 'function' ? onReturn : null;
         this._triedUrls = {};
+        var caps = Zorio.sourceResolver ? Zorio.sourceResolver.getPlayerCapabilities(this._videoEl) : { hls: true, dash: false, progressive: true };
+        if (typeof global.dashjs !== 'undefined' && global.dashjs && typeof global.dashjs.MediaPlayer === 'function') {
+            caps.dash = true;
+        }
+        this._candidates = Zorio.sourceResolver
+            ? Zorio.sourceResolver.resolve(channel, { videoEl: this._videoEl, capabilities: caps, excludeUrls: this._triedUrls })
+            : [{ url: channel.url, provider: 'Primary', playlistId: channel.playlistId || '', preferredEngine: 'auto', headers: channel.headers || {} }];
+        this._candidateIdx = 0;
+        this._engineIdx = 0;
+        this._retryCount = 0;
+        this._totalAttempts = 0;
+        this._lastErrorObj = null;
+        this._isSwitching = false;
+    };
+
+    PlayerService.prototype._buildEnginesForCandidate = function (candidate, format) {
+        var HlsCtor = typeof global.Hls !== 'undefined' ? global.Hls : null;
+        var hlsSupported = !!(HlsCtor && HlsCtor.isSupported());
+        var canDashJs = !!(typeof global.dashjs !== 'undefined' && global.dashjs && typeof global.dashjs.MediaPlayer === 'function');
+        var canNativeHls = !!(this._videoEl && this._videoEl.canPlayType && (
+            this._videoEl.canPlayType('application/vnd.apple.mpegurl') !== '' ||
+            this._videoEl.canPlayType('application/x-mpegURL') !== ''
+        ));
+
+        if (format === 'dash') {
+            return canDashJs ? ['dashjs', 'native'] : ['native'];
+        }
+        if (format !== 'hls') return ['native'];
+
+        // Prefer HLS.js first for clean ABR, bitrate/tracks, and no-referrer control;
+        // fall back immediately to native <video> if HLS.js hits a browser CORS block (status 0)!
+        var order = [];
+        if (candidate && candidate.preferredEngine === 'native' && canNativeHls) {
+            order.push('native');
+            if (hlsSupported) order.push('hlsjs');
+        } else if (hlsSupported) {
+            order.push('hlsjs');
+            if (canNativeHls) order.push('native');
+        } else {
+            order.push('native');
+        }
+        return order;
+    };
+
+    PlayerService.prototype.startPreview = function (channel, immediate) {
+        var self = this;
+        var settings = Zorio.Storage.getSettings();
+        if (this._mode === 'fullscreen') return;
+        this.stopAll();
+        this._mode = 'preview';
+
+        if (!channel || !channel.url) {
+            this._notifyStatus('idle', 'Оберіть телеканал для перегляду');
+            return;
+        }
+        if (!settings.previewEnabled) {
+            this._notifyStatus('disabled', 'Передперегляд вимкнено в налаштуваннях. Натисніть OK для повноекранного перегляду.');
+            return;
+        }
+        if (!this._videoEl) return;
+
+        this._initRecoverySession(channel);
+        this._setChannelHealth(channel, 'checking');
+        var delay = immediate ? 60 : Math.max(100, settings.previewDelay || 600);
+        this._notifyStatus('loading', 'Завантаження «' + channel.name + '»…');
+
+        var token = this._sessionToken;
+        this._startTimer = setTimeout(function () {
+            self._startTimer = null;
+            if (token !== self._sessionToken) return;
+            self._runCurrentCandidate(false);
+        }, delay);
+    };
+
+    PlayerService.prototype.startFullscreenStream = function (channel) {
+        this.stopAll();
+        this._mode = 'fullscreen';
+        if (!channel || !channel.url) {
+            this._notifyStatus('error', 'Джерело тимчасово недоступне');
+            return;
+        }
+        if (!this._videoEl) return;
 
         Zorio.Storage.setLastChannel(channel);
+        this._initRecoverySession(channel);
+        this._setChannelHealth(channel, 'checking');
+        this._notifyStatus('loading', 'Підключення до «' + channel.name + '»…');
+        this._runCurrentCandidate(true);
+    };
 
-        // Resolve all playable HTTP/HTTPS alternatives ranked by reliability, HLS .m3u8 & HTTPS priority
-        this._candidates = Zorio.sourceResolver
-            ? Zorio.sourceResolver.resolve(channel, { capabilities: { hls: true, dash: true, progressive: true }, excludeUrls: this._triedUrls })
-            : [{ url: channel.url, provider: 'Primary', headers: channel.headers || {} }];
-
-        // Filter out non-HTTP(S) protocols that Lampa's player cannot play directly
-        var playable = [];
-        for (var i = 0; i < this._candidates.length; i++) {
-            if (/^https?:\/\//i.test(this._candidates[i].url)) playable.push(this._candidates[i]);
-        }
-        this._candidates = playable.length ? playable : this._candidates;
-        this._candidateIdx = 0;
-
-        if (!this._candidates.length) {
-            if (typeof Lampa !== 'undefined' && Lampa.Noty) {
-                Lampa.Noty.show('ZORIO: немає доступних джерел для каналу «' + channel.name + '»');
-            }
-            return false;
-        }
-
-        if (typeof Lampa === 'undefined' || !Lampa.Player || typeof Lampa.Player.play !== 'function') {
-            if (typeof Lampa !== 'undefined' && Lampa.Noty) {
-                Lampa.Noty.show('ZORIO: штатний плеєр Lampa недоступний');
-            }
-            return false;
-        }
-
-        this._launchCandidateInLampa(true);
+    PlayerService.prototype.switchToNextSource = function () {
+        if (!this._currentChannel || this._candidates.length <= 1) return false;
+        var nextIdx = (this._candidateIdx + 1) % this._candidates.length;
+        this._candidateIdx = nextIdx;
+        delete this._triedUrls[this._candidates[nextIdx].url];
+        this._isSwitching = false;
+        this._notifyStatus('reconnecting', 'Перемикання джерела…');
+        this._runCurrentCandidate(this._mode === 'fullscreen');
         return true;
     };
 
-    PlayerService.prototype._launchCandidateInLampa = function (isInitialLaunch) {
-        var self = this;
-        var token = this._sessionToken;
+    PlayerService.prototype._runCurrentCandidate = function (isFullscreen) {
         var channel = this._currentChannel;
+        var EH = Zorio.ErrorHandler;
 
         while (this._candidateIdx < this._candidates.length &&
             this._candidates[this._candidateIdx] &&
@@ -4609,161 +4811,603 @@
         }
 
         var candidate = this._candidates[this._candidateIdx];
-        if (!channel || !candidate) {
-            this._setChannelHealth(channel, 'offline');
-            if (Zorio.ottMetrics) Zorio.ottMetrics.recordPlaybackFailure('lampa_video');
-            if (typeof Lampa !== 'undefined' && Lampa.Noty) {
-                Lampa.Noty.show('ZORIO: усі джерела каналу «' + (channel ? channel.name : '') + '» тимчасово недоступні');
-            }
+        if (!channel || !candidate || this._totalAttempts >= this._maxTotalAttempts) {
+            var finalMsg = EH
+                ? EH.formatFinalUserError(this._lastErrorObj, Object.keys(this._triedUrls).length)
+                : 'Усі джерела каналу тимчасово недоступні.';
+            this._finalizeFailure(channel, this._lastErrorObj ? this._lastErrorObj.code : 'UNAVAILABLE', finalMsg);
             return;
         }
 
         this._triedUrls[candidate.url] = true;
         this._isSwitching = false;
-        this._attemptStartedAt = Date.now();
-        this._setChannelHealth(channel, 'checking');
-        if (Zorio.ottMetrics) Zorio.ottMetrics.recordPlaybackAttempt('lampa_video');
 
-        this._bindLampaListeners(token, channel, candidate);
+        var format = detectStreamFormat(candidate.url);
+        this._engineOrder = this._buildEnginesForCandidate(candidate, format);
+        this._engineIdx = 0;
+        this._retryCount = 0;
 
-        var playItem = this._buildLampaItem(channel, candidate);
-
-        if (isInitialLaunch) {
-            Lampa.Player.play(playItem);
-            if (typeof Lampa.Player.playlist === 'function' && this._channelList.length > 1) {
-                Lampa.Player.playlist(this._buildLampaPlaylist(this._channelList));
-            }
-        } else {
-            if (typeof Lampa.Noty !== 'undefined' && Lampa.Noty.show) {
-                Lampa.Noty.show('Перемикання джерела…');
-            }
-            // Prefer hot-swapping URL inside the already-open Lampa Player when supported
-            if (Lampa.PlayerVideo && typeof Lampa.PlayerVideo.url === 'function') {
-                try {
-                    Lampa.PlayerVideo.url(playItem.url, false);
-                    return;
-                } catch (e) {}
-            }
-            Lampa.Player.play(playItem);
+        if (this._candidateIdx > 0) {
+            this._notifyStatus('reconnecting', 'Перемикання джерела…');
         }
+        if (isFullscreen) this._notifyStreamInfo();
+
+        this._launchEngineAttempt(channel, candidate, format, isFullscreen);
     };
 
-    PlayerService.prototype._bindLampaListeners = function (token, channel, candidate) {
+    PlayerService.prototype._startWatchdogAndStallMonitor = function (channel, candidate, isFullscreen) {
         var self = this;
-        this._unbindLampaListeners();
+        var token = this._sessionToken;
 
-        var onPlaying = function () {
+        if (this._watchdogTimer) clearTimeout(this._watchdogTimer);
+        this._watchdogTimer = setTimeout(function () {
+            self._watchdogTimer = null;
             if (token !== self._sessionToken) return;
-            var elapsed = Math.max(0, Date.now() - self._attemptStartedAt);
-            self._setChannelHealth(channel, 'online');
-            if (Zorio.ottMetrics) Zorio.ottMetrics.recordPlaybackSuccess('lampa_video', elapsed);
-            if (Zorio.streamHealthChecker) {
-                Zorio.streamHealthChecker.recordPlayerResult(channel, candidate, true, {
-                    engine: 'lampa_player',
-                    responseTimeMs: elapsed,
-                    hasAudio: true
-                });
+            var errObj = Zorio.ErrorHandler
+                ? Zorio.ErrorHandler.create('NETWORK_TIMEOUT', 'Тайм-аут підключення до потоку')
+                : { code: 'NETWORK_TIMEOUT', message: 'Тайм-аут підключення', immediateFailover: true };
+            self._handleEngineFailure(channel, candidate, errObj, isFullscreen);
+        }, this._attemptTimeoutMs);
+
+        if (this._stallTimer) clearInterval(this._stallTimer);
+        var frozenTicks = 0;
+        this._lastVideoTime = -1;
+        this._stallTimer = setInterval(function () {
+            if (token !== self._sessionToken || !self._videoEl) return;
+            if (self._videoEl.paused || self._videoEl.readyState < 2) return;
+            var cur = self._videoEl.currentTime || 0;
+            if (self._lastVideoTime >= 0 && Math.abs(cur - self._lastVideoTime) < 0.05) {
+                frozenTicks += 1;
+                if (frozenTicks >= 2) {
+                    frozenTicks = 0;
+                    var stallErr = Zorio.ErrorHandler
+                        ? Zorio.ErrorHandler.create('PLAYBACK_FAILED', 'Потік завис без оновлення кадрів')
+                        : { code: 'PLAYBACK_FAILED', message: 'Потік завис' };
+                    self._handleEngineFailure(channel, candidate, stallErr, isFullscreen);
+                }
+            } else {
+                frozenTicks = 0;
             }
-            if (Zorio.diagnostics) {
-                Zorio.diagnostics.record(channel, {
-                    source: candidate.provider || candidate.sourceName,
-                    url: candidate.url,
-                    httpResult: 'OK (Lampa.Player, ' + elapsed + ' ms)',
-                    hlsResult: 'OK (Lampa.Player)',
-                    playbackResult: 'working',
-                    hasAudio: true,
-                    errorCode: '',
-                    errorReason: '',
-                    attempts: Object.keys(self._triedUrls).length,
-                    alternativesTried: self._candidateIdx
-                });
-            }
-        };
+            self._lastVideoTime = cur;
+        }, 5000);
+    };
 
-        var onError = function (ev) {
-            if (token !== self._sessionToken || self._isSwitching) return;
-            self._isSwitching = true;
+    PlayerService.prototype._schedulePlaybackVerification = function (channel, candidate, engineName, isFullscreen) {
+        var self = this;
+        var token = this._sessionToken;
+        if (this._verifyTimer) clearTimeout(this._verifyTimer);
 
-            var httpStatus = 0;
-            if (ev && ev.error && typeof ev.error.code === 'number' && ev.error.code >= 400) httpStatus = ev.error.code;
-            else if (ev && typeof ev.status === 'number') httpStatus = ev.status;
+        this._verifyTimer = setTimeout(function () {
+            self._verifyTimer = null;
+            if (token !== self._sessionToken || !self._videoEl) return;
 
-            var errObj = (httpStatus > 0 && Zorio.ErrorHandler)
-                ? Zorio.ErrorHandler.classifyHttpStatus(httpStatus, { geoBlocked: !!(candidate.geoBlocked || channel.geoBlocked) })
-                : (Zorio.ErrorHandler
-                    ? Zorio.ErrorHandler.create('UNAVAILABLE', 'Джерело недоступне у плеєрі Lampa')
-                    : { code: 'UNAVAILABLE', message: 'Джерело недоступне' });
+            var video = self._videoEl;
+            var hasVideo = !(typeof video.videoWidth === 'number' && typeof video.videoHeight === 'number' && video.readyState >= 3 && (video.videoWidth === 0 || video.videoHeight === 0));
+            var hasAudio = true;
+            var warning = '';
 
-            if (Zorio.streamHealthChecker) {
-                Zorio.streamHealthChecker.recordPlayerResult(channel, candidate, false, { error: errObj });
-            }
-
-            self._candidateIdx += 1;
-            while (self._candidateIdx < self._candidates.length &&
-                self._candidates[self._candidateIdx] &&
-                self._triedUrls[self._candidates[self._candidateIdx].url]) {
-                self._candidateIdx += 1;
+            if (self._hls && self._hls.audioTracks && self._hls.audioTracks.length > 0 && self._hls.audioTrack < 0) {
+                self._hls.audioTrack = 0;
             }
 
-            if (self._candidateIdx < self._candidates.length) {
-                if (Zorio.ottMetrics) Zorio.ottMetrics.recordFailoverSwitch('lampa_video');
-                self._launchCandidateInLampa(false);
+            if (video.audioTracks && video.audioTracks.length === 0) {
+                hasAudio = false;
+                warning = 'Не знайдена аудіодоріжка';
+            } else if (typeof video.mozHasAudio === 'boolean' && !video.mozHasAudio) {
+                hasAudio = false;
+                warning = 'Не знайдена аудіодоріжка';
+            }
+
+            if (!hasVideo) {
+                var vidErr = Zorio.ErrorHandler
+                    ? Zorio.ErrorHandler.create('PLAYBACK_FAILED', 'Потік завантажується, але відео не починається')
+                    : { code: 'PLAYBACK_FAILED', message: 'Відео не починається', immediateFailover: true };
+                self._advanceRecovery(channel, candidate, vidErr, isFullscreen);
                 return;
             }
 
-            self._setChannelHealth(channel, 'offline');
-            if (Zorio.ottMetrics) Zorio.ottMetrics.recordPlaybackFailure('lampa_video');
-            if (Zorio.diagnostics) {
-                Zorio.diagnostics.record(channel, {
-                    source: candidate.provider || candidate.sourceName,
-                    url: candidate.url,
-                    httpResult: httpStatus ? ('HTTP ' + httpStatus) : 'Error',
-                    hlsResult: errObj.code,
-                    playbackResult: 'temp_unavailable',
-                    hasAudio: false,
-                    errorCode: errObj.code,
-                    errorReason: errObj.message,
-                    attempts: Object.keys(self._triedUrls).length,
-                    alternativesTried: Object.keys(self._triedUrls).length
+            var elapsedMs = self._attemptStartedAt ? Math.max(0, Date.now() - self._attemptStartedAt) : 0;
+            if (Zorio.streamHealthChecker) {
+                Zorio.streamHealthChecker.recordPlayerResult(channel, candidate, true, {
+                    engine: engineName,
+                    responseTimeMs: elapsedMs,
+                    hasAudio: hasAudio
                 });
             }
-            if (typeof Lampa !== 'undefined' && Lampa.Noty) {
-                Lampa.Noty.show('ZORIO: усі джерела каналу «' + channel.name + '» тимчасово недоступні');
+            self._setChannelHealth(channel, hasAudio ? 'online' : 'no_audio');
+            if (isFullscreen) {
+                self._notifyStreamInfo();
+                self._notifyAudio({ hasAudio: hasAudio, muted: !!video.muted, volume: video.volume, warning: warning, autoplayMuted: false });
             }
-        };
+        }, 4000);
+    };
 
-        var onDestroy = function () {
+    PlayerService.prototype._playVideoWithSoundGuarantee = function (video, isFullscreen) {
+        var self = this;
+        this._applyAudioState(isFullscreen);
+        var p;
+        try { p = video.play(); } catch (e) { return; }
+        if (p && typeof p.catch === 'function') {
+            p.catch(function (err) {
+                var isNotAllowed = err && (err.name === 'NotAllowedError' || String(err).indexOf('NotAllowed') !== -1);
+                if (isNotAllowed && !video.muted) {
+                    video.muted = true;
+                    try {
+                        var retry = video.play();
+                        if (retry && typeof retry.catch === 'function') retry.catch(function () {});
+                    } catch (e2) {}
+                    if (isFullscreen) {
+                        self._notifyAudio({
+                            hasAudio: true,
+                            muted: true,
+                            volume: video.volume,
+                            autoplayMuted: true,
+                            warning: 'Браузер приглушив автозапуск звуку — натисніть OK або «Звук»'
+                        });
+                    }
+                } else if (!isFullscreen) {
+                    if (self._watchdogTimer) { clearTimeout(self._watchdogTimer); self._watchdogTimer = null; }
+                    self._notifyStatus('ready', 'Натисніть «Дивитись на весь екран»');
+                }
+            });
+        }
+    };
+
+    PlayerService.prototype._launchEngineAttempt = function (channel, candidate, format, isFullscreen) {
+        var self = this;
+        var token = this._sessionToken;
+        if (!this._videoEl || !candidate || !candidate.url) return;
+
+        this._totalAttempts += 1;
+        this._attemptStartedAt = Date.now();
+        this._teardownMedia();
+
+        var video = this._videoEl;
+        var engineName = this._engineOrder[this._engineIdx] || 'native';
+        this._currentUrl = candidate.url;
+        try {
+            video.referrerPolicy = 'no-referrer';
+            video.removeAttribute('crossorigin');
+        } catch (re) {}
+        this._applyAudioState(isFullscreen);
+        this._startWatchdogAndStallMonitor(channel, candidate, isFullscreen);
+
+        var HlsCtor = typeof global.Hls !== 'undefined' ? global.Hls : null;
+        var EH = Zorio.ErrorHandler;
+
+        video.onplaying = function () {
             if (token !== self._sessionToken) return;
-            var cb = self._onReturn;
-            self._onReturn = null;
-            self._unbindLampaListeners();
-            if (typeof cb === 'function') setTimeout(cb, 100);
+            if (self._watchdogTimer) { clearTimeout(self._watchdogTimer); self._watchdogTimer = null; }
+            self._retryCount = 0;
+            self._isSwitching = false;
+            self._setChannelHealth(channel, 'online');
+            self._notifyStatus('playing', 'НАЖИВО');
+            if (isFullscreen) {
+                self._notifyTracks();
+                self._notifyStreamInfo();
+            }
+            self._schedulePlaybackVerification(channel, candidate, engineName, isFullscreen);
         };
 
-        if (Lampa.Player && Lampa.Player.listener && typeof Lampa.Player.listener.follow === 'function') {
-            this._lampaDestroyHandler = onDestroy;
-            this._lampaErrorHandler = onError;
-            Lampa.Player.listener.follow('destroy', onDestroy);
-            Lampa.Player.listener.follow('error', onError);
+        video.onloadedmetadata = function () {
+            if (token === self._sessionToken && isFullscreen) self._notifyStreamInfo();
+        };
+
+        video.onwaiting = function () {
+            if (token !== self._sessionToken) return;
+            self._notifyStatus('buffering', 'Буферизація…');
+        };
+
+        video.onerror = function () {
+            if (token !== self._sessionToken) return;
+            var mediaErrCode = video.error && video.error.code ? video.error.code : 0;
+            var errObj = EH
+                ? EH.classifyMediaError(mediaErrCode, format, { geoBlocked: !!(candidate.geoBlocked || channel.geoBlocked) })
+                : { code: 'PLAYBACK_FAILED', message: 'Помилка відтворення' };
+            // Allow trying alternate engine (e.g. HLS.js after native MediaError 4) before giving up on URL
+            if (mediaErrCode === 4) {
+                errObj.immediateFailover = false;
+                errObj.allowEngineSwitch = true;
+            }
+            self._handleEngineFailure(channel, candidate, errObj, isFullscreen);
+        };
+
+        if (engineName === 'dashjs' && typeof global.dashjs !== 'undefined' && global.dashjs && typeof global.dashjs.MediaPlayer === 'function') {
+            try {
+                var dash = global.dashjs.MediaPlayer().create();
+                this._dash = dash;
+                if (typeof dash.updateSettings === 'function') {
+                    try {
+                        dash.updateSettings({
+                            streaming: {
+                                buffer: { fastSwitchEnabled: true, stableBufferTime: 10, bufferTimeAtTopQuality: 20 },
+                                abr: { autoSwitchBitrate: { video: true } }
+                            }
+                        });
+                    } catch (ds) {}
+                }
+                dash.on('error', function () {
+                    if (token !== self._sessionToken) return;
+                    var errObj = EH ? EH.create('PLAYBACK_FAILED', 'Помилка MPEG-DASH') : { code: 'PLAYBACK_FAILED', message: 'Помилка MPEG-DASH' };
+                    self._handleEngineFailure(channel, candidate, errObj, isFullscreen);
+                });
+                dash.initialize(video, candidate.url, true);
+                return;
+            } catch (dErr) {}
         }
 
-        if (Lampa.PlayerVideo && Lampa.PlayerVideo.listener && typeof Lampa.PlayerVideo.listener.follow === 'function') {
-            this._pvErrorHandler = onError;
-            this._pvPlayingHandler = onPlaying;
-            Lampa.PlayerVideo.listener.follow('error', onError);
-            Lampa.PlayerVideo.listener.follow('playing', onPlaying);
-            Lampa.PlayerVideo.listener.follow('canplay', onPlaying);
+        if (engineName === 'hlsjs' && format === 'hls' && HlsCtor && HlsCtor.isSupported()) {
+            try {
+                var hlsConfig = {
+                    enableWorker: true,
+                    lowLatencyMode: false,
+                    startLevel: -1,
+                    capLevelToPlayerSize: !isFullscreen,
+                    maxBufferLength: isFullscreen ? 20 : 10,
+                    maxMaxBufferLength: isFullscreen ? 40 : 20,
+                    backBufferLength: 15,
+                    liveSyncDurationCount: 3,
+                    liveMaxLatencyDurationCount: 6,
+                    manifestLoadingTimeOut: 7000,
+                    manifestLoadingMaxRetry: 1,
+                    levelLoadingTimeOut: 7000,
+                    levelLoadingMaxRetry: 1,
+                    fragLoadingTimeOut: 8000,
+                    fragLoadingMaxRetry: 2,
+                    xhrSetup: function (xhr) {
+                        xhr.withCredentials = false;
+                        if (candidate.headers) {
+                            var hKeys = Object.keys(candidate.headers);
+                            for (var h = 0; h < hKeys.length; h++) {
+                                var hk = hKeys[h];
+                                if (/^(user-agent|referer|origin|host|cookie)$/i.test(hk)) continue;
+                                try { xhr.setRequestHeader(hk, candidate.headers[hk]); } catch (he) {}
+                            }
+                        }
+                    }
+                };
+
+                var hls = new HlsCtor(hlsConfig);
+                this._hls = hls;
+
+                hls.on(HlsCtor.Events.MANIFEST_PARSED, function () {
+                    if (token !== self._sessionToken) return;
+                    self._applyQualityPref(hls);
+                    if (hls.audioTracks && hls.audioTracks.length > 0 && hls.audioTrack < 0) hls.audioTrack = 0;
+                    self._notifyTracks();
+                    self._playVideoWithSoundGuarantee(video, isFullscreen);
+                });
+
+                hls.on(HlsCtor.Events.LEVEL_SWITCHED, function () {
+                    if (token === self._sessionToken && isFullscreen) self._notifyStreamInfo();
+                });
+
+                hls.on(HlsCtor.Events.AUDIO_TRACKS_UPDATED, function () {
+                    if (token !== self._sessionToken) return;
+                    if (hls.audioTracks && hls.audioTracks.length > 0 && hls.audioTrack < 0) hls.audioTrack = 0;
+                    self._notifyTracks();
+                });
+
+                hls.on(HlsCtor.Events.ERROR, function (ev, data) {
+                    if (token !== self._sessionToken || !data || !data.fatal) return;
+                    if (data.type === HlsCtor.ErrorTypes.MEDIA_ERROR && self._retryCount === 0) {
+                        self._retryCount += 1;
+                        try { hls.recoverMediaError(); return; } catch (e) {}
+                    }
+                    var httpCode = data.response && data.response.code ? data.response.code : 0;
+                    var errObj = EH
+                        ? EH.classifyHlsError(data, { geoBlocked: !!(candidate.geoBlocked || channel.geoBlocked) })
+                        : { code: 'PLAYBACK_FAILED', message: 'Помилка HLS', immediateFailover: true };
+
+                    // Anti-block strategy #1: If HLS.js hit browser CORS block (status 0), allow switching to native <video>
+                    // AND queue HTTPS upgrade or user's configured CORS proxy if available!
+                    if (httpCode === 0 && data.type === HlsCtor.ErrorTypes.NETWORK_ERROR) {
+                        errObj.immediateFailover = false;
+                        errObj.allowEngineSwitch = true;
+                        errObj.allowSameUrlRetry = false;
+                        self._enqueueAntiBlockFallbacks(candidate);
+                    }
+
+                    self._handleEngineFailure(channel, candidate, errObj, isFullscreen);
+                });
+
+                hls.loadSource(candidate.url);
+                hls.attachMedia(video);
+                return;
+            } catch (e) {}
         }
+
+        try {
+            video.src = candidate.url;
+            video.load();
+            this._playVideoWithSoundGuarantee(video, isFullscreen);
+        } catch (err) {
+            var playErr = EH ? EH.create('PLAYBACK_FAILED', 'Помилка запуску відеопотоку') : { code: 'PLAYBACK_FAILED', message: 'Помилка запуску' };
+            this._handleEngineFailure(channel, candidate, playErr, isFullscreen);
+        }
+    };
+
+    /**
+     * When a public stream hits a browser CORS/Mixed-Content block (status 0):
+     * 1. On HTTPS pages, tries upgrading http:// -> https:// on the same stream URL.
+     * 2. If the user configured their own CORS proxy in Settings, queues the proxied URL.
+     * Never attempts to bypass HTTP 401/403/451 auth or DRM.
+     */
+    PlayerService.prototype._enqueueAntiBlockFallbacks = function (candidate) {
+        if (!candidate || !candidate.url || candidate.isAntiBlockFallback) return;
+
+        var extras = [];
+        if (isHttpsPage() && /^http:\/\//i.test(candidate.url)) {
+            var httpsUrl = candidate.url.replace(/^http:\/\//i, 'https://');
+            if (!this._triedUrls[httpsUrl]) {
+                extras.push({
+                    url: httpsUrl,
+                    provider: candidate.provider,
+                    sourceName: candidate.sourceName,
+                    headers: candidate.headers || {},
+                    isAntiBlockFallback: true
+                });
+            }
+        }
+
+        var proxied = applyUserCorsProxy(candidate.url);
+        if (proxied && !this._triedUrls[proxied]) {
+            extras.push({
+                url: proxied,
+                provider: candidate.provider,
+                sourceName: candidate.sourceName,
+                headers: candidate.headers || {},
+                isAntiBlockFallback: true
+            });
+        }
+
+        if (extras.length) {
+            var insertPos = this._candidateIdx + 1;
+            for (var i = 0; i < extras.length; i++) {
+                this._candidates.splice(insertPos + i, 0, extras[i]);
+            }
+        }
+    };
+
+    PlayerService.prototype._handleEngineFailure = function (channel, candidate, errObj, isFullscreen) {
+        var self = this;
+        var token = this._sessionToken;
+        if (!channel || !candidate || this._isSwitching) return;
+        this._isSwitching = true;
+
+        this._teardownMedia();
+        this._lastErrorObj = errObj || (Zorio.ErrorHandler ? Zorio.ErrorHandler.create('UNAVAILABLE') : { code: 'UNAVAILABLE', message: 'Джерело недоступне' });
+
+        if (this._totalAttempts >= this._maxTotalAttempts) {
+            this._advanceRecovery(channel, candidate, this._lastErrorObj, isFullscreen);
+            return;
+        }
+
+        if (!this._lastErrorObj.immediateFailover &&
+            this._lastErrorObj.allowEngineSwitch &&
+            this._engineIdx + 1 < this._engineOrder.length) {
+            this._engineIdx += 1;
+            this._isSwitching = false;
+            this._notifyStatus('reconnecting', 'Перемикання джерела…');
+            this._launchEngineAttempt(channel, candidate, detectStreamFormat(candidate.url), isFullscreen);
+            return;
+        }
+
+        if (!this._lastErrorObj.immediateFailover &&
+            this._lastErrorObj.allowSameUrlRetry &&
+            this._retryCount < this._maxRetriesPerCandidate) {
+            this._retryCount += 1;
+            this._notifyStatus('reconnecting', 'Перемикання джерела…');
+            this._retryTimer = setTimeout(function () {
+                self._retryTimer = null;
+                if (token !== self._sessionToken) return;
+                self._isSwitching = false;
+                self._launchEngineAttempt(channel, candidate, detectStreamFormat(candidate.url), isFullscreen);
+            }, 900);
+            return;
+        }
+
+        this._advanceRecovery(channel, candidate, this._lastErrorObj, isFullscreen);
+    };
+
+    PlayerService.prototype._advanceRecovery = function (channel, candidate, errObj, isFullscreen) {
+        this._lastErrorObj = errObj || this._lastErrorObj;
+        if (Zorio.streamHealthChecker && !candidate.isAntiBlockFallback) {
+            Zorio.streamHealthChecker.recordPlayerResult(channel, candidate, false, { error: this._lastErrorObj });
+        }
+
+        this._candidateIdx += 1;
+        while (this._candidateIdx < this._candidates.length &&
+            this._candidates[this._candidateIdx] &&
+            this._triedUrls[this._candidates[this._candidateIdx].url]) {
+            this._candidateIdx += 1;
+        }
+
+        if (this._candidateIdx < this._candidates.length && this._totalAttempts < this._maxTotalAttempts) {
+            this._isSwitching = false;
+            this._runCurrentCandidate(isFullscreen);
+            return;
+        }
+
+        var attempted = Object.keys(this._triedUrls).length;
+        var finalMsg = Zorio.ErrorHandler
+            ? Zorio.ErrorHandler.formatFinalUserError(this._lastErrorObj, attempted)
+            : 'Усі джерела каналу тимчасово недоступні.';
+        this._finalizeFailure(channel, this._lastErrorObj ? this._lastErrorObj.code : 'UNAVAILABLE', finalMsg);
+    };
+
+    PlayerService.prototype._finalizeFailure = function (channel, code, finalMessage) {
+        this._isSwitching = false;
+        this._teardownMedia();
+        this._setChannelHealth(channel, 'offline');
+        this._notifyStatus('error', finalMessage);
+    };
+
+    PlayerService.prototype.togglePlayPause = function () {
+        if (!this._videoEl) return false;
+        if (this._videoEl.paused) {
+            this._playVideoWithSoundGuarantee(this._videoEl, this._mode === 'fullscreen');
+            return true;
+        }
+        this._videoEl.pause();
+        return false;
+    };
+
+    PlayerService.prototype.isPaused = function () {
+        return !this._videoEl || !!this._videoEl.paused;
+    };
+
+    PlayerService.prototype.seek = function (seconds) {
+        if (this._videoEl && typeof this._videoEl.currentTime === 'number' && !isNaN(seconds)) {
+            try { this._videoEl.currentTime = Math.max(0, seconds); return true; } catch (e) {}
+        }
+        return false;
+    };
+
+    PlayerService.prototype.rewind = function (deltaSeconds) {
+        if (this._videoEl && typeof this._videoEl.currentTime === 'number') {
+            return this.seek(this._videoEl.currentTime + deltaSeconds);
+        }
+        return false;
+    };
+
+    PlayerService.prototype.setVolume = function (vol) {
+        var clamped = Math.max(0, Math.min(1, Math.round(vol * 20) / 20));
+        var muted = clamped === 0;
+        if (this._videoEl) {
+            this._videoEl.volume = clamped;
+            this._videoEl.muted = muted;
+        }
+        Zorio.Storage.setPlayerAudio(clamped, muted);
+        return { volume: clamped, muted: muted };
+    };
+
+    PlayerService.prototype.changeVolume = function (delta) {
+        var current = this._videoEl ? this._videoEl.volume : Zorio.Storage.getPlayerAudio().volume;
+        return this.setVolume(current + delta);
+    };
+
+    PlayerService.prototype.toggleMute = function () {
+        var saved = Zorio.Storage.getPlayerAudio();
+        var nextMuted = this._videoEl ? !this._videoEl.muted : !saved.muted;
+        var nextVol = saved.volume > 0 ? saved.volume : 1;
+        if (this._videoEl) {
+            if (!nextMuted && this._videoEl.volume === 0) this._videoEl.volume = nextVol;
+            this._videoEl.muted = nextMuted;
+        }
+        Zorio.Storage.setPlayerAudio(nextVol, nextMuted);
+        return { volume: nextVol, muted: nextMuted };
+    };
+
+    PlayerService.prototype.getAudioTracks = function () {
+        var result = [];
+        if (this._hls && this._hls.audioTracks && this._hls.audioTracks.length) {
+            for (var i = 0; i < this._hls.audioTracks.length; i++) {
+                var t = this._hls.audioTracks[i];
+                result.push({ index: i, label: t.name || t.lang || ('Доріжка ' + (i + 1)), active: this._hls.audioTrack === i });
+            }
+            return result;
+        }
+        if (this._videoEl && this._videoEl.audioTracks && this._videoEl.audioTracks.length) {
+            for (var j = 0; j < this._videoEl.audioTracks.length; j++) {
+                var nt = this._videoEl.audioTracks[j];
+                result.push({ index: j, label: nt.label || nt.language || ('Доріжка ' + (j + 1)), active: !!nt.enabled });
+            }
+        }
+        return result;
+    };
+
+    PlayerService.prototype.setAudioTrack = function (index) {
+        if (this._hls && this._hls.audioTracks && index >= 0 && index < this._hls.audioTracks.length) {
+            this._hls.audioTrack = index;
+            this._notifyTracks();
+            return true;
+        }
+        if (this._videoEl && this._videoEl.audioTracks && index >= 0 && index < this._videoEl.audioTracks.length) {
+            for (var i = 0; i < this._videoEl.audioTracks.length; i++) {
+                this._videoEl.audioTracks[i].enabled = (i === index);
+            }
+            this._notifyTracks();
+            return true;
+        }
+        return false;
+    };
+
+    PlayerService.prototype.getQualityLevels = function () {
+        var result = [];
+        if (this._hls && this._hls.levels && this._hls.levels.length > 1) {
+            result.push({ index: -1, label: 'Авто', active: this._hls.currentLevel === -1 });
+            for (var i = 0; i < this._hls.levels.length; i++) {
+                var lv = this._hls.levels[i];
+                var label = lv.height ? (lv.height + 'p') : (Math.round((lv.bitrate || 0) / 1000) + ' kbps');
+                result.push({ index: i, label: label, active: this._hls.currentLevel === i });
+            }
+        }
+        return result;
+    };
+
+    PlayerService.prototype.setQualityLevel = function (index) {
+        if (!this._hls || !this._hls.levels) return false;
+        this._hls.currentLevel = index;
+        this._notifyTracks();
+        return true;
+    };
+
+    PlayerService.prototype.openInLampaPlayer = function (channel, list, onReturn) {
+        var self = this;
+        if (!channel || !channel.url) return;
+        this.stopAll();
+        this._mode = 'idle';
+
+        if (typeof Lampa !== 'undefined' && Lampa.Player && typeof Lampa.Player.play === 'function') {
+            var playlist = [];
+            var src = Array.isArray(list) && list.length ? list : [channel];
+            for (var i = 0; i < src.length; i++) {
+                if (src[i] && src[i].url) {
+                    var item = { title: src[i].name, url: src[i].url, iptv: true, tv: true };
+                    if (src[i].headers && Object.keys(src[i].headers).length) item.headers = src[i].headers;
+                    playlist.push(item);
+                }
+            }
+            if (Lampa.Player.listener && typeof Lampa.Player.listener.follow === 'function') {
+                this._unbindLampaListener();
+                this._lampaDestroyHandler = function () {
+                    self._unbindLampaListener();
+                    if (typeof onReturn === 'function') setTimeout(onReturn, 120);
+                };
+                Lampa.Player.listener.follow('destroy', this._lampaDestroyHandler);
+            }
+            var mainItem = { title: channel.name, url: channel.url, iptv: true, tv: true };
+            if (channel.headers && Object.keys(channel.headers).length) mainItem.headers = channel.headers;
+            Lampa.Player.play(mainItem);
+            if (typeof Lampa.Player.playlist === 'function' && playlist.length) Lampa.Player.playlist(playlist);
+        }
+    };
+
+    PlayerService.prototype._unbindLampaListener = function () {
+        if (this._lampaDestroyHandler && typeof Lampa !== 'undefined' && Lampa.Player && Lampa.Player.listener && typeof Lampa.Player.listener.remove === 'function') {
+            try { Lampa.Player.listener.remove('destroy', this._lampaDestroyHandler); } catch (e) {}
+        }
+        this._lampaDestroyHandler = null;
     };
 
     PlayerService.prototype.destroy = function () {
         this.stopAll();
-        this._currentChannel = null;
-        this._channelList = [];
-        this._onReturn = null;
+        this._unbindLampaListener();
+        if (this._boundOnlineHandler && typeof global.removeEventListener === 'function') {
+            global.removeEventListener('online', this._boundOnlineHandler, false);
+            this._boundOnlineHandler = null;
+        }
+        this._mode = 'idle';
+        this._videoEl = null;
+        this._statusCallback = null;
+        this._audioCallback = null;
+        this._tracksCallback = null;
+        this._streamInfoCallback = null;
     };
 
     Zorio.PlayerService = PlayerService;
+    Zorio.detectStreamFormat = detectStreamFormat;
     Zorio.playerService = new PlayerService();
 })(typeof window !== 'undefined' ? window : global);
 
@@ -4983,6 +5627,459 @@
 })(typeof window !== 'undefined' ? window : global);
 
 
+// ===== MODULE: src/ui/zorio-player.js =====
+(function (global) {
+    'use strict';
+
+    var Zorio = global.Zorio = global.Zorio || {};
+
+    function ZorioPlayer(app) {
+        this._app = app;
+        this._el = null;
+        this._channels = [];
+        this._index = 0;
+        this._onClose = null;
+        this._hudTimer = null;
+        this._hudVisible = true;
+        this._focusIdx = 1;
+        this._autoplayMuted = false;
+        this._isOpen = false;
+        this._boundKeyDown = null;
+        this._boundMouseMove = null;
+        this._boundClick = null;
+    }
+
+    ZorioPlayer.prototype.isOpen = function () {
+        return this._isOpen;
+    };
+
+    ZorioPlayer.prototype.open = function (channel, channelList, onClose) {
+        var self = this;
+        if (!channel) return;
+
+        this.close(true);
+
+        this._channels = Array.isArray(channelList) && channelList.length ? channelList : [channel];
+        this._index = 0;
+        for (var i = 0; i < this._channels.length; i++) {
+            if (this._channels[i].key === channel.key) {
+                this._index = i;
+                break;
+            }
+        }
+        this._onClose = typeof onClose === 'function' ? onClose : null;
+        this._isOpen = true;
+        this._autoplayMuted = false;
+
+        var wrap = document.createElement('div');
+        wrap.innerHTML = Zorio.Templates.get('player');
+        this._el = wrap.firstElementChild;
+        document.body.appendChild(this._el);
+
+        this._requestBrowserFullscreen();
+        this._bindEvents();
+        this._registerController();
+
+        var videoEl = this._el.querySelector('.zorio-player__video');
+        Zorio.playerService.attachFullscreen(videoEl, {
+            onStatus: function (info) { self._handleStatus(info); },
+            onAudio: function (info) { self._handleAudioInfo(info); },
+            onTracks: function (info) { self._handleTracks(info); },
+            onStreamInfo: function (info) { self._handleStreamInfo(info); }
+        });
+
+        this._playCurrentChannel();
+    };
+
+    ZorioPlayer.prototype._requestBrowserFullscreen = function () {
+        if (!this._el) return;
+        try {
+            var fn = this._el.requestFullscreen || this._el.webkitRequestFullscreen || this._el.mozRequestFullScreen || this._el.msRequestFullscreen;
+            if (typeof fn === 'function') {
+                var p = fn.call(this._el);
+                if (p && typeof p.catch === 'function') p.catch(function () {});
+            }
+        } catch (e) {}
+    };
+
+    ZorioPlayer.prototype._exitBrowserFullscreen = function () {
+        try {
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                var fn = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen;
+                if (typeof fn === 'function') {
+                    var p = fn.call(document);
+                    if (p && typeof p.catch === 'function') p.catch(function () {});
+                }
+            }
+        } catch (e) {}
+    };
+
+    ZorioPlayer.prototype._getVisibleControls = function () {
+        if (!this._el) return [];
+        var errBox = this._el.querySelector('[data-zp-error-actions]');
+        var isError = !!(errBox && errBox.classList.contains('is-visible'));
+        var selector = isError ? '[data-zp-error-actions] .zorio-pfocusable' : '.zorio-player__hud .zorio-pfocusable';
+        var nodes = this._el.querySelectorAll(selector);
+        var list = [];
+        for (var i = 0; i < nodes.length; i++) {
+            if (nodes[i].style.display !== 'none') list.push(nodes[i]);
+        }
+        return list;
+    };
+
+    ZorioPlayer.prototype._applyFocus = function () {
+        var controls = this._getVisibleControls();
+        var all = this._el ? this._el.querySelectorAll('.zorio-pfocusable') : [];
+        for (var i = 0; i < all.length; i++) all[i].classList.remove('zorio-focus');
+        if (!controls.length) return;
+        if (this._focusIdx < 0) this._focusIdx = controls.length - 1;
+        if (this._focusIdx >= controls.length) this._focusIdx = 0;
+        controls[this._focusIdx].classList.add('zorio-focus');
+    };
+
+    ZorioPlayer.prototype._showHud = function (autoHide) {
+        var self = this;
+        if (!this._el) return;
+        this._hudVisible = true;
+        this._el.classList.remove('is-hud-hidden');
+        this._applyFocus();
+
+        if (this._hudTimer) {
+            clearTimeout(this._hudTimer);
+            this._hudTimer = null;
+        }
+        if (autoHide !== false && !Zorio.playerService.isPaused()) {
+            this._hudTimer = setTimeout(function () { self._hideHud(); }, 4200);
+        }
+    };
+
+    ZorioPlayer.prototype._hideHud = function () {
+        if (!this._el) return;
+        var errBox = this._el.querySelector('[data-zp-error-actions]');
+        var errVisible = !!(errBox && errBox.classList.contains('is-visible'));
+        if (errVisible || Zorio.playerService.isPaused()) return;
+        this._hudVisible = false;
+        this._el.classList.add('is-hud-hidden');
+    };
+
+    ZorioPlayer.prototype._updateVolumeUi = function () {
+        if (!this._el) return;
+        var audio = Zorio.Storage.getPlayerAudio();
+        var pct = audio.muted ? 0 : Math.round(audio.volume * 100);
+        var fill = this._el.querySelector('[data-zp-vol-fill]');
+        var pctEl = this._el.querySelector('[data-zp-vol-pct]');
+        var muteBtn = this._el.querySelector('[data-zp-mute-btn]');
+
+        if (fill) fill.style.width = pct + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (muteBtn) muteBtn.textContent = audio.muted ? '🔇 Без звуку' : '🔊 Звук';
+    };
+
+    ZorioPlayer.prototype._updatePlayBtn = function () {
+        if (!this._el) return;
+        var btn = this._el.querySelector('[data-zp-play-btn]');
+        if (btn) btn.textContent = Zorio.playerService.isPaused() ? '▶ Відтворити' : '❚❚ Пауза';
+    };
+
+    ZorioPlayer.prototype._playCurrentChannel = function () {
+        var ch = this._channels[this._index];
+        if (!ch || !this._el) return;
+
+        var titleEl = this._el.querySelector('[data-zp-channel]');
+        var resEl = this._el.querySelector('[data-zp-res]');
+        var techEl = this._el.querySelector('[data-zp-tech]');
+        var epgEl = this._el.querySelector('[data-zp-epg]');
+        var warnEl = this._el.querySelector('[data-zp-audio-warn]');
+        var errBox = this._el.querySelector('[data-zp-error-actions]');
+        var center = this._el.querySelector('[data-zp-center]');
+        var srcBtn = this._el.querySelector('[data-zp-source-btn]');
+
+        if (titleEl) titleEl.textContent = (ch.displayNumber || ch.number || (this._index + 1)) + '. ' + ch.name;
+        if (resEl) {
+            if (ch.qualityTag) {
+                resEl.textContent = ch.qualityTag;
+                resEl.style.display = 'inline-block';
+            } else {
+                resEl.style.display = 'none';
+            }
+        }
+        if (techEl) {
+            techEl.textContent = '';
+            techEl.classList.remove('is-visible');
+        }
+        if (epgEl) {
+            var epg = Zorio.epgService.getChannelProgram(ch);
+            epgEl.textContent = epg.current
+                ? (Zorio.Utils.formatTime(epg.current.start) + ' – ' + Zorio.Utils.formatTime(epg.current.stop) + ' • ' + epg.current.title)
+                : (ch.group || 'Прямий ефір');
+        }
+        if (warnEl) {
+            warnEl.textContent = '';
+            warnEl.classList.remove('is-visible');
+        }
+        if (errBox) errBox.classList.remove('is-visible');
+        if (center) center.classList.remove('is-interactive');
+
+        var srcCount = Array.isArray(ch.sources) ? ch.sources.length : (Array.isArray(ch.streams) ? ch.streams.length : 1);
+        if (srcBtn) {
+            srcBtn.style.display = srcCount > 1 ? 'inline-flex' : 'none';
+            srcBtn.textContent = 'Джерело (1/' + srcCount + ')';
+        }
+
+        this._autoplayMuted = false;
+        this._focusIdx = 1;
+        this._updateVolumeUi();
+        this._showHud(true);
+
+        Zorio.playerService.startFullscreenStream(ch);
+    };
+
+    ZorioPlayer.prototype.switchChannel = function (delta) {
+        if (!this._channels.length) return;
+        this._index = (this._index + delta + this._channels.length) % this._channels.length;
+        this._playCurrentChannel();
+    };
+
+    ZorioPlayer.prototype._handleStatus = function (info) {
+        if (!this._el) return;
+        var center = this._el.querySelector('[data-zp-center]');
+        var spinner = this._el.querySelector('[data-zp-spinner]');
+        var statusEl = this._el.querySelector('[data-zp-status]');
+        var errBox = this._el.querySelector('[data-zp-error-actions]');
+
+        var isPlaying = info.state === 'playing';
+        var isError = info.state === 'error';
+
+        if (center) {
+            center.classList.toggle('is-hidden', isPlaying);
+            center.classList.toggle('is-interactive', isError);
+        }
+        if (spinner) {
+            spinner.style.display = (info.state === 'loading' || info.state === 'buffering' || info.state === 'reconnecting') ? 'block' : 'none';
+        }
+        if (statusEl) statusEl.textContent = info.text || '';
+        if (errBox) errBox.classList.toggle('is-visible', isError);
+
+        this._updatePlayBtn();
+        if (isError) {
+            this._focusIdx = 0;
+            this._showHud(false);
+        }
+    };
+
+    ZorioPlayer.prototype._handleStreamInfo = function (info) {
+        if (!this._el || !info) return;
+        var techEl = this._el.querySelector('[data-zp-tech]');
+        var srcBtn = this._el.querySelector('[data-zp-source-btn]');
+        if (techEl && info.label) {
+            techEl.textContent = info.label;
+            techEl.classList.add('is-visible');
+        }
+        if (srcBtn && info.totalSources > 1) {
+            srcBtn.style.display = 'inline-flex';
+            srcBtn.textContent = 'Джерело (' + info.sourceIndex + '/' + info.totalSources + ')';
+        }
+    };
+
+    ZorioPlayer.prototype._handleAudioInfo = function (info) {
+        if (!this._el || !info) return;
+        var warnEl = this._el.querySelector('[data-zp-audio-warn]');
+        this._autoplayMuted = !!info.autoplayMuted;
+        this._updateVolumeUi();
+
+        if (warnEl) {
+            if (info.warning) {
+                warnEl.textContent = '⚠ ' + info.warning;
+                warnEl.classList.add('is-visible');
+                this._showHud(true);
+            } else {
+                warnEl.textContent = '';
+                warnEl.classList.remove('is-visible');
+            }
+        }
+    };
+
+    ZorioPlayer.prototype._handleTracks = function (info) {
+        if (!this._el || !info) return;
+        var audioBtn = this._el.querySelector('[data-zp-audio-btn]');
+        var qualBtn = this._el.querySelector('[data-zp-quality-btn]');
+        if (audioBtn) audioBtn.style.display = (info.audioTracks && info.audioTracks.length > 1) ? 'inline-flex' : 'none';
+        if (qualBtn) qualBtn.style.display = (info.qualityLevels && info.qualityLevels.length > 1) ? 'inline-flex' : 'none';
+    };
+
+    ZorioPlayer.prototype._executeAction = function (action) {
+        var ch = this._channels[this._index];
+
+        if (action === 'exit') { this.close(); return; }
+        if (action === 'prev') { this.switchChannel(-1); return; }
+        if (action === 'next') { this.switchChannel(1); return; }
+        if (action === 'retry') { this._playCurrentChannel(); return; }
+        if (action === 'next-source') {
+            var switched = Zorio.playerService.switchToNextSource();
+            if (!switched && typeof Lampa !== 'undefined' && Lampa.Noty) {
+                Lampa.Noty.show('Інших джерел для цього каналу немає');
+            }
+            this._showHud(true);
+            return;
+        }
+        if (action === 'external-lampa') {
+            var cur = ch;
+            var all = this._channels.slice();
+            var onExit = this._onClose;
+            this.close(true);
+            Zorio.playerService.openInLampaPlayer(cur, all, onExit);
+            return;
+        }
+        if (action === 'play-pause') {
+            if (this._autoplayMuted) {
+                this._autoplayMuted = false;
+                Zorio.playerService.toggleMute();
+                this._handleAudioInfo({ warning: '' });
+                this._updateVolumeUi();
+                this._showHud(true);
+                return;
+            }
+            Zorio.playerService.togglePlayPause();
+            this._updatePlayBtn();
+            this._showHud(true);
+            return;
+        }
+        if (action === 'mute') {
+            this._autoplayMuted = false;
+            Zorio.playerService.toggleMute();
+            this._handleAudioInfo({ warning: '' });
+            this._updateVolumeUi();
+            this._showHud(true);
+            return;
+        }
+        if (action === 'vol-up') {
+            this._autoplayMuted = false;
+            Zorio.playerService.changeVolume(0.1);
+            this._handleAudioInfo({ warning: '' });
+            this._updateVolumeUi();
+            this._showHud(true);
+            return;
+        }
+        if (action === 'vol-down') {
+            this._autoplayMuted = false;
+            Zorio.playerService.changeVolume(-0.1);
+            this._handleAudioInfo({ warning: '' });
+            this._updateVolumeUi();
+            this._showHud(true);
+            return;
+        }
+        if (action === 'audio-track') {
+            var tracks = Zorio.playerService.getAudioTracks();
+            if (tracks.length > 1) {
+                var curIdx = 0;
+                for (var i = 0; i < tracks.length; i++) { if (tracks[i].active) { curIdx = i; break; } }
+                var nextIdx = (curIdx + 1) % tracks.length;
+                Zorio.playerService.setAudioTrack(tracks[nextIdx].index);
+                if (typeof Lampa !== 'undefined' && Lampa.Noty) Lampa.Noty.show('Аудіодоріжка: ' + tracks[nextIdx].label);
+            }
+            this._showHud(true);
+            return;
+        }
+        if (action === 'quality') {
+            var levels = Zorio.playerService.getQualityLevels();
+            if (levels.length > 1) {
+                var qCur = 0;
+                for (var j = 0; j < levels.length; j++) { if (levels[j].active) { qCur = j; break; } }
+                var qNext = (qCur + 1) % levels.length;
+                Zorio.playerService.setQualityLevel(levels[qNext].index);
+                if (typeof Lampa !== 'undefined' && Lampa.Noty) Lampa.Noty.show('Якість відео: ' + levels[qNext].label);
+            }
+            this._showHud(true);
+        }
+    };
+
+    ZorioPlayer.prototype._bindEvents = function () {
+        var self = this;
+        this._boundMouseMove = function () { self._showHud(true); };
+        this._boundClick = function (ev) {
+            var node = ev.target;
+            while (node && node !== self._el) {
+                var act = node.getAttribute && node.getAttribute('data-zp-action');
+                if (act) { self._executeAction(act); return; }
+                node = node.parentNode;
+            }
+            self._showHud(true);
+        };
+        this._boundKeyDown = function (ev) {
+            if (!self._isOpen) return;
+            var key = ev.key || '';
+            var code = ev.keyCode || 0;
+            if (key === 'AudioVolumeUp' || key === '+' || key === '=' || code === 447) self._executeAction('vol-up');
+            else if (key === 'AudioVolumeDown' || key === '-' || code === 448) self._executeAction('vol-down');
+            else if (key === 'AudioVolumeMute' || key === 'm' || key === 'M' || code === 449) self._executeAction('mute');
+            else if (key === 'MediaFastForward' || code === 417) { Zorio.playerService.rewind(15); self._showHud(true); }
+            else if (key === 'MediaRewind' || code === 412) { Zorio.playerService.rewind(-15); self._showHud(true); }
+        };
+
+        if (this._el) {
+            this._el.addEventListener('mousemove', this._boundMouseMove, false);
+            this._el.addEventListener('click', this._boundClick, false);
+        }
+        if (typeof global.addEventListener === 'function') {
+            global.addEventListener('keydown', this._boundKeyDown, false);
+        }
+    };
+
+    ZorioPlayer.prototype._registerController = function () {
+        var self = this;
+        if (typeof Lampa === 'undefined' || !Lampa.Controller) return;
+        Lampa.Controller.add('zorio_player', {
+            toggle: function () { self._applyFocus(); },
+            up: function () { self.switchChannel(-1); },
+            down: function () { self.switchChannel(1); },
+            left: function () {
+                if (!self._hudVisible) { self._showHud(true); return; }
+                self._focusIdx -= 1;
+                self._showHud(true);
+            },
+            right: function () {
+                if (!self._hudVisible) { self._showHud(true); return; }
+                self._focusIdx += 1;
+                self._showHud(true);
+            },
+            enter: function () {
+                if (!self._hudVisible) { self._showHud(true); return; }
+                var controls = self._getVisibleControls();
+                var target = controls[self._focusIdx];
+                if (target) self._executeAction(target.getAttribute('data-zp-action'));
+            },
+            back: function () { self.close(); }
+        });
+        Lampa.Controller.toggle('zorio_player');
+    };
+
+    ZorioPlayer.prototype.close = function (silent) {
+        if (!this._isOpen && !this._el) return;
+        this._isOpen = false;
+        if (this._hudTimer) { clearTimeout(this._hudTimer); this._hudTimer = null; }
+        Zorio.playerService.stopAll();
+        this._exitBrowserFullscreen();
+
+        if (this._el) {
+            if (this._boundMouseMove) this._el.removeEventListener('mousemove', this._boundMouseMove, false);
+            if (this._boundClick) this._el.removeEventListener('click', this._boundClick, false);
+            if (this._el.parentNode) this._el.parentNode.removeChild(this._el);
+            this._el = null;
+        }
+        if (this._boundKeyDown && typeof global.removeEventListener === 'function') {
+            global.removeEventListener('keydown', this._boundKeyDown, false);
+            this._boundKeyDown = null;
+        }
+        var lastCh = this._channels[this._index] || null;
+        var cb = this._onClose;
+        this._onClose = null;
+        if (!silent && typeof cb === 'function') cb(lastCh);
+    };
+
+    Zorio.ZorioPlayer = ZorioPlayer;
+})(typeof window !== 'undefined' ? window : global);
+
+
 // ===== MODULE: src/ui/tv-view.js =====
 (function (global) {
     'use strict';
@@ -5043,6 +6140,11 @@
         this._root = container.firstElementChild;
 
         Zorio.events.on('channel:health', this._onChannelHealth);
+
+        var videoEl = this._root.querySelector('.zorio-preview-video');
+        Zorio.playerService.attachPreview(videoEl, function (info) {
+            self._updatePreviewStatus(info);
+        });
 
 
 
@@ -5262,6 +6364,7 @@
         this._updateStageCard(channel);
         if (changed || startImmediate) {
             Zorio.Storage.setLastChannel(channel);
+            Zorio.playerService.startPreview(channel, !!startImmediate);
         }
     };
 
@@ -5395,8 +6498,11 @@
             var idx = parseInt(el.getAttribute('data-index'), 10);
             var ch = this._filteredChannels[idx];
             if (!ch) return true;
-            this.selectChannel(ch, false);
-            this.openFullscreen(ch);
+            if (this._selectedChannel && this._selectedChannel.key === ch.key) {
+                this.openFullscreen(ch);
+            } else {
+                this.selectChannel(ch, true);
+            }
             return true;
         }
 
@@ -5446,7 +6552,15 @@
     TvView.prototype.openFullscreen = function (channel) {
         var self = this;
         if (!channel) return;
-        Zorio.playerService.playChannel(channel, this._filteredChannels, function () {
+        this._app.openZorioPlayer(channel, this._filteredChannels, function (lastWatched) {
+            if (self._root) {
+                var videoEl = self._root.querySelector('.zorio-preview-video');
+                Zorio.playerService.attachPreview(videoEl, function (info) {
+                    self._updatePreviewStatus(info);
+                });
+                var target = lastWatched || self._selectedChannel;
+                if (target) self.selectChannel(target, true);
+            }
             self._app.restoreFocus();
         });
     };
@@ -5457,6 +6571,7 @@
             this._epgTimer = null;
         }
         Zorio.events.off('channel:health', this._onChannelHealth);
+        Zorio.playerService.stopPreview();
         
         this._root = null;
     };
@@ -5752,6 +6867,54 @@
         Lampa.SettingsApi.addParam({
             component: 'zorio',
             param: {
+                name: KEYS.PREVIEW_ENABLED,
+                type: 'select',
+                values: { 'true': 'Увімкнено', 'false': 'Вимкнено' },
+                'default': 'true'
+            },
+            field: {
+                name: 'Передперегляд телеканалів',
+                description: 'Автоматично запускати міні-вікно трансляції праворуч від списку'
+            },
+            onChange: function () {
+                Zorio.events.emit('settings:changed', Zorio.Storage.getSettings());
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'zorio',
+            param: {
+                name: KEYS.PREVIEW_MUTED,
+                type: 'select',
+                values: { 'false': 'Зі звуком (за замовчуванням)', 'true': 'Без звуку' },
+                'default': 'false'
+            },
+            field: {
+                name: 'Звук у міні-вікні передперегляду',
+                description: 'Повноекранний плеєр ZORIO завжди відкривається зі звуком'
+            },
+            onChange: function () {
+                Zorio.events.emit('settings:changed', Zorio.Storage.getSettings());
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'zorio',
+            param: {
+                name: KEYS.QUALITY_PREF,
+                type: 'select',
+                values: { 'auto': 'Автоматично', 'high': 'Найвища', 'medium': 'Середня', 'low': 'Економна' },
+                'default': 'auto'
+            },
+            field: {
+                name: 'Бажана якість потоку',
+                description: 'Застосовується для адаптивних HLS-потоків у плеєрі ZORIO'
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'zorio',
+            param: {
                 name: KEYS.AUTO_UPDATE_HOURS,
                 type: 'select',
                 values: { '0': 'Вимкнено', '6': 'Кожні 6 годин', '12': 'Кожні 12 годин', '24': 'Раз на 24 години (рекомендовано)' },
@@ -5853,6 +7016,7 @@
         this._splashTimer = null;
         this._tvView = new Zorio.TvView(this);
         this._playlistsView = new Zorio.PlaylistsView(this);
+        this._player = new Zorio.ZorioPlayer(this);
 
         this._onCatalogChanged = function () {
             self.renderTopFilters();
@@ -6009,6 +7173,7 @@
         if (!stage) return;
 
         this.renderTopFilters();
+        this._player.close(true);
         this._tvView.unmount();
         this._playlistsView.unmount();
 
@@ -6019,6 +7184,10 @@
             this._tvView.mount(stage);
             this._nav.focusFirst('.zorio-channel.is-selected, .zorio-channel, .zorio-filter-item.is-active');
         }
+    };
+
+    ZorioComponent.prototype.openZorioPlayer = function (channel, list, onClose) {
+        this._player.open(channel, list, onClose);
     };
 
     ZorioComponent.prototype._openSelector = function (title, options, currentCode, onPick) {
@@ -6156,9 +7325,12 @@
         }
     };
 
-    ZorioComponent.prototype.pause = function () {};
+    ZorioComponent.prototype.pause = function () {
+        if (!this._player.isOpen()) Zorio.playerService.stopPreview();
+    };
 
     ZorioComponent.prototype.stop = function () {
+        this._player.close(true);
         Zorio.playerService.stopAll();
     };
 
@@ -6176,6 +7348,7 @@
         Zorio.events.off('epg:updated', this._onEpgUpdated);
         Zorio.events.off('settings:changed', this._onSettingsChanged);
 
+        this._player.close(true);
         this._tvView.unmount();
         this._playlistsView.unmount();
         Zorio.playerService.stopAll();
@@ -6267,8 +7440,9 @@
     var Zorio = global.Zorio;
     if (!Zorio || !Zorio.Templates) return;
     Zorio.Templates.register("app", "<div class=\"zorio-root\">\n    <div class=\"zorio-splash\" data-zorio-splash>\n        <div class=\"zorio-splash__logo\">\n            <svg width=\"260\" height=\"66\" viewBox=\"0 0 220 56\" fill=\"none\">\n                <defs>\n                    <linearGradient id=\"zorioSplashA\" x1=\"6\" y1=\"6\" x2=\"48\" y2=\"48\" gradientUnits=\"userSpaceOnUse\">\n                        <stop offset=\"0%\" stop-color=\"#4BFFF2\"/>\n                        <stop offset=\"55%\" stop-color=\"#14D8CC\"/>\n                        <stop offset=\"100%\" stop-color=\"#057D8A\"/>\n                    </linearGradient>\n                    <linearGradient id=\"zorioSplashText\" x1=\"64\" y1=\"12\" x2=\"210\" y2=\"44\" gradientUnits=\"userSpaceOnUse\">\n                        <stop offset=\"0%\" stop-color=\"#FFFFFF\"/>\n                        <stop offset=\"100%\" stop-color=\"#D3E4EC\"/>\n                    </linearGradient>\n                </defs>\n                <path d=\"M12 10.5C12 7.5 15.2 5.6 17.8 7.1L47.2 24.4C49.8 25.9 49.8 29.7 47.2 31.2L17.8 48.5C15.2 50 12 48.1 12 45.1V10.5Z\" stroke=\"url(#zorioSplashA)\" stroke-width=\"5.2\" stroke-linejoin=\"round\"/>\n                <path d=\"M96 13C124 4.5 162 5.5 182 14.5\" stroke=\"#24F0E2\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n                <path d=\"M62 42.5C82 51.5 126 51.5 154 44\" stroke=\"#14D8CC\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n                <text x=\"64\" y=\"38\" fill=\"url(#zorioSplashText)\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"30\" font-weight=\"900\" font-style=\"italic\" letter-spacing=\"3.2\">ZORIO</text>\n            </svg>\n        </div>\n        <div class=\"zorio-splash__sub\">IPTV Engine 2.0 • Прямий ефір</div>\n    </div>\n\n    <div class=\"zorio-shell\">\n        <header class=\"zorio-header\">\n            <div class=\"zorio-brand\">\n                <svg class=\"zorio-brand__svg\" viewBox=\"0 0 220 56\" fill=\"none\">\n                    <defs>\n                        <linearGradient id=\"zorioHdrA\" x1=\"6\" y1=\"6\" x2=\"48\" y2=\"48\" gradientUnits=\"userSpaceOnUse\">\n                            <stop offset=\"0%\" stop-color=\"#4BFFF2\"/>\n                            <stop offset=\"55%\" stop-color=\"#14D8CC\"/>\n                            <stop offset=\"100%\" stop-color=\"#057D8A\"/>\n                        </linearGradient>\n                    </defs>\n                    <path d=\"M12 10.5C12 7.5 15.2 5.6 17.8 7.1L47.2 24.4C49.8 25.9 49.8 29.7 47.2 31.2L17.8 48.5C15.2 50 12 48.1 12 45.1V10.5Z\" stroke=\"url(#zorioHdrA)\" stroke-width=\"5.2\" stroke-linejoin=\"round\"/>\n                    <path d=\"M96 13C124 4.5 162 5.5 182 14.5\" stroke=\"#24F0E2\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n                    <path d=\"M62 42.5C82 51.5 126 51.5 154 44\" stroke=\"#14D8CC\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n                    <text x=\"64\" y=\"38\" fill=\"#F5F9FC\" font-family=\"Segoe UI, Arial, sans-serif\" font-size=\"30\" font-weight=\"900\" font-style=\"italic\" letter-spacing=\"3.2\">ZORIO</text>\n                </svg>\n            </div>\n\n            <nav class=\"zorio-filters\" data-zorio-filters></nav>\n\n            <div class=\"zorio-header__tools\">\n                <div class=\"zorio-tool-btn zorio-focusable\" data-action=\"select-country\" data-zorio-country-btn>Країна: Усі</div>\n                <div class=\"zorio-tool-btn zorio-focusable\" data-action=\"select-language\" data-zorio-lang-btn>Мова: Усі</div>\n                <div class=\"zorio-tool-btn zorio-focusable\" data-action=\"select-quality\" data-zorio-quality-btn>Якість: Усі</div>\n                <div class=\"zorio-tool-btn zorio-focusable\" data-action=\"search\">Пошук</div>\n                <div class=\"zorio-tool-btn zorio-focusable\" data-action=\"toggle-playlists\">Плейлисти</div>\n                <div class=\"zorio-tool-btn zorio-focusable\" data-action=\"settings\">Налаштування</div>\n                <div class=\"zorio-clock\" data-zorio-clock>--:--</div>\n            </div>\n        </header>\n\n        <main class=\"zorio-stage\" data-zorio-stage></main>\n    </div>\n</div>\n");
-    Zorio.Templates.register("tv", "<div class=\"zorio-tv zorio-section-enter\">\n    <section class=\"zorio-tv__left\">\n        <div class=\"zorio-list-meta\">\n            <span class=\"zorio-list-meta__playlist\" data-zorio-active-playlist>ZORIO IPTV</span>\n            <span data-zorio-channel-counter>0 каналів</span>\n        </div>\n        <div class=\"zorio-channels\" data-zorio-channels></div>\n    </section>\n\n    <section class=\"zorio-tv__right\">\n        <div class=\"zorio-preview-screen zorio-focusable\" data-action=\"fullscreen\">\n            <div class=\"zorio-preview-topbar\">\n                <div class=\"zorio-live-pill\">\n                    <span class=\"zorio-live-dot\"></span>\n                    <span>LAMPA PLAYER</span>\n                </div>\n                <div class=\"zorio-stream-badge\" data-zorio-stream-status>Готово</div>\n            </div>\n            <div class=\"zorio-preview-overlay\" data-zorio-preview-overlay>\n                <div class=\"zorio-preview-logo\" data-zorio-preview-logo>\n                    <span class=\"zorio-preview-logo__fallback\">TV</span>\n                </div>\n                <div class=\"zorio-preview-overlay__text\" data-zorio-preview-msg>Натисніть OK на каналі або на це вікно для запуску у плеєрі Lampa</div>\n            </div>\n        </div>\n\n        <div class=\"zorio-epg-card\">\n            <div class=\"zorio-epg-head\">\n                <div class=\"zorio-epg-channel-title\" data-zorio-epg-channel>Телеканал не обрано</div>\n                <div class=\"zorio-epg-actions\">\n                    <div class=\"zorio-btn-primary zorio-focusable\" data-action=\"fullscreen\">▶ Дивитись у плеєрі Lampa</div>\n                    <div class=\"zorio-btn-secondary zorio-focusable\" data-action=\"toggle-fav\">☆ В обране</div>\n                </div>\n            </div>\n\n            <div class=\"zorio-epg-now\">\n                <div class=\"zorio-epg-now__row\">\n                    <div class=\"zorio-epg-now__title\" data-zorio-epg-now-title>Телепрограма відсутня</div>\n                    <div class=\"zorio-epg-now__time\" data-zorio-epg-now-time>Наживо</div>\n                </div>\n                <div class=\"zorio-progress\">\n                    <div class=\"zorio-progress__bar\" data-zorio-epg-progress></div>\n                </div>\n                <div class=\"zorio-epg-now__desc\" data-zorio-epg-now-desc></div>\n            </div>\n\n            <div class=\"zorio-epg-next\">\n                <span class=\"zorio-epg-next__label\">Далі:</span>\n                <span data-zorio-epg-next-title>Немає даних про наступну передачу</span>\n            </div>\n\n            <div class=\"zorio-epg-schedule\" data-zorio-epg-schedule></div>\n        </div>\n    </section>\n</div>\n");
+    Zorio.Templates.register("tv", "<div class=\"zorio-tv zorio-section-enter\">\n    <section class=\"zorio-tv__left\">\n        <div class=\"zorio-list-meta\">\n            <span class=\"zorio-list-meta__playlist\" data-zorio-active-playlist>ZORIO IPTV</span>\n            <span data-zorio-channel-counter>0 каналів</span>\n        </div>\n        <div class=\"zorio-channels\" data-zorio-channels></div>\n    </section>\n\n    <section class=\"zorio-tv__right\">\n        <div class=\"zorio-preview-screen zorio-focusable\" data-action=\"fullscreen\">\n            <video class=\"zorio-preview-video\" playsinline webkit-playsinline referrerpolicy=\"no-referrer\"></video>\n            <div class=\"zorio-preview-topbar\">\n                <div class=\"zorio-live-pill\">\n                    <span class=\"zorio-live-dot\"></span>\n                    <span>НАЖИВО</span>\n                </div>\n                <div class=\"zorio-stream-badge\" data-zorio-stream-status>Очікування</div>\n            </div>\n            <div class=\"zorio-preview-overlay\" data-zorio-preview-overlay>\n                <div class=\"zorio-spinner\" data-zorio-preview-spinner style=\"display:none;\"></div>\n                <div class=\"zorio-preview-logo\" data-zorio-preview-logo>\n                    <span class=\"zorio-preview-logo__fallback\">TV</span>\n                </div>\n                <div class=\"zorio-preview-overlay__text\" data-zorio-preview-msg>Оберіть телеканал для перегляду</div>\n            </div>\n        </div>\n\n        <div class=\"zorio-epg-card\">\n            <div class=\"zorio-epg-head\">\n                <div class=\"zorio-epg-channel-title\" data-zorio-epg-channel>Телеканал не обрано</div>\n                <div class=\"zorio-epg-actions\">\n                    <div class=\"zorio-btn-primary zorio-focusable\" data-action=\"fullscreen\">Дивитись на весь екран</div>\n                    <div class=\"zorio-btn-secondary zorio-focusable\" data-action=\"toggle-fav\">☆ В обране</div>\n                </div>\n            </div>\n\n            <div class=\"zorio-epg-now\">\n                <div class=\"zorio-epg-now__row\">\n                    <div class=\"zorio-epg-now__title\" data-zorio-epg-now-title>Телепрограма відсутня</div>\n                    <div class=\"zorio-epg-now__time\" data-zorio-epg-now-time>Наживо</div>\n                </div>\n                <div class=\"zorio-progress\">\n                    <div class=\"zorio-progress__bar\" data-zorio-epg-progress></div>\n                </div>\n                <div class=\"zorio-epg-now__desc\" data-zorio-epg-now-desc></div>\n            </div>\n\n            <div class=\"zorio-epg-next\">\n                <span class=\"zorio-epg-next__label\">Далі:</span>\n                <span data-zorio-epg-next-title>Немає даних про наступну передачу</span>\n            </div>\n\n            <div class=\"zorio-epg-schedule\" data-zorio-epg-schedule></div>\n        </div>\n    </section>\n</div>\n");
     Zorio.Templates.register("playlists", "<div class=\"zorio-playlists zorio-section-enter\">\n    <div class=\"zorio-playlists__actions\">\n        <div class=\"zorio-btn-secondary zorio-focusable\" data-action=\"back-to-tv\">← До телеканалів</div>\n        <div class=\"zorio-btn-primary zorio-focusable\" data-action=\"add-playlist-url\">+ Додати плейлист (URL)</div>\n        <div class=\"zorio-btn-secondary zorio-focusable\" data-action=\"add-playlist-file\">Завантажити файл (.m3u / .m3u8)</div>\n        <div class=\"zorio-btn-secondary zorio-focusable\" data-action=\"refresh-all-playlists\">Оновити всі</div>\n    </div>\n\n    <div class=\"zorio-epg-box\">\n        <div>\n            <div class=\"zorio-pl-card__name\">Телепрограма EPG (XMLTV)</div>\n            <div class=\"zorio-pl-card__url\" data-zorio-epg-url>Джерело EPG не підключено</div>\n        </div>\n        <div class=\"zorio-pl-card__btns\">\n            <div class=\"zorio-btn-secondary zorio-focusable\" data-action=\"set-epg-url\">Вказати URL EPG</div>\n            <div class=\"zorio-btn-secondary zorio-focusable\" data-action=\"refresh-epg\">Оновити EPG</div>\n        </div>\n    </div>\n\n    <div class=\"zorio-playlists__grid\" data-zorio-playlists-grid></div>\n</div>\n");
+    Zorio.Templates.register("player", "<div class=\"zorio-player\" data-zorio-player>\n    <video class=\"zorio-player__video\" playsinline webkit-playsinline referrerpolicy=\"no-referrer\"></video>\n\n    <div class=\"zorio-player__center\" data-zp-center>\n        <div class=\"zorio-spinner\" data-zp-spinner></div>\n        <div class=\"zorio-player__status-text\" data-zp-status>Підключення до каналу…</div>\n        <div class=\"zorio-player__error-actions\" data-zp-error-actions>\n            <div class=\"zorio-btn-primary zorio-pfocusable\" data-zp-action=\"retry\">Повторити</div>\n            <div class=\"zorio-btn-secondary zorio-pfocusable\" data-zp-action=\"next-source\">Інше джерело</div>\n            <div class=\"zorio-btn-secondary zorio-pfocusable\" data-zp-action=\"external-lampa\">Відкрити у плеєрі Lampa</div>\n            <div class=\"zorio-btn-secondary zorio-pfocusable\" data-zp-action=\"next\">Наступний канал</div>\n            <div class=\"zorio-btn-secondary zorio-pfocusable\" data-zp-action=\"exit\">Вийти</div>\n        </div>\n    </div>\n\n    <div class=\"zorio-player__hud\" data-zp-hud>\n        <div class=\"zorio-player__top\">\n            <div class=\"zorio-player__meta\">\n                <div class=\"zorio-player__title-row\">\n                    <div class=\"zorio-live-pill\"><span class=\"zorio-live-dot\"></span><span>ZORIO LIVE</span></div>\n                    <div class=\"zorio-player__channel\" data-zp-channel>Телеканал</div>\n                    <span class=\"zorio-res-badge\" data-zp-res style=\"display:none;\"></span>\n                    <span class=\"zorio-player__tech-badge\" data-zp-tech></span>\n                </div>\n                <div class=\"zorio-player__epg\" data-zp-epg>Прямий ефір</div>\n                <div class=\"zorio-player__audio-warn\" data-zp-audio-warn></div>\n            </div>\n            <div class=\"zorio-pbtn zorio-pfocusable\" data-zp-action=\"exit\">✕ Вийти</div>\n        </div>\n\n        <div class=\"zorio-player__bottom\">\n            <div class=\"zorio-player__controls\">\n                <div class=\"zorio-player__group\">\n                    <div class=\"zorio-pbtn zorio-pfocusable\" data-zp-action=\"prev\" title=\"Попередній канал\">▲ Попер.</div>\n                    <div class=\"zorio-pbtn zorio-pbtn--primary zorio-pfocusable\" data-zp-action=\"play-pause\" data-zp-play-btn>❚❚ Пауза</div>\n                    <div class=\"zorio-pbtn zorio-pfocusable\" data-zp-action=\"next\" title=\"Наступний канал\">▼ Наст.</div>\n                </div>\n\n                <div class=\"zorio-player__group zorio-volume-wrap\">\n                    <div class=\"zorio-pbtn zorio-pfocusable\" data-zp-action=\"mute\" data-zp-mute-btn>🔊 Звук</div>\n                    <div class=\"zorio-pbtn zorio-pfocusable\" data-zp-action=\"vol-down\">−</div>\n                    <div class=\"zorio-volume-meter\">\n                        <div class=\"zorio-volume-meter__fill\" data-zp-vol-fill></div>\n                    </div>\n                    <span class=\"zorio-volume-pct\" data-zp-vol-pct>100%</span>\n                    <div class=\"zorio-pbtn zorio-pfocusable\" data-zp-action=\"vol-up\">+</div>\n                </div>\n\n                <div class=\"zorio-player__group\">\n                    <div class=\"zorio-pbtn zorio-pfocusable\" data-zp-action=\"next-source\" data-zp-source-btn style=\"display:none;\">Джерело</div>\n                    <div class=\"zorio-pbtn zorio-pfocusable\" data-zp-action=\"audio-track\" data-zp-audio-btn style=\"display:none;\">Аудіо</div>\n                    <div class=\"zorio-pbtn zorio-pfocusable\" data-zp-action=\"quality\" data-zp-quality-btn style=\"display:none;\">Якість</div>\n                    <div class=\"zorio-pbtn zorio-pfocusable\" data-zp-action=\"external-lampa\" title=\"Відкрити у зовнішньому плеєрі Lampa\">Lampa</div>\n                </div>\n            </div>\n\n            <div class=\"zorio-player__hint\">\n                <span>▲ / ▼ — перемикання каналів • ◀ / ▶ — керування • OK — вибір / меню</span>\n                <span>Назад — повернутись до списку ZORIO</span>\n            </div>\n        </div>\n    </div>\n</div>\n");
     if (typeof Zorio.start === "function") {
         Zorio.start();
     }
