@@ -1,5 +1,5 @@
 /*!
- * ZORIO v4.1.0 — IPTV Engine 2.0 (9 Unified Sources, SourceResolver, ErrorHandler, StreamHealthChecker, SmartCache & Dedicated Player)
+ * ZORIO v5.0.0 — IPTV Engine 2.0 (9 Unified Sources, SourceResolver, ErrorHandler, StreamHealthChecker, SmartCache & Dedicated Player)
  * Built from modular source tree (src/, css/, templates/)
  * ES5-compatible for Smart TV (WebOS, Tizen), Android TV, Desktop & Mobile
  * License: MIT
@@ -23,7 +23,7 @@
 
     var Zorio = global.Zorio = global.Zorio || {};
 
-    Zorio.VERSION = '4.1.0';
+    Zorio.VERSION = '5.0.0';
     Zorio.PLUGIN_ID = 'zorio';
     Zorio.PLUGIN_NAME = 'ZORIO';
 
@@ -1005,6 +1005,252 @@
 })(typeof window !== 'undefined' ? window : global);
 
 
+// ===== MODULE: src/services/ott-metrics.js =====
+(function (global) {
+    'use strict';
+
+    var Zorio = global.Zorio = global.Zorio || {};
+
+    function emptyBucket() {
+        return {
+            attempts: 0,
+            successes: 0,
+            failures: 0,
+            failoverSwitches: 0,
+            totalStartupMs: 0,
+            avgStartupMs: 0,
+            lastStartupMs: 0
+        };
+    }
+
+    /**
+     * Client-side OTT telemetry collector comparing actual runtime performance of:
+     * - Lampa Player Engine (`lampa_video`)
+     * - Legacy ZORIO Engine (`legacy` — hlsjs / native)
+     * plus catalog load times (cached instant open vs background network refresh).
+     */
+    function OttMetrics() {
+        this._catalog = {
+            cacheLoadMs: null,
+            networkRefreshMs: null,
+            loadedFromCache: false,
+            channelCount: 0
+        };
+        this._engines = {
+            lampa_video: emptyBucket(),
+            legacy: emptyBucket()
+        };
+    }
+
+    OttMetrics.prototype._bucketFor = function (engineName) {
+        return engineName === 'lampa_video' ? this._engines.lampa_video : this._engines.legacy;
+    };
+
+    OttMetrics.prototype.recordCatalogCacheLoad = function (durationMs, channelCount) {
+        this._catalog.cacheLoadMs = Math.max(0, Math.round(durationMs || 0));
+        this._catalog.loadedFromCache = true;
+        this._catalog.channelCount = channelCount || 0;
+    };
+
+    OttMetrics.prototype.recordCatalogNetworkRefresh = function (durationMs, channelCount) {
+        this._catalog.networkRefreshMs = Math.max(0, Math.round(durationMs || 0));
+        this._catalog.channelCount = channelCount || 0;
+    };
+
+    OttMetrics.prototype.recordPlaybackAttempt = function (engineName) {
+        var b = this._bucketFor(engineName);
+        b.attempts += 1;
+    };
+
+    OttMetrics.prototype.recordPlaybackSuccess = function (engineName, startupMs) {
+        var b = this._bucketFor(engineName);
+        var ms = Math.max(0, Math.round(startupMs || 0));
+        b.successes += 1;
+        b.lastStartupMs = ms;
+        b.totalStartupMs += ms;
+        b.avgStartupMs = Math.round(b.totalStartupMs / b.successes);
+    };
+
+    OttMetrics.prototype.recordFailoverSwitch = function (engineName) {
+        var b = this._bucketFor(engineName);
+        b.failoverSwitches += 1;
+    };
+
+    OttMetrics.prototype.recordPlaybackFailure = function (engineName) {
+        var b = this._bucketFor(engineName);
+        b.failures += 1;
+    };
+
+    OttMetrics.prototype.getComparisonReport = function () {
+        return {
+            catalog: {
+                cacheLoadMs: this._catalog.cacheLoadMs,
+                networkRefreshMs: this._catalog.networkRefreshMs,
+                loadedFromCache: this._catalog.loadedFromCache,
+                channelCount: this._catalog.channelCount
+            },
+            lampa_video: {
+                attempts: this._engines.lampa_video.attempts,
+                successes: this._engines.lampa_video.successes,
+                failures: this._engines.lampa_video.failures,
+                failoverSwitches: this._engines.lampa_video.failoverSwitches,
+                avgStartupMs: this._engines.lampa_video.avgStartupMs,
+                lastStartupMs: this._engines.lampa_video.lastStartupMs
+            },
+            legacy: {
+                attempts: this._engines.legacy.attempts,
+                successes: this._engines.legacy.successes,
+                failures: this._engines.legacy.failures,
+                failoverSwitches: this._engines.legacy.failoverSwitches,
+                avgStartupMs: this._engines.legacy.avgStartupMs,
+                lastStartupMs: this._engines.legacy.lastStartupMs
+            }
+        };
+    };
+
+    OttMetrics.prototype.formatSummaryText = function () {
+        var r = this.getComparisonReport();
+        var catTxt = r.catalog.cacheLoadMs !== null
+            ? ('Каталог з кешу: ' + r.catalog.cacheLoadMs + ' мс')
+            : (r.catalog.networkRefreshMs !== null ? ('Каталог з мережі: ' + r.catalog.networkRefreshMs + ' мс') : 'Каталог: очікування');
+        return catTxt +
+            ' | Lampa: ' + r.lampa_video.successes + ' ок (' + r.lampa_video.avgStartupMs + ' мс, перем.: ' + r.lampa_video.failoverSwitches + ')' +
+            ' | Legacy: ' + r.legacy.successes + ' ок (' + r.legacy.avgStartupMs + ' мс, перем.: ' + r.legacy.failoverSwitches + ')';
+    };
+
+    OttMetrics.prototype.reset = function () {
+        this._catalog = { cacheLoadMs: null, networkRefreshMs: null, loadedFromCache: false, channelCount: 0 };
+        this._engines = { lampa_video: emptyBucket(), legacy: emptyBucket() };
+    };
+
+    Zorio.OttMetrics = OttMetrics;
+    Zorio.ottMetrics = new OttMetrics();
+})(typeof window !== 'undefined' ? window : global);
+
+
+// ===== MODULE: src/services/ott-metrics.js =====
+(function (global) {
+    'use strict';
+
+    var Zorio = global.Zorio = global.Zorio || {};
+
+    function emptyBucket() {
+        return {
+            attempts: 0,
+            successes: 0,
+            failures: 0,
+            failoverSwitches: 0,
+            totalStartupMs: 0,
+            avgStartupMs: 0,
+            lastStartupMs: 0
+        };
+    }
+
+    /**
+     * Client-side OTT telemetry collector comparing actual runtime performance of:
+     * - Lampa Player Engine (`lampa_video`)
+     * - Legacy ZORIO Engine (`legacy` — hlsjs / native)
+     * plus catalog load times (cached instant open vs background network refresh).
+     */
+    function OttMetrics() {
+        this._catalog = {
+            cacheLoadMs: null,
+            networkRefreshMs: null,
+            loadedFromCache: false,
+            channelCount: 0
+        };
+        this._engines = {
+            lampa_video: emptyBucket(),
+            legacy: emptyBucket()
+        };
+    }
+
+    OttMetrics.prototype._bucketFor = function (engineName) {
+        return engineName === 'lampa_video' ? this._engines.lampa_video : this._engines.legacy;
+    };
+
+    OttMetrics.prototype.recordCatalogCacheLoad = function (durationMs, channelCount) {
+        this._catalog.cacheLoadMs = Math.max(0, Math.round(durationMs || 0));
+        this._catalog.loadedFromCache = true;
+        this._catalog.channelCount = channelCount || 0;
+    };
+
+    OttMetrics.prototype.recordCatalogNetworkRefresh = function (durationMs, channelCount) {
+        this._catalog.networkRefreshMs = Math.max(0, Math.round(durationMs || 0));
+        this._catalog.channelCount = channelCount || 0;
+    };
+
+    OttMetrics.prototype.recordPlaybackAttempt = function (engineName) {
+        var b = this._bucketFor(engineName);
+        b.attempts += 1;
+    };
+
+    OttMetrics.prototype.recordPlaybackSuccess = function (engineName, startupMs) {
+        var b = this._bucketFor(engineName);
+        var ms = Math.max(0, Math.round(startupMs || 0));
+        b.successes += 1;
+        b.lastStartupMs = ms;
+        b.totalStartupMs += ms;
+        b.avgStartupMs = Math.round(b.totalStartupMs / b.successes);
+    };
+
+    OttMetrics.prototype.recordFailoverSwitch = function (engineName) {
+        var b = this._bucketFor(engineName);
+        b.failoverSwitches += 1;
+    };
+
+    OttMetrics.prototype.recordPlaybackFailure = function (engineName) {
+        var b = this._bucketFor(engineName);
+        b.failures += 1;
+    };
+
+    OttMetrics.prototype.getComparisonReport = function () {
+        return {
+            catalog: {
+                cacheLoadMs: this._catalog.cacheLoadMs,
+                networkRefreshMs: this._catalog.networkRefreshMs,
+                loadedFromCache: this._catalog.loadedFromCache,
+                channelCount: this._catalog.channelCount
+            },
+            lampa_video: {
+                attempts: this._engines.lampa_video.attempts,
+                successes: this._engines.lampa_video.successes,
+                failures: this._engines.lampa_video.failures,
+                failoverSwitches: this._engines.lampa_video.failoverSwitches,
+                avgStartupMs: this._engines.lampa_video.avgStartupMs,
+                lastStartupMs: this._engines.lampa_video.lastStartupMs
+            },
+            legacy: {
+                attempts: this._engines.legacy.attempts,
+                successes: this._engines.legacy.successes,
+                failures: this._engines.legacy.failures,
+                failoverSwitches: this._engines.legacy.failoverSwitches,
+                avgStartupMs: this._engines.legacy.avgStartupMs,
+                lastStartupMs: this._engines.legacy.lastStartupMs
+            }
+        };
+    };
+
+    OttMetrics.prototype.formatSummaryText = function () {
+        var r = this.getComparisonReport();
+        var catTxt = r.catalog.cacheLoadMs !== null
+            ? ('Каталог з кешу: ' + r.catalog.cacheLoadMs + ' мс')
+            : (r.catalog.networkRefreshMs !== null ? ('Каталог з мережі: ' + r.catalog.networkRefreshMs + ' мс') : 'Каталог: очікування');
+        return catTxt +
+            ' | Lampa: ' + r.lampa_video.successes + ' ок (' + r.lampa_video.avgStartupMs + ' мс, перем.: ' + r.lampa_video.failoverSwitches + ')' +
+            ' | Legacy: ' + r.legacy.successes + ' ок (' + r.legacy.avgStartupMs + ' мс, перем.: ' + r.legacy.failoverSwitches + ')';
+    };
+
+    OttMetrics.prototype.reset = function () {
+        this._catalog = { cacheLoadMs: null, networkRefreshMs: null, loadedFromCache: false, channelCount: 0 };
+        this._engines = { lampa_video: emptyBucket(), legacy: emptyBucket() };
+    };
+
+    Zorio.OttMetrics = OttMetrics;
+    Zorio.ottMetrics = new OttMetrics();
+})(typeof window !== 'undefined' ? window : global);
+
+
 // ===== MODULE: src/services/error-handler.js =====
 (function (global) {
     'use strict';
@@ -1483,6 +1729,72 @@
             Zorio.Storage.set(CACHE_KEY_STATS, {});
             Zorio.Storage.set(CACHE_KEY_PREFERRED, {});
             Zorio.Storage.set(CACHE_KEY_DB, null);
+        }
+    };
+
+
+    var CACHE_KEY_EPG = 'zorio_smart_cache_epg_v3';
+    var DEFAULT_EPG_TTL_MS = 6 * 3600 * 1000;
+
+    SmartCache.prototype.saveEpgSnapshot = function (epgData, url) {
+        if (!epgData || !epgData.ok || !Zorio.Storage) return false;
+        var now = Date.now();
+        var horizon = now + 12 * 3600 * 1000;
+        var compactProgs = {};
+        var total = 0;
+        var keys = Object.keys(epgData.programmesByChannel || {});
+        for (var i = 0; i < keys.length; i++) {
+            var cid = keys[i];
+            var list = epgData.programmesByChannel[cid] || [];
+            var kept = [];
+            for (var j = 0; j < list.length; j++) {
+                if (list[j].stop >= now && list[j].start <= horizon) {
+                    kept.push(list[j]);
+                    total += 1;
+                    if (kept.length >= 6) break;
+                }
+            }
+            if (kept.length) compactProgs[cid] = kept;
+            if (total >= 2500) break;
+        }
+        try {
+            var json = JSON.stringify({
+                url: url || '',
+                savedAt: now,
+                ttlMs: DEFAULT_EPG_TTL_MS,
+                programmeCount: total,
+                channelsById: epgData.channelsById || {},
+                nameToId: epgData.nameToId || {},
+                programmesByChannel: compactProgs
+            });
+            if (json.length <= 1200000) {
+                Zorio.Storage.set(CACHE_KEY_EPG, json);
+                return true;
+            }
+        } catch (e) {}
+        return false;
+    };
+
+    SmartCache.prototype.loadEpgSnapshot = function (expectedUrl) {
+        if (!Zorio.Storage) return null;
+        var raw = Zorio.Storage.get(CACHE_KEY_EPG, '');
+        if (!raw || typeof raw !== 'string') return null;
+        try {
+            var parsed = JSON.parse(raw);
+            if (!parsed || !parsed.programmesByChannel) return null;
+            if (expectedUrl && parsed.url && parsed.url !== expectedUrl) return null;
+            var age = Date.now() - (parsed.savedAt || 0);
+            return {
+                ok: true,
+                error: '',
+                channelsById: parsed.channelsById || {},
+                nameToId: parsed.nameToId || {},
+                programmesByChannel: parsed.programmesByChannel || {},
+                programmeCount: parsed.programmeCount || 0,
+                isExpired: age > (parsed.ttlMs || DEFAULT_EPG_TTL_MS)
+            };
+        } catch (e) {
+            return null;
         }
     };
 
@@ -3095,6 +3407,7 @@
         var finished = 0;
         var phase1Done = 0;
         var phase1Flushed = false;
+        var refreshStartedAt = Date.now();
         var okSources = 0;
         var totalLoaded = 0;
         var discoveredEpg = '';
@@ -3155,7 +3468,10 @@
                 merged = Zorio.SmartPlaylistMerger.merge(combinedBatches);
             }
 
-            if (isFinal) delete self._loadingIds[id];
+            if (isFinal) {
+                delete self._loadingIds[id];
+                if (Zorio.ottMetrics) Zorio.ottMetrics.recordCatalogNetworkRefresh(Date.now() - refreshStartedAt, merged.length);
+            }
             self._storeSmartMerged(item, merged, discoveredEpg, okSources, sources.length, false, totalLoaded);
             Zorio.Storage.savePlaylists(freshList);
             Zorio.events.emit('playlists:updated', { playlists: freshList });
@@ -3430,6 +3746,8 @@
     };
 
     PlaylistService.prototype.init = function () {
+        var self = this;
+        var t0 = Date.now();
         if (Zorio.smartCache) Zorio.smartCache.pruneStale();
         this.ensureDefaultPlaylist();
         var playlists = this.getPlaylists();
@@ -3437,18 +3755,33 @@
         var updateHours = settings.autoUpdateHours > 0 ? settings.autoUpdateHours : 24;
         var maxAgeMs = settings.autoUpdateHours === 0 ? 0 : updateHours * 3600 * 1000;
         var now = Date.now();
+        var anyLoadedFromCache = false;
+        var totalCachedCount = 0;
 
         for (var i = 0; i < playlists.length; i++) {
             var pl = playlists[i];
             var loadedCache = this._loadFromCacheIfAvailable(pl);
+            if (loadedCache) {
+                anyLoadedFromCache = true;
+                totalCachedCount += (this._itemsByPlaylist[pl.id] ? this._itemsByPlaylist[pl.id].length : 0);
+            }
 
             if (pl.type === 'smart' || pl.type === 'url') {
                 var hasMemory = !!(this._itemsByPlaylist[pl.id] && this._itemsByPlaylist[pl.id].length);
                 var stale = maxAgeMs > 0 && (!pl.updatedAt || (now - pl.updatedAt) > maxAgeMs);
-                if (!hasMemory || (!loadedCache && !this._initialized) || stale) {
+                if (!hasMemory) {
                     this.refreshPlaylist(pl.id);
+                } else if (stale) {
+                    // Defer background refresh so cached catalog renders immediately without blocking Smart TV UI
+                    (function (pid) {
+                        setTimeout(function () { self.refreshPlaylist(pid); }, 800);
+                    })(pl.id);
                 }
             }
+        }
+
+        if (anyLoadedFromCache && Zorio.ottMetrics) {
+            Zorio.ottMetrics.recordCatalogCacheLoad(Date.now() - t0, totalCachedCount);
         }
 
         this._initialized = true;
@@ -3630,6 +3963,21 @@
             return;
         }
 
+        // Instant EPG from SmartCache if available (never blocks UI)
+        if (Zorio.smartCache) {
+            var cachedEpg = Zorio.smartCache.loadEpgSnapshot(url);
+            if (cachedEpg && cachedEpg.ok) {
+                self._data = cachedEpg;
+                self._status = 'ready';
+                self._error = '';
+                Zorio.events.emit('epg:updated', self.getStatus());
+                if (!cachedEpg.isExpired) {
+                    if (cb) cb(true, 'EPG з кешу: ' + cachedEpg.programmeCount);
+                    return;
+                }
+            }
+        }
+
         this._status = 'loading';
         this._error = '';
         Zorio.events.emit('epg:updated', this.getStatus());
@@ -3647,6 +3995,7 @@
             self._data = parsed;
             self._status = 'ready';
             self._error = '';
+            if (Zorio.smartCache) Zorio.smartCache.saveEpgSnapshot(parsed, url);
             Zorio.Storage.set(Zorio.Storage.KEYS.EPG_UPDATED, Date.now());
             Zorio.events.emit('epg:updated', self.getStatus());
             if (cb) cb(true, 'Завантажено передач: ' + parsed.programmeCount);
@@ -4423,6 +4772,21 @@
                     if (self._callbacks.onError) self._callbacks.onError(errObj);
                 });
 
+                if (typeof dash.updateSettings === 'function') {
+                    try {
+                        dash.updateSettings({
+                            streaming: {
+                                buffer: {
+                                    fastSwitchEnabled: true,
+                                    stableBufferTime: 10,
+                                    bufferTimeAtTopQuality: 20,
+                                    bufferTimeAtTopQualityLongForm: 20
+                                },
+                                abr: { autoSwitchBitrate: { video: true } }
+                            }
+                        });
+                    } catch (dsErr) {}
+                }
                 dash.initialize(this._fallbackVideoEl, this._currentUrl, true);
                 this._syncInitialAudio(o);
                 return true;
@@ -4907,6 +5271,21 @@
                     if (self._callbacks.onError) self._callbacks.onError(errObj);
                 });
 
+                if (typeof dash.updateSettings === 'function') {
+                    try {
+                        dash.updateSettings({
+                            streaming: {
+                                buffer: {
+                                    fastSwitchEnabled: true,
+                                    stableBufferTime: 10,
+                                    bufferTimeAtTopQuality: 20,
+                                    bufferTimeAtTopQualityLongForm: 20
+                                },
+                                abr: { autoSwitchBitrate: { video: true } }
+                            }
+                        });
+                    } catch (dsErr) {}
+                }
                 dash.initialize(this._fallbackVideoEl, this._currentUrl, true);
                 this._syncInitialAudio(o);
                 return true;
@@ -5251,7 +5630,7 @@
         this._stallTimer = null;
         this._lastVideoTime = -1;
         this._verifyTimer = null;
-        this._attemptTimeoutMs = 12000;
+        this._attemptTimeoutMs = 7500;
 
         this._statusCallback = null;
         this._audioCallback = null;
@@ -5760,6 +6139,7 @@
 
         var engineName = this._engineOrder[this._engineIdx] || 'native';
         this._activeEngineName = engineName;
+        if (Zorio.ottMetrics) Zorio.ottMetrics.recordPlaybackAttempt(engineName);
         this._currentUrl = candidate.url;
         this._startWatchdogAndStallMonitor(channel, candidate, isFullscreen);
 
@@ -5780,6 +6160,7 @@
                         if (self._watchdogTimer) { clearTimeout(self._watchdogTimer); self._watchdogTimer = null; }
                         self._retryCount = 0;
                         self._isSwitching = false;
+                        if (Zorio.ottMetrics) Zorio.ottMetrics.recordPlaybackSuccess(actualEngine || 'lampa_video', Date.now() - self._attemptStartedAt);
                         self._setChannelHealth(channel, 'online');
                         self._notifyStatus('playing', 'НАЖИВО');
                         if (isFullscreen) self._notifyTracks();
@@ -5820,6 +6201,7 @@
             if (self._watchdogTimer) { clearTimeout(self._watchdogTimer); self._watchdogTimer = null; }
             self._retryCount = 0;
             self._isSwitching = false;
+            if (Zorio.ottMetrics) Zorio.ottMetrics.recordPlaybackSuccess(engineName, Date.now() - self._attemptStartedAt);
             self._setChannelHealth(channel, 'online');
             self._notifyStatus('playing', 'НАЖИВО');
             if (isFullscreen) self._notifyTracks();
@@ -5842,13 +6224,23 @@
 
         if (engineName === 'hlsjs' && format === 'hls' && HlsCtor && HlsCtor.isSupported()) {
             try {
+                // Verified, officially supported hls.js OTT live-streaming buffer & timeout parameters
                 var hlsConfig = {
                     enableWorker: true,
                     lowLatencyMode: false,
-                    maxBufferLength: isFullscreen ? 22 : 12,
-                    maxMaxBufferLength: isFullscreen ? 45 : 24,
-                    manifestLoadingTimeOut: 10000,
-                    fragLoadingTimeOut: 10000
+                    startLevel: -1,
+                    capLevelToPlayerSize: !isFullscreen,
+                    maxBufferLength: isFullscreen ? 20 : 10,
+                    maxMaxBufferLength: isFullscreen ? 40 : 20,
+                    backBufferLength: 15,
+                    liveSyncDurationCount: 3,
+                    liveMaxLatencyDurationCount: 6,
+                    manifestLoadingTimeOut: 7000,
+                    manifestLoadingMaxRetry: 1,
+                    levelLoadingTimeOut: 7000,
+                    levelLoadingMaxRetry: 1,
+                    fragLoadingTimeOut: 8000,
+                    fragLoadingMaxRetry: 2
                 };
 
                 if (candidate.headers && Object.keys(candidate.headers).length) {
@@ -5972,6 +6364,7 @@
         }
 
         if (this._candidateIdx < this._candidates.length && this._totalAttempts < this._maxTotalAttempts) {
+            if (Zorio.ottMetrics) Zorio.ottMetrics.recordFailoverSwitch(this._activeEngineName);
             this._isSwitching = false;
             this._runCurrentCandidate(isFullscreen);
             return;
@@ -6001,6 +6394,7 @@
     };
 
     PlayerService.prototype._finalizeFailure = function (channel, code, finalMessage) {
+        if (Zorio.ottMetrics) Zorio.ottMetrics.recordPlaybackFailure(this._activeEngineName);
         this._isSwitching = false;
         this._teardownMedia();
         this._setChannelHealth(channel, 'offline');
@@ -7680,6 +8074,19 @@
                 Zorio.playlistService.refreshPlaylist(def.id, function (ok, msg) {
                     if (Lampa.Noty) Lampa.Noty.show((ok ? '✓ ' : '✗ ') + msg);
                 });
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'zorio',
+            param: { name: 'zorio_engine_benchmark', type: 'trigger' },
+            field: {
+                name: 'Порівняння движків (Lampa vs Legacy)',
+                description: 'Показати час запуску каталогу, середній старт каналів, успішні запуски та перемикання'
+            },
+            onChange: function () {
+                if (!Zorio.ottMetrics) return;
+                if (Lampa.Noty) Lampa.Noty.show(Zorio.ottMetrics.formatSummaryText());
             }
         });
 
