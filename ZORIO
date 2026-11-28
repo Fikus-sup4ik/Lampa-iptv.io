@@ -1,5 +1,5 @@
 /*!
- * ZORIO v4.0.0 — IPTV Engine 2.0 (9 Unified Sources, SourceResolver, ErrorHandler, StreamHealthChecker, SmartCache & Dedicated Player)
+ * ZORIO v4.1.0 — IPTV Engine 2.0 (9 Unified Sources, SourceResolver, ErrorHandler, StreamHealthChecker, SmartCache & Dedicated Player)
  * Built from modular source tree (src/, css/, templates/)
  * ES5-compatible for Smart TV (WebOS, Tizen), Android TV, Desktop & Mobile
  * License: MIT
@@ -12,7 +12,7 @@
     if (typeof document !== "undefined" && !document.getElementById("zorio-styles")) {
         var style = document.createElement("style");
         style.id = "zorio-styles";
-        style.textContent = "/* css/theme.css */\n/* ==========================================================================\n * ZORIO — Visual Theme Tokens (Dark Graphite + Bright Turquoise Glow)\n * ========================================================================== */\n\n:root {\n    --zorio-bg-deep: #080b10;\n    --zorio-bg-graphite: #0e131a;\n    --zorio-bg-elevated: rgba(19, 25, 34, 0.90);\n    --zorio-bg-glass: rgba(15, 20, 28, 0.84);\n    --zorio-bg-card: rgba(23, 30, 41, 0.78);\n    --zorio-bg-card-hover: rgba(30, 42, 56, 0.94);\n\n    --zorio-accent: #18e0d2;\n    --zorio-accent-bright: #49fff2;\n    --zorio-accent-deep: #09999c;\n    --zorio-accent-soft: rgba(24, 224, 210, 0.16);\n    --zorio-accent-glow: rgba(24, 224, 210, 0.48);\n\n    --zorio-text-primary: #f5f9fc;\n    --zorio-text-secondary: #b4c3cf;\n    --zorio-text-muted: #768899;\n    --zorio-text-on-accent: #041619;\n\n    --zorio-border: rgba(164, 186, 204, 0.14);\n    --zorio-border-strong: rgba(24, 224, 210, 0.58);\n\n    --zorio-live: #ff4757;\n    --zorio-success: #2ed573;\n    --zorio-warning: #ffa502;\n    --zorio-danger: #ff5c6c;\n    --zorio-fav: #ffd32a;\n\n    --zorio-radius-sm: 8px;\n    --zorio-radius-md: 14px;\n    --zorio-radius-lg: 20px;\n\n    --zorio-shadow-lg: 0 20px 52px rgba(0, 0, 0, 0.62);\n    --zorio-shadow-focus: 0 0 0 2px var(--zorio-accent-bright), 0 0 24px var(--zorio-accent-glow);\n\n    --zorio-font: \"Segoe UI\", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;\n}\n\n.zorio-root {\n    position: relative;\n    width: 100%;\n    min-height: 100vh;\n    background:\n        radial-gradient(circle at 8% 8%, rgba(24, 224, 210, 0.16) 0%, rgba(8, 11, 16, 0) 36%),\n        radial-gradient(circle at 92% 92%, rgba(24, 224, 210, 0.18) 0%, rgba(8, 11, 16, 0) 40%),\n        linear-gradient(155deg, var(--zorio-bg-deep) 0%, var(--zorio-bg-graphite) 100%);\n    color: var(--zorio-text-primary);\n    font-family: var(--zorio-font);\n    box-sizing: border-box;\n    overflow: hidden;\n}\n\n.zorio-root *,\n.zorio-root *::before,\n.zorio-root *::after {\n    box-sizing: border-box;\n}\n\n.zorio-root.zorio-compact {\n    font-size: 0.92em;\n}\n\n\n/* css/layout.css */\n/* ==========================================================================\n * ZORIO — Layout, Top Filter Bar, Two-Zone TV & Playlists Manager\n * ========================================================================== */\n\n.zorio-shell {\n    display: flex;\n    flex-direction: column;\n    height: 100vh;\n    width: 100%;\n    padding: 1.05em 1.75em 1.2em;\n    gap: 1em;\n}\n\n/* --- Splash Screen --- */\n.zorio-splash {\n    position: fixed;\n    inset: 0;\n    z-index: 9500;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 1.1em;\n    background:\n        radial-gradient(circle at 12% 10%, rgba(45, 245, 231, 0.24) 0%, rgba(8, 11, 16, 0) 40%),\n        radial-gradient(circle at 88% 90%, rgba(24, 224, 210, 0.28) 0%, rgba(8, 11, 16, 0) 42%),\n        linear-gradient(150deg, #070a0f 0%, #0e141d 100%);\n    transition: opacity 0.42s ease, transform 0.42s ease;\n}\n\n.zorio-splash.is-leaving {\n    opacity: 0;\n    transform: scale(1.03);\n    pointer-events: none;\n}\n\n.zorio-splash__logo {\n    display: flex;\n    align-items: center;\n    gap: 0.9em;\n    filter: drop-shadow(0 0 26px rgba(24, 224, 210, 0.42));\n}\n\n.zorio-splash__sub {\n    font-size: 0.94em;\n    letter-spacing: 0.22em;\n    text-transform: uppercase;\n    color: var(--zorio-text-secondary);\n}\n\n/* --- Top Header with Horizontal Channel Filters --- */\n.zorio-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1.1em;\n    padding: 0.62em 1.05em;\n    background: var(--zorio-bg-glass);\n    border: 1px solid var(--zorio-border);\n    border-radius: var(--zorio-radius-lg);\n    backdrop-filter: blur(16px);\n    -webkit-backdrop-filter: blur(16px);\n    flex-shrink: 0;\n}\n\n.zorio-brand {\n    display: flex;\n    align-items: center;\n    gap: 0.55em;\n    flex-shrink: 0;\n    padding-right: 0.35em;\n}\n\n.zorio-brand__svg {\n    height: 2.15em;\n    width: auto;\n    display: block;\n    filter: drop-shadow(0 0 12px rgba(24, 224, 210, 0.35));\n}\n\n.zorio-filters {\n    display: flex;\n    align-items: center;\n    gap: 0.42em;\n    flex: 1;\n    overflow-x: auto;\n    scrollbar-width: none;\n    padding: 0.15em 0.1em;\n}\n\n.zorio-filters::-webkit-scrollbar {\n    display: none;\n}\n\n.zorio-filter-item {\n    position: relative;\n    display: inline-flex;\n    align-items: center;\n    gap: 0.42em;\n    padding: 0.52em 0.95em;\n    border-radius: 11px;\n    font-size: 0.92em;\n    font-weight: 700;\n    color: var(--zorio-text-secondary);\n    background: rgba(255, 255, 255, 0.03);\n    border: 1px solid transparent;\n    white-space: nowrap;\n    cursor: pointer;\n    transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;\n}\n\n.zorio-filter-item:hover {\n    color: var(--zorio-text-primary);\n    background: rgba(255, 255, 255, 0.07);\n}\n\n.zorio-filter-item.is-active {\n    color: var(--zorio-accent-bright);\n    background: var(--zorio-accent-soft);\n    border-color: var(--zorio-border-strong);\n    box-shadow: 0 0 18px rgba(24, 224, 210, 0.22);\n}\n\n.zorio-filter-item.zorio-focus {\n    background: linear-gradient(135deg, var(--zorio-accent-bright), var(--zorio-accent-deep));\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n    transform: translateY(-1px) scale(1.03);\n}\n\n.zorio-filter-item__count {\n    font-size: 0.8em;\n    font-weight: 800;\n    padding: 0.1em 0.45em;\n    border-radius: 999px;\n    background: rgba(0, 0, 0, 0.28);\n    color: inherit;\n    opacity: 0.88;\n}\n\n.zorio-header__tools {\n    display: flex;\n    align-items: center;\n    gap: 0.48em;\n    flex-shrink: 0;\n}\n\n.zorio-tool-btn {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.4em;\n    padding: 0.5em 0.82em;\n    border-radius: 10px;\n    background: rgba(255, 255, 255, 0.06);\n    border: 1px solid var(--zorio-border);\n    color: var(--zorio-text-primary);\n    font-size: 0.86em;\n    font-weight: 600;\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.zorio-tool-btn:hover {\n    background: rgba(255, 255, 255, 0.12);\n}\n\n.zorio-tool-btn.is-active {\n    color: var(--zorio-accent-bright);\n    border-color: var(--zorio-border-strong);\n    background: var(--zorio-accent-soft);\n}\n\n.zorio-tool-btn.zorio-focus {\n    background: var(--zorio-accent);\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n}\n\n.zorio-clock {\n    font-size: 1.02em;\n    font-weight: 700;\n    color: var(--zorio-text-secondary);\n    padding-left: 0.35em;\n    min-width: 3.3em;\n    text-align: right;\n}\n\n/* --- Main Stage --- */\n.zorio-stage {\n    flex: 1;\n    min-height: 0;\n    position: relative;\n    overflow: hidden;\n}\n\n/* --- Two-Zone TV Layout --- */\n.zorio-tv {\n    display: flex;\n    gap: 1.25em;\n    height: 100%;\n    min-height: 0;\n}\n\n.zorio-tv__left {\n    width: 46%;\n    min-width: 340px;\n    max-width: 620px;\n    display: flex;\n    flex-direction: column;\n    gap: 0.65em;\n    min-height: 0;\n}\n\n.zorio-tv__right {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.85em;\n    min-height: 0;\n}\n\n.zorio-list-meta {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.6em;\n    padding: 0 0.25em;\n    font-size: 0.84em;\n    color: var(--zorio-text-muted);\n    flex-shrink: 0;\n}\n\n.zorio-list-meta__playlist {\n    color: var(--zorio-accent-bright);\n    font-weight: 600;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n/* Channel List */\n.zorio-channels {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    display: flex;\n    flex-direction: column;\n    gap: 0.48em;\n    padding: 0.2em 0.35em 0.6em 0.15em;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(24, 224, 210, 0.38) transparent;\n}\n\n.zorio-channel {\n    display: flex;\n    align-items: center;\n    gap: 0.78em;\n    padding: 0.62em 0.85em;\n    border-radius: var(--zorio-radius-md);\n    background: var(--zorio-bg-card);\n    border: 1px solid var(--zorio-border);\n    cursor: pointer;\n    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;\n    flex-shrink: 0;\n}\n\n.zorio-channel:hover {\n    background: var(--zorio-bg-card-hover);\n}\n\n.zorio-channel.is-selected {\n    background: rgba(24, 224, 210, 0.14);\n    border-color: rgba(24, 224, 210, 0.52);\n}\n\n.zorio-channel.zorio-focus {\n    background: linear-gradient(90deg, rgba(24, 224, 210, 0.28) 0%, rgba(16, 44, 54, 0.94) 100%);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n    transform: translateX(4px);\n}\n\n.zorio-channel.is-offline {\n    opacity: 0.64;\n    border-color: rgba(255, 92, 108, 0.28);\n}\n\n.zorio-channel.is-offline .zorio-channel__epg {\n    color: var(--zorio-danger);\n}\n\n.zorio-channel__num {\n    width: 2.35em;\n    text-align: center;\n    font-size: 0.92em;\n    font-weight: 800;\n    color: var(--zorio-text-muted);\n    flex-shrink: 0;\n}\n\n.zorio-channel.is-selected .zorio-channel__num,\n.zorio-channel.zorio-focus .zorio-channel__num {\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-channel__logo {\n    width: 3.1em;\n    height: 2.25em;\n    border-radius: 8px;\n    background: rgba(255, 255, 255, 0.08);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    overflow: hidden;\n    flex-shrink: 0;\n    padding: 0.2em;\n}\n\n.zorio-channel__logo img {\n    max-width: 100%;\n    max-height: 100%;\n    object-fit: contain;\n    display: block;\n}\n\n.zorio-channel__logo-fallback {\n    font-size: 0.78em;\n    font-weight: 800;\n    color: var(--zorio-accent-bright);\n    letter-spacing: 0.04em;\n}\n\n.zorio-channel__info {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.18em;\n}\n\n.zorio-channel__title-row {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n    min-width: 0;\n}\n\n.zorio-channel__name {\n    font-size: 0.98em;\n    font-weight: 700;\n    color: var(--zorio-text-primary);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n\n.zorio-res-badge {\n    padding: 0.1em 0.42em;\n    border-radius: 5px;\n    background: rgba(24, 224, 210, 0.16);\n    border: 1px solid rgba(24, 224, 210, 0.42);\n    color: var(--zorio-accent-bright);\n    font-size: 0.68em;\n    font-weight: 800;\n    letter-spacing: 0.04em;\n    flex-shrink: 0;\n}\n\n.zorio-channel__epg {\n    font-size: 0.8em;\n    color: var(--zorio-text-secondary);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n\n.zorio-channel__badges {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n    flex-shrink: 0;\n}\n\n.zorio-playing-eq {\n    display: none;\n    align-items: flex-end;\n    gap: 2px;\n    height: 14px;\n}\n\n.zorio-channel.is-playing .zorio-playing-eq {\n    display: inline-flex;\n}\n\n.zorio-playing-eq span {\n    width: 3px;\n    border-radius: 2px;\n    background: var(--zorio-accent-bright);\n}\n\n.zorio-fav-btn {\n    width: 2em;\n    height: 2em;\n    border-radius: 8px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--zorio-text-muted);\n    background: rgba(255, 255, 255, 0.05);\n    border: 1px solid transparent;\n    cursor: pointer;\n    transition: all 0.16s ease;\n}\n\n.zorio-fav-btn.is-fav {\n    color: var(--zorio-fav);\n    background: rgba(255, 211, 42, 0.14);\n}\n\n/* --- Right Panel: Preview Screen & EPG Card --- */\n.zorio-preview-screen {\n    position: relative;\n    width: 100%;\n    aspect-ratio: 16 / 9;\n    max-height: 52vh;\n    border-radius: var(--zorio-radius-lg);\n    background: #03060a;\n    border: 1px solid rgba(24, 224, 210, 0.30);\n    overflow: hidden;\n    box-shadow: var(--zorio-shadow-lg);\n    flex-shrink: 0;\n}\n\n.zorio-preview-video {\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    background: #000;\n    display: block;\n}\n\n.zorio-preview-overlay {\n    position: absolute;\n    inset: 0;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 0.65em;\n    background: radial-gradient(circle at center, rgba(14, 22, 32, 0.72), rgba(5, 8, 12, 0.92));\n    text-align: center;\n    padding: 1.2em;\n    transition: opacity 0.25s ease;\n}\n\n.zorio-preview-overlay.is-hidden {\n    opacity: 0;\n    pointer-events: none;\n}\n\n.zorio-preview-topbar {\n    position: absolute;\n    top: 0.75em;\n    left: 0.85em;\n    right: 0.85em;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    pointer-events: none;\n}\n\n.zorio-live-pill {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.4em;\n    padding: 0.25em 0.65em;\n    border-radius: 999px;\n    background: rgba(8, 12, 18, 0.78);\n    border: 1px solid rgba(255, 71, 87, 0.55);\n    font-size: 0.76em;\n    font-weight: 800;\n    letter-spacing: 0.08em;\n    color: #fff;\n}\n\n.zorio-live-dot {\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background: var(--zorio-live);\n}\n\n.zorio-stream-badge {\n    padding: 0.25em 0.65em;\n    border-radius: 8px;\n    background: rgba(8, 12, 18, 0.78);\n    border: 1px solid var(--zorio-border);\n    font-size: 0.75em;\n    font-weight: 700;\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-epg-card {\n    flex: 1;\n    min-height: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.65em;\n    padding: 1.05em 1.25em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-elevated);\n    border: 1px solid var(--zorio-border);\n    overflow-y: auto;\n}\n\n.zorio-epg-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1em;\n}\n\n.zorio-epg-channel-title {\n    font-size: 1.24em;\n    font-weight: 800;\n    color: var(--zorio-text-primary);\n}\n\n.zorio-epg-actions {\n    display: flex;\n    align-items: center;\n    gap: 0.55em;\n    flex-shrink: 0;\n}\n\n.zorio-btn-primary {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.5em;\n    padding: 0.62em 1.2em;\n    border-radius: 11px;\n    background: linear-gradient(135deg, var(--zorio-accent), var(--zorio-accent-deep));\n    color: var(--zorio-text-on-accent);\n    font-size: 0.92em;\n    font-weight: 800;\n    border: 1px solid var(--zorio-accent-bright);\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.zorio-btn-primary:hover,\n.zorio-btn-primary.zorio-focus {\n    background: linear-gradient(135deg, var(--zorio-accent-bright), var(--zorio-accent));\n    box-shadow: var(--zorio-shadow-focus);\n    transform: translateY(-1px) scale(1.02);\n}\n\n.zorio-btn-secondary {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.45em;\n    padding: 0.62em 1em;\n    border-radius: 11px;\n    background: rgba(255, 255, 255, 0.07);\n    color: var(--zorio-text-primary);\n    font-size: 0.9em;\n    font-weight: 600;\n    border: 1px solid var(--zorio-border);\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.zorio-btn-secondary:hover {\n    background: rgba(255, 255, 255, 0.13);\n}\n\n.zorio-btn-secondary.zorio-focus {\n    background: var(--zorio-accent);\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n}\n\n.zorio-btn-danger {\n    background: rgba(255, 92, 108, 0.15);\n    border-color: rgba(255, 92, 108, 0.45);\n    color: #ff99a4;\n}\n\n.zorio-btn-danger.zorio-focus {\n    background: var(--zorio-danger);\n    color: #fff;\n    border-color: #ff8e99;\n}\n\n.zorio-epg-now {\n    display: flex;\n    flex-direction: column;\n    gap: 0.35em;\n}\n\n.zorio-epg-now__row {\n    display: flex;\n    align-items: baseline;\n    justify-content: space-between;\n    gap: 1em;\n}\n\n.zorio-epg-now__title {\n    font-size: 1.04em;\n    font-weight: 700;\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-epg-now__time {\n    font-size: 0.88em;\n    font-weight: 700;\n    color: var(--zorio-text-secondary);\n    white-space: nowrap;\n}\n\n.zorio-epg-now__desc {\n    font-size: 0.85em;\n    color: var(--zorio-text-secondary);\n    line-height: 1.4;\n    display: -webkit-box;\n    -webkit-line-clamp: 2;\n    -webkit-box-orient: vertical;\n    overflow: hidden;\n}\n\n.zorio-progress {\n    width: 100%;\n    height: 6px;\n    border-radius: 999px;\n    background: rgba(255, 255, 255, 0.1);\n    overflow: hidden;\n}\n\n.zorio-progress__bar {\n    height: 100%;\n    width: 0%;\n    border-radius: 999px;\n    background: linear-gradient(90deg, var(--zorio-accent-deep), var(--zorio-accent-bright));\n    transition: width 0.4s ease;\n}\n\n.zorio-epg-next {\n    display: flex;\n    align-items: center;\n    gap: 0.6em;\n    font-size: 0.86em;\n    color: var(--zorio-text-secondary);\n    padding-top: 0.25em;\n    border-top: 1px solid var(--zorio-border);\n}\n\n.zorio-epg-next__label {\n    color: var(--zorio-text-muted);\n    font-weight: 700;\n    text-transform: uppercase;\n    font-size: 0.82em;\n    letter-spacing: 0.06em;\n}\n\n.zorio-epg-schedule {\n    display: flex;\n    flex-direction: column;\n    gap: 0.28em;\n    margin-top: 0.2em;\n}\n\n.zorio-epg-slot {\n    display: flex;\n    align-items: center;\n    gap: 0.75em;\n    font-size: 0.82em;\n    color: var(--zorio-text-secondary);\n    padding: 0.22em 0.45em;\n    border-radius: 6px;\n    background: rgba(255, 255, 255, 0.03);\n}\n\n.zorio-epg-slot__time {\n    color: var(--zorio-accent);\n    font-weight: 700;\n    min-width: 6.2em;\n}\n\n/* --- Playlists Manager --- */\n.zorio-playlists {\n    display: flex;\n    flex-direction: column;\n    gap: 1em;\n    height: 100%;\n    min-height: 0;\n    overflow-y: auto;\n    padding-right: 0.35em;\n}\n\n.zorio-playlists__actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 0.65em;\n    flex-shrink: 0;\n}\n\n.zorio-playlists__grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));\n    gap: 1em;\n}\n\n.zorio-pl-card {\n    display: flex;\n    flex-direction: column;\n    gap: 0.7em;\n    padding: 1.15em 1.25em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-elevated);\n    border: 1px solid var(--zorio-border);\n}\n\n.zorio-pl-card.is-active {\n    border-color: var(--zorio-border-strong);\n    background: linear-gradient(160deg, rgba(24, 224, 210, 0.12), rgba(19, 25, 34, 0.94));\n}\n\n.zorio-pl-card__head {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    gap: 0.7em;\n}\n\n.zorio-pl-card__name {\n    font-size: 1.08em;\n    font-weight: 800;\n    color: var(--zorio-text-primary);\n}\n\n.zorio-pl-card__status {\n    font-size: 0.76em;\n    font-weight: 800;\n    padding: 0.24em 0.62em;\n    border-radius: 999px;\n    white-space: nowrap;\n}\n\n.zorio-pl-card__status.is-ok {\n    background: rgba(46, 213, 115, 0.16);\n    color: var(--zorio-success);\n}\n\n.zorio-pl-card__status.is-err {\n    background: rgba(255, 92, 108, 0.16);\n    color: var(--zorio-danger);\n}\n\n.zorio-pl-card__status.is-loading {\n    background: rgba(255, 165, 2, 0.16);\n    color: var(--zorio-warning);\n}\n\n.zorio-pl-card__stats {\n    display: grid;\n    grid-template-columns: repeat(2, 1fr);\n    gap: 0.45em 0.9em;\n    font-size: 0.85em;\n    color: var(--zorio-text-secondary);\n}\n\n.zorio-pl-card__stats strong {\n    color: var(--zorio-text-primary);\n}\n\n.zorio-pl-card__url {\n    font-size: 0.78em;\n    color: var(--zorio-text-muted);\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.zorio-pl-card__btns {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 0.5em;\n    margin-top: 0.25em;\n}\n\n.zorio-epg-box {\n    padding: 1.1em 1.25em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-card);\n    border: 1px solid var(--zorio-border);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.9em;\n}\n\n.zorio-empty {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    text-align: center;\n    gap: 0.85em;\n    padding: 2.4em 1.8em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-elevated);\n    border: 1px dashed rgba(24, 224, 210, 0.35);\n    margin: auto;\n    max-width: 540px;\n}\n\n.zorio-empty__title {\n    font-size: 1.22em;\n    font-weight: 800;\n    color: var(--zorio-text-primary);\n}\n\n.zorio-empty__text {\n    font-size: 0.92em;\n    color: var(--zorio-text-secondary);\n    line-height: 1.5;\n}\n\n@media (max-width: 980px) {\n    .zorio-shell {\n        padding: 0.75em 0.9em;\n    }\n    .zorio-header {\n        flex-wrap: wrap;\n        gap: 0.65em;\n    }\n    .zorio-tv {\n        flex-direction: column-reverse;\n        overflow-y: auto;\n    }\n    .zorio-tv__left {\n        width: 100%;\n        max-width: none;\n        min-width: 0;\n        height: 48vh;\n    }\n    .zorio-preview-screen {\n        max-height: 34vh;\n    }\n}\n\n\n/* css/player.css */\n/* ==========================================================================\n * ZORIO — Dedicated Fullscreen Video Player Overlay & Controls HUD\n * ========================================================================== */\n\n.zorio-player {\n    position: fixed;\n    inset: 0;\n    z-index: 9990;\n    background: #000;\n    color: var(--zorio-text-primary);\n    font-family: var(--zorio-font);\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n    overflow: hidden;\n    animation: zorioPlayerEnter 0.24s ease-out both;\n}\n\n.zorio-player__video {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    background: #000;\n    display: block;\n}\n\n.zorio-player__hud {\n    position: relative;\n    z-index: 2;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n    height: 100%;\n    padding: 1.5em 2.2em 1.8em;\n    background:\n        linear-gradient(180deg, rgba(6, 10, 15, 0.84) 0%, rgba(6, 10, 15, 0) 28%),\n        linear-gradient(0deg, rgba(6, 10, 15, 0.90) 0%, rgba(6, 10, 15, 0) 34%);\n    transition: opacity 0.28s ease;\n}\n\n.zorio-player.is-hud-hidden .zorio-player__hud {\n    opacity: 0;\n    pointer-events: none;\n}\n\n.zorio-player__top {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    gap: 1.2em;\n}\n\n.zorio-player__meta {\n    display: flex;\n    flex-direction: column;\n    gap: 0.35em;\n    min-width: 0;\n}\n\n.zorio-player__title-row {\n    display: flex;\n    align-items: center;\n    gap: 0.7em;\n    flex-wrap: wrap;\n}\n\n.zorio-player__channel {\n    font-size: 1.55em;\n    font-weight: 800;\n    letter-spacing: 0.02em;\n    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);\n}\n\n.zorio-player__epg {\n    font-size: 0.96em;\n    color: var(--zorio-text-secondary);\n}\n\n.zorio-player__audio-warn {\n    display: none;\n    align-self: flex-start;\n    margin-top: 0.25em;\n    padding: 0.38em 0.8em;\n    border-radius: 8px;\n    background: rgba(255, 165, 2, 0.2);\n    border: 1px solid rgba(255, 165, 2, 0.55);\n    color: #ffd07a;\n    font-size: 0.86em;\n    font-weight: 700;\n}\n\n.zorio-player__audio-warn.is-visible {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.5em;\n}\n\n/* Center Loading / Error Overlay */\n.zorio-player__center {\n    position: absolute;\n    inset: 0;\n    z-index: 1;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 0.9em;\n    text-align: center;\n    padding: 2em;\n    pointer-events: none;\n    transition: opacity 0.22s ease;\n}\n\n.zorio-player__center.is-hidden {\n    opacity: 0;\n}\n\n.zorio-player__center.is-interactive {\n    pointer-events: auto;\n    background: rgba(5, 9, 14, 0.78);\n}\n\n.zorio-player__status-text {\n    font-size: 1.12em;\n    font-weight: 700;\n    max-width: 560px;\n    color: var(--zorio-text-primary);\n    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);\n}\n\n.zorio-player__error-actions {\n    display: none;\n    align-items: center;\n    gap: 0.75em;\n    flex-wrap: wrap;\n    justify-content: center;\n}\n\n.zorio-player__error-actions.is-visible {\n    display: flex;\n}\n\n/* Bottom Controls Bar */\n.zorio-player__bottom {\n    display: flex;\n    flex-direction: column;\n    gap: 0.85em;\n}\n\n.zorio-player__controls {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1em;\n    padding: 0.85em 1.2em;\n    border-radius: var(--zorio-radius-lg);\n    background: rgba(12, 18, 26, 0.86);\n    border: 1px solid rgba(24, 224, 210, 0.26);\n    backdrop-filter: blur(16px);\n    -webkit-backdrop-filter: blur(16px);\n    flex-wrap: wrap;\n}\n\n.zorio-player__group {\n    display: flex;\n    align-items: center;\n    gap: 0.55em;\n}\n\n.zorio-pbtn {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 0.42em;\n    min-width: 2.75em;\n    height: 2.75em;\n    padding: 0 0.9em;\n    border-radius: 12px;\n    background: rgba(255, 255, 255, 0.08);\n    border: 1px solid rgba(255, 255, 255, 0.12);\n    color: var(--zorio-text-primary);\n    font-size: 0.94em;\n    font-weight: 700;\n    cursor: pointer;\n    transition: all 0.18s ease;\n    white-space: nowrap;\n}\n\n.zorio-pbtn:hover {\n    background: rgba(255, 255, 255, 0.16);\n}\n\n.zorio-pbtn.zorio-focus {\n    background: linear-gradient(135deg, var(--zorio-accent-bright), var(--zorio-accent-deep));\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n    transform: scale(1.05);\n}\n\n.zorio-pbtn--primary {\n    background: var(--zorio-accent-soft);\n    border-color: var(--zorio-border-strong);\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-volume-wrap {\n    display: flex;\n    align-items: center;\n    gap: 0.5em;\n}\n\n.zorio-volume-meter {\n    width: 110px;\n    height: 8px;\n    border-radius: 999px;\n    background: rgba(255, 255, 255, 0.16);\n    overflow: hidden;\n}\n\n.zorio-volume-meter__fill {\n    height: 100%;\n    width: 100%;\n    border-radius: 999px;\n    background: linear-gradient(90deg, var(--zorio-accent-deep), var(--zorio-accent-bright));\n    transition: width 0.15s ease;\n}\n\n.zorio-volume-pct {\n    min-width: 3.1em;\n    text-align: right;\n    font-size: 0.88em;\n    font-weight: 800;\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-player__hint {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    font-size: 0.8em;\n    color: var(--zorio-text-muted);\n    padding: 0 0.4em;\n}\n\n@keyframes zorioPlayerEnter {\n    from {\n        opacity: 0;\n        transform: scale(0.985);\n    }\n    to {\n        opacity: 1;\n        transform: scale(1);\n    }\n}\n\n\n/* css/animations.css */\n/* ==========================================================================\n * ZORIO — Animations, Loaders & Focus Micro-Interactions\n * ========================================================================== */\n\n@keyframes zorioFadeSlide {\n    from {\n        opacity: 0;\n        transform: translateY(10px);\n    }\n    to {\n        opacity: 1;\n        transform: translateY(0);\n    }\n}\n\n@keyframes zorioSpin {\n    from { transform: rotate(0deg); }\n    to { transform: rotate(360deg); }\n}\n\n@keyframes zorioPulseLive {\n    0%, 100% { opacity: 1; transform: scale(1); }\n    50% { opacity: 0.45; transform: scale(0.8); }\n}\n\n@keyframes zorioEqBar {\n    0%, 100% { height: 4px; }\n    50% { height: 14px; }\n}\n\n.zorio-section-enter {\n    animation: zorioFadeSlide 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;\n}\n\n.zorio-spinner {\n    width: 40px;\n    height: 40px;\n    border-radius: 50%;\n    border: 3px solid rgba(24, 224, 210, 0.22);\n    border-top-color: var(--zorio-accent-bright);\n    animation: zorioSpin 0.85s linear infinite;\n}\n\n.zorio-live-dot {\n    animation: zorioPulseLive 1.6s ease-in-out infinite;\n}\n\n.zorio-playing-eq span:nth-child(1) { animation: zorioEqBar 0.85s ease-in-out infinite; }\n.zorio-playing-eq span:nth-child(2) { animation: zorioEqBar 0.85s ease-in-out 0.22s infinite; }\n.zorio-playing-eq span:nth-child(3) { animation: zorioEqBar 0.85s ease-in-out 0.44s infinite; }\n\n.zorio-root.zorio-no-anim *,\n.zorio-root.zorio-no-anim *::before,\n.zorio-root.zorio-no-anim *::after {\n    animation: none !important;\n    transition: none !important;\n}\n";
+        style.textContent = "/* css/theme.css */\n/* ==========================================================================\n * ZORIO — Visual Theme Tokens (Dark Graphite + Bright Turquoise Glow)\n * ========================================================================== */\n\n:root {\n    --zorio-bg-deep: #080b10;\n    --zorio-bg-graphite: #0e131a;\n    --zorio-bg-elevated: rgba(19, 25, 34, 0.90);\n    --zorio-bg-glass: rgba(15, 20, 28, 0.84);\n    --zorio-bg-card: rgba(23, 30, 41, 0.78);\n    --zorio-bg-card-hover: rgba(30, 42, 56, 0.94);\n\n    --zorio-accent: #18e0d2;\n    --zorio-accent-bright: #49fff2;\n    --zorio-accent-deep: #09999c;\n    --zorio-accent-soft: rgba(24, 224, 210, 0.16);\n    --zorio-accent-glow: rgba(24, 224, 210, 0.48);\n\n    --zorio-text-primary: #f5f9fc;\n    --zorio-text-secondary: #b4c3cf;\n    --zorio-text-muted: #768899;\n    --zorio-text-on-accent: #041619;\n\n    --zorio-border: rgba(164, 186, 204, 0.14);\n    --zorio-border-strong: rgba(24, 224, 210, 0.58);\n\n    --zorio-live: #ff4757;\n    --zorio-success: #2ed573;\n    --zorio-warning: #ffa502;\n    --zorio-danger: #ff5c6c;\n    --zorio-fav: #ffd32a;\n\n    --zorio-radius-sm: 8px;\n    --zorio-radius-md: 14px;\n    --zorio-radius-lg: 20px;\n\n    --zorio-shadow-lg: 0 20px 52px rgba(0, 0, 0, 0.62);\n    --zorio-shadow-focus: 0 0 0 2px var(--zorio-accent-bright), 0 0 24px var(--zorio-accent-glow);\n\n    --zorio-font: \"Segoe UI\", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;\n}\n\n.zorio-root {\n    position: relative;\n    width: 100%;\n    min-height: 100vh;\n    background:\n        radial-gradient(circle at 8% 8%, rgba(24, 224, 210, 0.16) 0%, rgba(8, 11, 16, 0) 36%),\n        radial-gradient(circle at 92% 92%, rgba(24, 224, 210, 0.18) 0%, rgba(8, 11, 16, 0) 40%),\n        linear-gradient(155deg, var(--zorio-bg-deep) 0%, var(--zorio-bg-graphite) 100%);\n    color: var(--zorio-text-primary);\n    font-family: var(--zorio-font);\n    box-sizing: border-box;\n    overflow: hidden;\n}\n\n.zorio-root *,\n.zorio-root *::before,\n.zorio-root *::after {\n    box-sizing: border-box;\n}\n\n.zorio-root.zorio-compact {\n    font-size: 0.92em;\n}\n\n\n/* css/layout.css */\n/* ==========================================================================\n * ZORIO — Layout, Top Filter Bar, Two-Zone TV & Playlists Manager\n * ========================================================================== */\n\n.zorio-shell {\n    display: flex;\n    flex-direction: column;\n    height: 100vh;\n    width: 100%;\n    padding: 1.05em 1.75em 1.2em;\n    gap: 1em;\n}\n\n/* --- Splash Screen --- */\n.zorio-splash {\n    position: fixed;\n    inset: 0;\n    z-index: 9500;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 1.1em;\n    background:\n        radial-gradient(circle at 12% 10%, rgba(45, 245, 231, 0.24) 0%, rgba(8, 11, 16, 0) 40%),\n        radial-gradient(circle at 88% 90%, rgba(24, 224, 210, 0.28) 0%, rgba(8, 11, 16, 0) 42%),\n        linear-gradient(150deg, #070a0f 0%, #0e141d 100%);\n    transition: opacity 0.42s ease, transform 0.42s ease;\n}\n\n.zorio-splash.is-leaving {\n    opacity: 0;\n    transform: scale(1.03);\n    pointer-events: none;\n}\n\n.zorio-splash__logo {\n    display: flex;\n    align-items: center;\n    gap: 0.9em;\n    filter: drop-shadow(0 0 26px rgba(24, 224, 210, 0.42));\n}\n\n.zorio-splash__sub {\n    font-size: 0.94em;\n    letter-spacing: 0.22em;\n    text-transform: uppercase;\n    color: var(--zorio-text-secondary);\n}\n\n/* --- Top Header with Horizontal Channel Filters --- */\n.zorio-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1.1em;\n    padding: 0.62em 1.05em;\n    background: var(--zorio-bg-glass);\n    border: 1px solid var(--zorio-border);\n    border-radius: var(--zorio-radius-lg);\n    backdrop-filter: blur(16px);\n    -webkit-backdrop-filter: blur(16px);\n    flex-shrink: 0;\n}\n\n.zorio-brand {\n    display: flex;\n    align-items: center;\n    gap: 0.55em;\n    flex-shrink: 0;\n    padding-right: 0.35em;\n}\n\n.zorio-brand__svg {\n    height: 2.15em;\n    width: auto;\n    display: block;\n    filter: drop-shadow(0 0 12px rgba(24, 224, 210, 0.35));\n}\n\n.zorio-filters {\n    display: flex;\n    align-items: center;\n    gap: 0.42em;\n    flex: 1;\n    overflow-x: auto;\n    scrollbar-width: none;\n    padding: 0.15em 0.1em;\n}\n\n.zorio-filters::-webkit-scrollbar {\n    display: none;\n}\n\n.zorio-filter-item {\n    position: relative;\n    display: inline-flex;\n    align-items: center;\n    gap: 0.42em;\n    padding: 0.52em 0.95em;\n    border-radius: 11px;\n    font-size: 0.92em;\n    font-weight: 700;\n    color: var(--zorio-text-secondary);\n    background: rgba(255, 255, 255, 0.03);\n    border: 1px solid transparent;\n    white-space: nowrap;\n    cursor: pointer;\n    transition: background 0.22s ease, color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;\n}\n\n.zorio-filter-item:hover {\n    color: var(--zorio-text-primary);\n    background: rgba(255, 255, 255, 0.07);\n}\n\n.zorio-filter-item.is-active {\n    color: var(--zorio-accent-bright);\n    background: var(--zorio-accent-soft);\n    border-color: var(--zorio-border-strong);\n    box-shadow: 0 0 18px rgba(24, 224, 210, 0.22);\n}\n\n.zorio-filter-item.zorio-focus {\n    background: linear-gradient(135deg, var(--zorio-accent-bright), var(--zorio-accent-deep));\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n    transform: translateY(-1px) scale(1.03);\n}\n\n.zorio-filter-item__count {\n    font-size: 0.8em;\n    font-weight: 800;\n    padding: 0.1em 0.45em;\n    border-radius: 999px;\n    background: rgba(0, 0, 0, 0.28);\n    color: inherit;\n    opacity: 0.88;\n}\n\n.zorio-header__tools {\n    display: flex;\n    align-items: center;\n    gap: 0.48em;\n    flex-shrink: 0;\n}\n\n.zorio-tool-btn {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.4em;\n    padding: 0.5em 0.82em;\n    border-radius: 10px;\n    background: rgba(255, 255, 255, 0.06);\n    border: 1px solid var(--zorio-border);\n    color: var(--zorio-text-primary);\n    font-size: 0.86em;\n    font-weight: 600;\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.zorio-tool-btn:hover {\n    background: rgba(255, 255, 255, 0.12);\n}\n\n.zorio-tool-btn.is-active {\n    color: var(--zorio-accent-bright);\n    border-color: var(--zorio-border-strong);\n    background: var(--zorio-accent-soft);\n}\n\n.zorio-tool-btn.zorio-focus {\n    background: var(--zorio-accent);\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n}\n\n.zorio-clock {\n    font-size: 1.02em;\n    font-weight: 700;\n    color: var(--zorio-text-secondary);\n    padding-left: 0.35em;\n    min-width: 3.3em;\n    text-align: right;\n}\n\n/* --- Main Stage --- */\n.zorio-stage {\n    flex: 1;\n    min-height: 0;\n    position: relative;\n    overflow: hidden;\n}\n\n/* --- Two-Zone TV Layout --- */\n.zorio-tv {\n    display: flex;\n    gap: 1.25em;\n    height: 100%;\n    min-height: 0;\n}\n\n.zorio-tv__left {\n    width: 46%;\n    min-width: 340px;\n    max-width: 620px;\n    display: flex;\n    flex-direction: column;\n    gap: 0.65em;\n    min-height: 0;\n}\n\n.zorio-tv__right {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.85em;\n    min-height: 0;\n}\n\n.zorio-list-meta {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.6em;\n    padding: 0 0.25em;\n    font-size: 0.84em;\n    color: var(--zorio-text-muted);\n    flex-shrink: 0;\n}\n\n.zorio-list-meta__playlist {\n    color: var(--zorio-accent-bright);\n    font-weight: 600;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n/* Channel List */\n.zorio-channels {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    display: flex;\n    flex-direction: column;\n    gap: 0.48em;\n    padding: 0.2em 0.35em 0.6em 0.15em;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(24, 224, 210, 0.38) transparent;\n}\n\n.zorio-channel {\n    display: flex;\n    align-items: center;\n    gap: 0.78em;\n    padding: 0.62em 0.85em;\n    border-radius: var(--zorio-radius-md);\n    background: var(--zorio-bg-card);\n    border: 1px solid var(--zorio-border);\n    cursor: pointer;\n    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;\n    flex-shrink: 0;\n}\n\n.zorio-channel:hover {\n    background: var(--zorio-bg-card-hover);\n}\n\n.zorio-channel.is-selected {\n    background: rgba(24, 224, 210, 0.14);\n    border-color: rgba(24, 224, 210, 0.52);\n}\n\n.zorio-channel.zorio-focus {\n    background: linear-gradient(90deg, rgba(24, 224, 210, 0.28) 0%, rgba(16, 44, 54, 0.94) 100%);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n    transform: translateX(4px);\n}\n\n.zorio-channel.is-offline {\n    opacity: 0.64;\n    border-color: rgba(255, 92, 108, 0.28);\n}\n\n.zorio-channel.is-offline .zorio-channel__epg {\n    color: var(--zorio-danger);\n}\n\n.zorio-channel__num {\n    width: 2.35em;\n    text-align: center;\n    font-size: 0.92em;\n    font-weight: 800;\n    color: var(--zorio-text-muted);\n    flex-shrink: 0;\n}\n\n.zorio-channel.is-selected .zorio-channel__num,\n.zorio-channel.zorio-focus .zorio-channel__num {\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-channel__logo {\n    width: 3.1em;\n    height: 2.25em;\n    border-radius: 8px;\n    background: rgba(255, 255, 255, 0.08);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    overflow: hidden;\n    flex-shrink: 0;\n    padding: 0.2em;\n}\n\n.zorio-channel__logo img {\n    max-width: 100%;\n    max-height: 100%;\n    object-fit: contain;\n    display: block;\n}\n\n.zorio-channel__logo-fallback {\n    font-size: 0.78em;\n    font-weight: 800;\n    color: var(--zorio-accent-bright);\n    letter-spacing: 0.04em;\n}\n\n.zorio-channel__info {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.18em;\n}\n\n.zorio-channel__title-row {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n    min-width: 0;\n}\n\n.zorio-channel__name {\n    font-size: 0.98em;\n    font-weight: 700;\n    color: var(--zorio-text-primary);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n\n.zorio-res-badge {\n    padding: 0.1em 0.42em;\n    border-radius: 5px;\n    background: rgba(24, 224, 210, 0.16);\n    border: 1px solid rgba(24, 224, 210, 0.42);\n    color: var(--zorio-accent-bright);\n    font-size: 0.68em;\n    font-weight: 800;\n    letter-spacing: 0.04em;\n    flex-shrink: 0;\n}\n\n.zorio-channel__epg {\n    font-size: 0.8em;\n    color: var(--zorio-text-secondary);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n\n.zorio-channel__badges {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n    flex-shrink: 0;\n}\n\n.zorio-playing-eq {\n    display: none;\n    align-items: flex-end;\n    gap: 2px;\n    height: 14px;\n}\n\n.zorio-channel.is-playing .zorio-playing-eq {\n    display: inline-flex;\n}\n\n.zorio-playing-eq span {\n    width: 3px;\n    border-radius: 2px;\n    background: var(--zorio-accent-bright);\n}\n\n.zorio-fav-btn {\n    width: 2em;\n    height: 2em;\n    border-radius: 8px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--zorio-text-muted);\n    background: rgba(255, 255, 255, 0.05);\n    border: 1px solid transparent;\n    cursor: pointer;\n    transition: all 0.16s ease;\n}\n\n.zorio-fav-btn.is-fav {\n    color: var(--zorio-fav);\n    background: rgba(255, 211, 42, 0.14);\n}\n\n/* --- Right Panel: Preview Screen & EPG Card --- */\n.zorio-preview-screen {\n    position: relative;\n    width: 100%;\n    aspect-ratio: 16 / 9;\n    max-height: 52vh;\n    border-radius: var(--zorio-radius-lg);\n    background: #03060a;\n    border: 1px solid rgba(24, 224, 210, 0.30);\n    overflow: hidden;\n    box-shadow: var(--zorio-shadow-lg);\n    flex-shrink: 0;\n}\n\n.zorio-preview-video {\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    background: #000;\n    display: block;\n}\n\n.zorio-preview-overlay {\n    position: absolute;\n    inset: 0;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 0.65em;\n    background: radial-gradient(circle at center, rgba(14, 22, 32, 0.72), rgba(5, 8, 12, 0.92));\n    text-align: center;\n    padding: 1.2em;\n    transition: opacity 0.25s ease;\n}\n\n.zorio-preview-overlay.is-hidden {\n    opacity: 0;\n    pointer-events: none;\n}\n\n.zorio-preview-topbar {\n    position: absolute;\n    top: 0.75em;\n    left: 0.85em;\n    right: 0.85em;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    pointer-events: none;\n}\n\n.zorio-live-pill {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.4em;\n    padding: 0.25em 0.65em;\n    border-radius: 999px;\n    background: rgba(8, 12, 18, 0.78);\n    border: 1px solid rgba(255, 71, 87, 0.55);\n    font-size: 0.76em;\n    font-weight: 800;\n    letter-spacing: 0.08em;\n    color: #fff;\n}\n\n.zorio-live-dot {\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background: var(--zorio-live);\n}\n\n.zorio-stream-badge {\n    padding: 0.25em 0.65em;\n    border-radius: 8px;\n    background: rgba(8, 12, 18, 0.78);\n    border: 1px solid var(--zorio-border);\n    font-size: 0.75em;\n    font-weight: 700;\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-epg-card {\n    flex: 1;\n    min-height: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.65em;\n    padding: 1.05em 1.25em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-elevated);\n    border: 1px solid var(--zorio-border);\n    overflow-y: auto;\n}\n\n.zorio-epg-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1em;\n}\n\n.zorio-epg-channel-title {\n    font-size: 1.24em;\n    font-weight: 800;\n    color: var(--zorio-text-primary);\n}\n\n.zorio-epg-actions {\n    display: flex;\n    align-items: center;\n    gap: 0.55em;\n    flex-shrink: 0;\n}\n\n.zorio-btn-primary {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.5em;\n    padding: 0.62em 1.2em;\n    border-radius: 11px;\n    background: linear-gradient(135deg, var(--zorio-accent), var(--zorio-accent-deep));\n    color: var(--zorio-text-on-accent);\n    font-size: 0.92em;\n    font-weight: 800;\n    border: 1px solid var(--zorio-accent-bright);\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.zorio-btn-primary:hover,\n.zorio-btn-primary.zorio-focus {\n    background: linear-gradient(135deg, var(--zorio-accent-bright), var(--zorio-accent));\n    box-shadow: var(--zorio-shadow-focus);\n    transform: translateY(-1px) scale(1.02);\n}\n\n.zorio-btn-secondary {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.45em;\n    padding: 0.62em 1em;\n    border-radius: 11px;\n    background: rgba(255, 255, 255, 0.07);\n    color: var(--zorio-text-primary);\n    font-size: 0.9em;\n    font-weight: 600;\n    border: 1px solid var(--zorio-border);\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.zorio-btn-secondary:hover {\n    background: rgba(255, 255, 255, 0.13);\n}\n\n.zorio-btn-secondary.zorio-focus {\n    background: var(--zorio-accent);\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n}\n\n.zorio-btn-danger {\n    background: rgba(255, 92, 108, 0.15);\n    border-color: rgba(255, 92, 108, 0.45);\n    color: #ff99a4;\n}\n\n.zorio-btn-danger.zorio-focus {\n    background: var(--zorio-danger);\n    color: #fff;\n    border-color: #ff8e99;\n}\n\n.zorio-epg-now {\n    display: flex;\n    flex-direction: column;\n    gap: 0.35em;\n}\n\n.zorio-epg-now__row {\n    display: flex;\n    align-items: baseline;\n    justify-content: space-between;\n    gap: 1em;\n}\n\n.zorio-epg-now__title {\n    font-size: 1.04em;\n    font-weight: 700;\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-epg-now__time {\n    font-size: 0.88em;\n    font-weight: 700;\n    color: var(--zorio-text-secondary);\n    white-space: nowrap;\n}\n\n.zorio-epg-now__desc {\n    font-size: 0.85em;\n    color: var(--zorio-text-secondary);\n    line-height: 1.4;\n    display: -webkit-box;\n    -webkit-line-clamp: 2;\n    -webkit-box-orient: vertical;\n    overflow: hidden;\n}\n\n.zorio-progress {\n    width: 100%;\n    height: 6px;\n    border-radius: 999px;\n    background: rgba(255, 255, 255, 0.1);\n    overflow: hidden;\n}\n\n.zorio-progress__bar {\n    height: 100%;\n    width: 0%;\n    border-radius: 999px;\n    background: linear-gradient(90deg, var(--zorio-accent-deep), var(--zorio-accent-bright));\n    transition: width 0.4s ease;\n}\n\n.zorio-epg-next {\n    display: flex;\n    align-items: center;\n    gap: 0.6em;\n    font-size: 0.86em;\n    color: var(--zorio-text-secondary);\n    padding-top: 0.25em;\n    border-top: 1px solid var(--zorio-border);\n}\n\n.zorio-epg-next__label {\n    color: var(--zorio-text-muted);\n    font-weight: 700;\n    text-transform: uppercase;\n    font-size: 0.82em;\n    letter-spacing: 0.06em;\n}\n\n.zorio-epg-schedule {\n    display: flex;\n    flex-direction: column;\n    gap: 0.28em;\n    margin-top: 0.2em;\n}\n\n.zorio-epg-slot {\n    display: flex;\n    align-items: center;\n    gap: 0.75em;\n    font-size: 0.82em;\n    color: var(--zorio-text-secondary);\n    padding: 0.22em 0.45em;\n    border-radius: 6px;\n    background: rgba(255, 255, 255, 0.03);\n}\n\n.zorio-epg-slot__time {\n    color: var(--zorio-accent);\n    font-weight: 700;\n    min-width: 6.2em;\n}\n\n/* --- Playlists Manager --- */\n.zorio-playlists {\n    display: flex;\n    flex-direction: column;\n    gap: 1em;\n    height: 100%;\n    min-height: 0;\n    overflow-y: auto;\n    padding-right: 0.35em;\n}\n\n.zorio-playlists__actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 0.65em;\n    flex-shrink: 0;\n}\n\n.zorio-playlists__grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));\n    gap: 1em;\n}\n\n.zorio-pl-card {\n    display: flex;\n    flex-direction: column;\n    gap: 0.7em;\n    padding: 1.15em 1.25em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-elevated);\n    border: 1px solid var(--zorio-border);\n}\n\n.zorio-pl-card.is-active {\n    border-color: var(--zorio-border-strong);\n    background: linear-gradient(160deg, rgba(24, 224, 210, 0.12), rgba(19, 25, 34, 0.94));\n}\n\n.zorio-pl-card__head {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    gap: 0.7em;\n}\n\n.zorio-pl-card__name {\n    font-size: 1.08em;\n    font-weight: 800;\n    color: var(--zorio-text-primary);\n}\n\n.zorio-pl-card__status {\n    font-size: 0.76em;\n    font-weight: 800;\n    padding: 0.24em 0.62em;\n    border-radius: 999px;\n    white-space: nowrap;\n}\n\n.zorio-pl-card__status.is-ok {\n    background: rgba(46, 213, 115, 0.16);\n    color: var(--zorio-success);\n}\n\n.zorio-pl-card__status.is-err {\n    background: rgba(255, 92, 108, 0.16);\n    color: var(--zorio-danger);\n}\n\n.zorio-pl-card__status.is-loading {\n    background: rgba(255, 165, 2, 0.16);\n    color: var(--zorio-warning);\n}\n\n.zorio-pl-card__stats {\n    display: grid;\n    grid-template-columns: repeat(2, 1fr);\n    gap: 0.45em 0.9em;\n    font-size: 0.85em;\n    color: var(--zorio-text-secondary);\n}\n\n.zorio-pl-card__stats strong {\n    color: var(--zorio-text-primary);\n}\n\n.zorio-pl-card__url {\n    font-size: 0.78em;\n    color: var(--zorio-text-muted);\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.zorio-pl-card__btns {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 0.5em;\n    margin-top: 0.25em;\n}\n\n.zorio-epg-box {\n    padding: 1.1em 1.25em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-card);\n    border: 1px solid var(--zorio-border);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.9em;\n}\n\n.zorio-empty {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    text-align: center;\n    gap: 0.85em;\n    padding: 2.4em 1.8em;\n    border-radius: var(--zorio-radius-lg);\n    background: var(--zorio-bg-elevated);\n    border: 1px dashed rgba(24, 224, 210, 0.35);\n    margin: auto;\n    max-width: 540px;\n}\n\n.zorio-empty__title {\n    font-size: 1.22em;\n    font-weight: 800;\n    color: var(--zorio-text-primary);\n}\n\n.zorio-empty__text {\n    font-size: 0.92em;\n    color: var(--zorio-text-secondary);\n    line-height: 1.5;\n}\n\n@media (max-width: 980px) {\n    .zorio-shell {\n        padding: 0.75em 0.9em;\n    }\n    .zorio-header {\n        flex-wrap: wrap;\n        gap: 0.65em;\n    }\n    .zorio-tv {\n        flex-direction: column-reverse;\n        overflow-y: auto;\n    }\n    .zorio-tv__left {\n        width: 100%;\n        max-width: none;\n        min-width: 0;\n        height: 48vh;\n    }\n    .zorio-preview-screen {\n        max-height: 34vh;\n    }\n}\n\n\n/* css/player.css */\n/* ==========================================================================\n * ZORIO — Dedicated Fullscreen Video Player Overlay & Controls HUD\n * ========================================================================== */\n\n.zorio-player {\n    position: fixed;\n    inset: 0;\n    z-index: 9990;\n    background: #000;\n    color: var(--zorio-text-primary);\n    font-family: var(--zorio-font);\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n    overflow: hidden;\n    animation: zorioPlayerEnter 0.24s ease-out both;\n}\n\n.zorio-player__video {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    background: #000;\n    display: block;\n}\n\n.zorio-player__hud {\n    position: relative;\n    z-index: 2;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n    height: 100%;\n    padding: 1.5em 2.2em 1.8em;\n    background:\n        linear-gradient(180deg, rgba(6, 10, 15, 0.84) 0%, rgba(6, 10, 15, 0) 28%),\n        linear-gradient(0deg, rgba(6, 10, 15, 0.90) 0%, rgba(6, 10, 15, 0) 34%);\n    transition: opacity 0.28s ease;\n}\n\n.zorio-player.is-hud-hidden .zorio-player__hud {\n    opacity: 0;\n    pointer-events: none;\n}\n\n.zorio-player__top {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    gap: 1.2em;\n}\n\n.zorio-player__meta {\n    display: flex;\n    flex-direction: column;\n    gap: 0.35em;\n    min-width: 0;\n}\n\n.zorio-player__title-row {\n    display: flex;\n    align-items: center;\n    gap: 0.7em;\n    flex-wrap: wrap;\n}\n\n.zorio-player__channel {\n    font-size: 1.55em;\n    font-weight: 800;\n    letter-spacing: 0.02em;\n    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);\n}\n\n.zorio-player__epg {\n    font-size: 0.96em;\n    color: var(--zorio-text-secondary);\n}\n\n.zorio-player__audio-warn {\n    display: none;\n    align-self: flex-start;\n    margin-top: 0.25em;\n    padding: 0.38em 0.8em;\n    border-radius: 8px;\n    background: rgba(255, 165, 2, 0.2);\n    border: 1px solid rgba(255, 165, 2, 0.55);\n    color: #ffd07a;\n    font-size: 0.86em;\n    font-weight: 700;\n}\n\n.zorio-player__audio-warn.is-visible {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.5em;\n}\n\n/* Center Loading / Error Overlay */\n.zorio-player__center {\n    position: absolute;\n    inset: 0;\n    z-index: 1;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 0.9em;\n    text-align: center;\n    padding: 2em;\n    pointer-events: none;\n    transition: opacity 0.22s ease;\n}\n\n.zorio-player__center.is-hidden {\n    opacity: 0;\n}\n\n.zorio-player__center.is-interactive {\n    pointer-events: auto;\n    background: rgba(5, 9, 14, 0.78);\n}\n\n.zorio-player__status-text {\n    font-size: 1.12em;\n    font-weight: 700;\n    max-width: 560px;\n    color: var(--zorio-text-primary);\n    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);\n}\n\n.zorio-player__error-actions {\n    display: none;\n    align-items: center;\n    gap: 0.75em;\n    flex-wrap: wrap;\n    justify-content: center;\n}\n\n.zorio-player__error-actions.is-visible {\n    display: flex;\n}\n\n/* Bottom Controls Bar */\n.zorio-player__bottom {\n    display: flex;\n    flex-direction: column;\n    gap: 0.85em;\n}\n\n.zorio-player__controls {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1em;\n    padding: 0.85em 1.2em;\n    border-radius: var(--zorio-radius-lg);\n    background: rgba(12, 18, 26, 0.86);\n    border: 1px solid rgba(24, 224, 210, 0.26);\n    backdrop-filter: blur(16px);\n    -webkit-backdrop-filter: blur(16px);\n    flex-wrap: wrap;\n}\n\n.zorio-player__group {\n    display: flex;\n    align-items: center;\n    gap: 0.55em;\n}\n\n.zorio-pbtn {\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 0.42em;\n    min-width: 2.75em;\n    height: 2.75em;\n    padding: 0 0.9em;\n    border-radius: 12px;\n    background: rgba(255, 255, 255, 0.08);\n    border: 1px solid rgba(255, 255, 255, 0.12);\n    color: var(--zorio-text-primary);\n    font-size: 0.94em;\n    font-weight: 700;\n    cursor: pointer;\n    transition: all 0.18s ease;\n    white-space: nowrap;\n}\n\n.zorio-pbtn:hover {\n    background: rgba(255, 255, 255, 0.16);\n}\n\n.zorio-pbtn.zorio-focus {\n    background: linear-gradient(135deg, var(--zorio-accent-bright), var(--zorio-accent-deep));\n    color: var(--zorio-text-on-accent);\n    border-color: var(--zorio-accent-bright);\n    box-shadow: var(--zorio-shadow-focus);\n    transform: scale(1.05);\n}\n\n.zorio-pbtn--primary {\n    background: var(--zorio-accent-soft);\n    border-color: var(--zorio-border-strong);\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-volume-wrap {\n    display: flex;\n    align-items: center;\n    gap: 0.5em;\n}\n\n.zorio-volume-meter {\n    width: 110px;\n    height: 8px;\n    border-radius: 999px;\n    background: rgba(255, 255, 255, 0.16);\n    overflow: hidden;\n}\n\n.zorio-volume-meter__fill {\n    height: 100%;\n    width: 100%;\n    border-radius: 999px;\n    background: linear-gradient(90deg, var(--zorio-accent-deep), var(--zorio-accent-bright));\n    transition: width 0.15s ease;\n}\n\n.zorio-volume-pct {\n    min-width: 3.1em;\n    text-align: right;\n    font-size: 0.88em;\n    font-weight: 800;\n    color: var(--zorio-accent-bright);\n}\n\n.zorio-player__hint {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    font-size: 0.8em;\n    color: var(--zorio-text-muted);\n    padding: 0 0.4em;\n}\n\n@keyframes zorioPlayerEnter {\n    from {\n        opacity: 0;\n        transform: scale(0.985);\n    }\n    to {\n        opacity: 1;\n        transform: scale(1);\n    }\n}\n\n/* Scoped containment for embedded Lampa.PlayerVideo inside ZORIO containers — zero visual change */\n.zorio-lampa-engine-host {\n    position: absolute;\n    inset: 0;\n    width: 100%;\n    height: 100%;\n    z-index: 0;\n    overflow: hidden;\n    border-radius: inherit;\n    background: #000;\n}\n\n.zorio-lampa-engine-host .player-video,\n.zorio-lampa-engine-host video,\n.zorio-lampa-engine-host object {\n    position: absolute !important;\n    inset: 0 !important;\n    width: 100% !important;\n    height: 100% !important;\n    max-width: 100% !important;\n    max-height: 100% !important;\n    margin: 0 !important;\n    padding: 0 !important;\n    object-fit: contain;\n    z-index: 0 !important;\n    background: #000;\n}\n\n\n/* css/animations.css */\n/* ==========================================================================\n * ZORIO — Animations, Loaders & Focus Micro-Interactions\n * ========================================================================== */\n\n@keyframes zorioFadeSlide {\n    from {\n        opacity: 0;\n        transform: translateY(10px);\n    }\n    to {\n        opacity: 1;\n        transform: translateY(0);\n    }\n}\n\n@keyframes zorioSpin {\n    from { transform: rotate(0deg); }\n    to { transform: rotate(360deg); }\n}\n\n@keyframes zorioPulseLive {\n    0%, 100% { opacity: 1; transform: scale(1); }\n    50% { opacity: 0.45; transform: scale(0.8); }\n}\n\n@keyframes zorioEqBar {\n    0%, 100% { height: 4px; }\n    50% { height: 14px; }\n}\n\n.zorio-section-enter {\n    animation: zorioFadeSlide 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;\n}\n\n.zorio-spinner {\n    width: 40px;\n    height: 40px;\n    border-radius: 50%;\n    border: 3px solid rgba(24, 224, 210, 0.22);\n    border-top-color: var(--zorio-accent-bright);\n    animation: zorioSpin 0.85s linear infinite;\n}\n\n.zorio-live-dot {\n    animation: zorioPulseLive 1.6s ease-in-out infinite;\n}\n\n.zorio-playing-eq span:nth-child(1) { animation: zorioEqBar 0.85s ease-in-out infinite; }\n.zorio-playing-eq span:nth-child(2) { animation: zorioEqBar 0.85s ease-in-out 0.22s infinite; }\n.zorio-playing-eq span:nth-child(3) { animation: zorioEqBar 0.85s ease-in-out 0.44s infinite; }\n\n.zorio-root.zorio-no-anim *,\n.zorio-root.zorio-no-anim *::before,\n.zorio-root.zorio-no-anim *::after {\n    animation: none !important;\n    transition: none !important;\n}\n";
         (document.head || document.getElementsByTagName("head")[0]).appendChild(style);
     }
 })(typeof window !== "undefined" ? window : global);
@@ -23,7 +23,7 @@
 
     var Zorio = global.Zorio = global.Zorio || {};
 
-    Zorio.VERSION = '4.0.0';
+    Zorio.VERSION = '4.1.0';
     Zorio.PLUGIN_ID = 'zorio';
     Zorio.PLUGIN_NAME = 'ZORIO';
 
@@ -404,6 +404,7 @@
         PREVIEW_DELAY: 'zorio_preview_delay',
         PLAYER_VOLUME: 'zorio_player_volume',
         PLAYER_MUTED: 'zorio_player_muted',
+        VIDEO_ENGINE: 'zorio_video_engine',
         AUTO_UPDATE_HOURS: 'zorio_auto_update_hours',
         QUALITY_PREF: 'zorio_quality_pref',
         UI_COMPACT: 'zorio_ui_compact',
@@ -433,6 +434,7 @@
     DEFAULTS[KEYS.PREVIEW_DELAY] = 600;
     DEFAULTS[KEYS.PLAYER_VOLUME] = 1;
     DEFAULTS[KEYS.PLAYER_MUTED] = false;
+    DEFAULTS[KEYS.VIDEO_ENGINE] = 'lampa';
     DEFAULTS[KEYS.AUTO_UPDATE_HOURS] = 24;
     DEFAULTS[KEYS.QUALITY_PREF] = 'auto';
     DEFAULTS[KEYS.UI_COMPACT] = false;
@@ -612,7 +614,6 @@
             });
         },
 
-        // --- Smart Stream Recovery: Working Source Memory ---
         getWorkingSources: function () {
             var map = parseMaybeJson(rawGet(KEYS.WORKING_SOURCES, {}), {});
             return (map && typeof map === 'object' && !Array.isArray(map)) ? map : {};
@@ -634,7 +635,6 @@
                 verifiedAt: entry.verifiedAt || Date.now(),
                 hasAudio: entry.hasAudio !== false
             };
-            // Keep bounded size (max 250 channels)
             var keys = Object.keys(map);
             if (keys.length > 250) {
                 keys.sort(function (a, b) { return (map[a].verifiedAt || 0) - (map[b].verifiedAt || 0); });
@@ -652,7 +652,6 @@
             }
         },
 
-        // --- Smart Stream Recovery: Health Check Cache ---
         getStreamHealthCache: function () {
             var map = parseMaybeJson(rawGet(KEYS.STREAM_HEALTH_CACHE, {}), {});
             return (map && typeof map === 'object' && !Array.isArray(map)) ? map : {};
@@ -663,9 +662,7 @@
             var map = this.getStreamHealthCache();
             var entry = map[url];
             if (!entry) return null;
-            if (entry.expiresAt && Date.now() > entry.expiresAt) {
-                return null;
-            }
+            if (entry.expiresAt && Date.now() > entry.expiresAt) return null;
             return entry;
         },
 
@@ -713,10 +710,13 @@
         getSettings: function () {
             var autoHrs = parseInt(rawGet(KEYS.AUTO_UPDATE_HOURS, 24), 10);
             if (isNaN(autoHrs)) autoHrs = 24;
+            var eng = String(rawGet(KEYS.VIDEO_ENGINE, 'lampa') || 'lampa');
+            if (eng !== 'lampa' && eng !== 'legacy') eng = 'lampa';
             return {
                 previewEnabled: toBool(rawGet(KEYS.PREVIEW_ENABLED, true), true),
                 previewMuted: toBool(rawGet(KEYS.PREVIEW_MUTED, false), false),
                 previewDelay: parseInt(rawGet(KEYS.PREVIEW_DELAY, 600), 10) || 600,
+                videoEngine: eng,
                 autoUpdateHours: autoHrs,
                 qualityPref: String(rawGet(KEYS.QUALITY_PREF, 'auto') || 'auto'),
                 uiCompact: toBool(rawGet(KEYS.UI_COMPACT, false), false),
@@ -4232,6 +4232,974 @@
 })(typeof window !== 'undefined' ? window : global);
 
 
+// ===== MODULE: src/services/lampa-video-adapter.js =====
+(function (global) {
+    'use strict';
+
+    var Zorio = global.Zorio = global.Zorio || {};
+
+    /**
+     * LampaVideoAdapter — embeds Lampa's native video engine (`Lampa.PlayerVideo`)
+     * directly inside ZORIO's existing preview or fullscreen DOM container
+     * WITHOUT calling `Lampa.Player.play()` and WITHOUT opening Lampa's separate player UI.
+     *
+     * Also supports Lampa's bundled `dashjs` (MPEG-DASH) and `mpegts` engines when available,
+     * and cleanly restores `Lampa.PlayerVideo` DOM state on stop/destroy so Lampa's own
+     * movie/series player is never affected.
+     */
+    function LampaVideoAdapter() {
+        this._container = null;
+        this._hostEl = null;
+        this._fallbackVideoEl = null;
+        this._mountedNode = null;
+        this._originalParent = null;
+        this._originalNextSibling = null;
+        this._listeners = [];
+        this._dashPlayer = null;
+        this._active = false;
+        this._usingLampaVideo = false;
+        this._callbacks = {};
+        this._audioTracks = [];
+        this._qualityLevels = [];
+        this._currentUrl = '';
+    }
+
+    /**
+     * Checks whether Lampa's internal `Lampa.PlayerVideo` engine is available
+     * for inline DOM embedding (as opposed to headless/standalone browser mode).
+     */
+    LampaVideoAdapter.prototype.isLampaVideoAvailable = function () {
+        if (typeof Lampa === 'undefined' || !Lampa.PlayerVideo) return false;
+        var pv = Lampa.PlayerVideo;
+        return typeof pv.render === 'function' && typeof pv.url === 'function';
+    };
+
+    LampaVideoAdapter.prototype.isDashJsAvailable = function () {
+        return !!(typeof global.dashjs !== 'undefined' && global.dashjs && typeof global.dashjs.MediaPlayer === 'function');
+    };
+
+    LampaVideoAdapter.prototype._ensureHost = function (container) {
+        if (!container) return null;
+        if (this._hostEl && this._hostEl.parentNode === container) return this._hostEl;
+
+        var existing = container.querySelector('.zorio-lampa-engine-host');
+        if (existing) {
+            this._hostEl = existing;
+            return existing;
+        }
+
+        if (typeof document === 'undefined') return null;
+        var host = document.createElement('div');
+        host.className = 'zorio-lampa-engine-host';
+        // Insert as first child so all existing ZORIO overlays, badges, and HUD remain on top untouched
+        if (container.firstChild) {
+            container.insertBefore(host, container.firstChild);
+        } else {
+            container.appendChild(host);
+        }
+        this._hostEl = host;
+        return host;
+    };
+
+    LampaVideoAdapter.prototype._unwrapDomNode = function (rendered) {
+        if (!rendered) return null;
+        if (rendered.nodeType === 1) return rendered;
+        if (rendered[0] && rendered[0].nodeType === 1) return rendered[0];
+        if (typeof rendered.get === 'function') {
+            var el = rendered.get(0);
+            if (el && el.nodeType === 1) return el;
+        }
+        return null;
+    };
+
+    LampaVideoAdapter.prototype._bindLampaListener = function (eventName, handler) {
+        if (typeof Lampa === 'undefined' || !Lampa.PlayerVideo || !Lampa.PlayerVideo.listener) return;
+        var listener = Lampa.PlayerVideo.listener;
+        if (typeof listener.follow !== 'function') return;
+        listener.follow(eventName, handler);
+        this._listeners.push({ name: eventName, fn: handler });
+    };
+
+    LampaVideoAdapter.prototype._unbindAllLampaListeners = function () {
+        if (typeof Lampa !== 'undefined' && Lampa.PlayerVideo && Lampa.PlayerVideo.listener && typeof Lampa.PlayerVideo.listener.remove === 'function') {
+            for (var i = 0; i < this._listeners.length; i++) {
+                try {
+                    Lampa.PlayerVideo.listener.remove(this._listeners[i].name, this._listeners[i].fn);
+                } catch (e) {}
+            }
+        }
+        this._listeners = [];
+    };
+
+    LampaVideoAdapter.prototype.getVideoElement = function () {
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo) {
+            if (typeof Lampa.PlayerVideo.video === 'function') {
+                var v = Lampa.PlayerVideo.video();
+                if (v) return v;
+            }
+            if (this._mountedNode && typeof this._mountedNode.querySelector === 'function') {
+                var inner = this._mountedNode.querySelector('video');
+                if (inner) return inner;
+            }
+        }
+        return this._fallbackVideoEl;
+    };
+
+    /**
+     * Mounts Lampa.PlayerVideo into ZORIO's existing container and starts playback of `url`.
+     * Returns true if Lampa engine accepted playback, or false if caller should fall back to legacy engine.
+     */
+    LampaVideoAdapter.prototype.start = function (opts) {
+        var self = this;
+        var o = opts || {};
+        this.stop();
+
+        this._container = o.container || null;
+        this._fallbackVideoEl = o.videoEl || null;
+        this._callbacks = o.callbacks || {};
+        this._currentUrl = o.url || '';
+        this._audioTracks = [];
+        this._qualityLevels = [];
+
+        if (!this._currentUrl) return false;
+
+        var format = o.format || (Zorio.detectStreamFormat ? Zorio.detectStreamFormat(this._currentUrl) : 'hls');
+
+        // 1. Primary path: Native Lampa.PlayerVideo embedded directly inside ZORIO's container
+        if (this.isLampaVideoAvailable() && this._container) {
+            try {
+                var pv = Lampa.PlayerVideo;
+                var rendered = pv.render(true);
+                var domNode = this._unwrapDomNode(rendered) || this._unwrapDomNode(pv.render());
+
+                if (domNode) {
+                    var host = this._ensureHost(this._container);
+                    if (host) {
+                        // Remember original DOM parent so we can cleanly restore Lampa's own player on exit
+                        if (domNode.parentNode && domNode.parentNode !== host) {
+                            this._originalParent = domNode.parentNode;
+                            this._originalNextSibling = domNode.nextSibling || null;
+                        }
+                        host.appendChild(domNode);
+                        this._mountedNode = domNode;
+                        this._usingLampaVideo = true;
+                        this._active = true;
+
+                        // Hide ZORIO's fallback <video> while Lampa.PlayerVideo renders inside the same box
+                        if (this._fallbackVideoEl && this._fallbackVideoEl.style) {
+                            this._fallbackVideoEl.style.visibility = 'hidden';
+                        }
+
+                        this._attachLampaVideoEvents(o);
+
+                        // Apply volume/mute state before/after URL launch
+                        pv.url(this._currentUrl, false);
+                        this._bindInnerVideoFallback(o);
+                        this._syncInitialAudio(o);
+                        return true;
+                    }
+                }
+            } catch (err) {
+                this.stop();
+            }
+        }
+
+        // 2. Secondary path: Lampa's bundled dashjs for MPEG-DASH (.mpd) directly on ZORIO's <video>
+        if (format === 'dash' && this.isDashJsAvailable() && this._fallbackVideoEl) {
+            try {
+                var dash = global.dashjs.MediaPlayer().create();
+                this._dashPlayer = dash;
+                this._active = true;
+                this._usingLampaVideo = false;
+
+                dash.on('error', function (ev) {
+                    if (!self._active) return;
+                    var httpStatus = (ev && ev.event && ev.event.response && ev.event.response.status) ? ev.event.response.status : 0;
+                    var errObj = (httpStatus > 0 && Zorio.ErrorHandler)
+                        ? Zorio.ErrorHandler.classifyHttpStatus(httpStatus, { geoBlocked: !!o.geoBlocked })
+                        : (Zorio.ErrorHandler
+                            ? Zorio.ErrorHandler.create('PLAYBACK_FAILED', 'Помилка MPEG-DASH (dash.js)')
+                            : { code: 'PLAYBACK_FAILED', message: 'Помилка MPEG-DASH' });
+                    if (self._callbacks.onError) self._callbacks.onError(errObj);
+                });
+
+                dash.initialize(this._fallbackVideoEl, this._currentUrl, true);
+                this._syncInitialAudio(o);
+                return true;
+            } catch (dashErr) {
+                this.stop();
+            }
+        }
+
+        return false;
+    };
+
+    LampaVideoAdapter.prototype._attachLampaVideoEvents = function (opts) {
+        var self = this;
+
+        var onPlaying = function () {
+            if (!self._active) return;
+            self._syncInitialAudio(opts);
+            if (self._callbacks.onPlaying) self._callbacks.onPlaying('lampa_video');
+        };
+
+        var onWaiting = function () {
+            if (!self._active) return;
+            if (self._callbacks.onWaiting) self._callbacks.onWaiting();
+        };
+
+        var onError = function (ev) {
+            if (!self._active) return;
+            var httpStatus = 0;
+            if (ev && ev.error && typeof ev.error.code === 'number' && ev.error.code >= 400) {
+                httpStatus = ev.error.code;
+            } else if (ev && typeof ev.status === 'number') {
+                httpStatus = ev.status;
+            } else if (ev && ev.response && typeof ev.response.code === 'number') {
+                httpStatus = ev.response.code;
+            }
+
+            var errObj;
+            if (httpStatus > 0 && Zorio.ErrorHandler) {
+                errObj = Zorio.ErrorHandler.classifyHttpStatus(httpStatus, { geoBlocked: !!(opts && opts.geoBlocked) });
+            } else if (Zorio.ErrorHandler) {
+                errObj = Zorio.ErrorHandler.create('PLAYBACK_FAILED', (ev && ev.message) ? String(ev.message) : 'Помилка відтворення Lampa PlayerVideo');
+            } else {
+                errObj = { code: 'PLAYBACK_FAILED', message: 'Помилка відтворення' };
+            }
+
+            if (self._callbacks.onError) self._callbacks.onError(errObj);
+        };
+
+        var onTracks = function (ev) {
+            if (!self._active) return;
+            var list = (ev && Array.isArray(ev.tracks)) ? ev.tracks : [];
+            self._audioTracks = [];
+            for (var i = 0; i < list.length; i++) {
+                self._audioTracks.push({
+                    index: i,
+                    label: list[i].name || list[i].label || list[i].language || ('Доріжка ' + (i + 1)),
+                    active: !!(list[i].selected || list[i].enabled),
+                    raw: list[i]
+                });
+            }
+            if (self._callbacks.onTracks) self._callbacks.onTracks();
+        };
+
+        var onLevels = function (ev) {
+            if (!self._active) return;
+            var list = (ev && Array.isArray(ev.levels)) ? ev.levels : [];
+            self._qualityLevels = [];
+            if (list.length > 1) {
+                self._qualityLevels.push({ index: -1, label: 'Авто', active: ev.current === -1 || ev.current === undefined });
+                for (var i = 0; i < list.length; i++) {
+                    var lv = list[i];
+                    var lbl = lv.height ? (lv.height + 'p') : (lv.title || ('Рівень ' + (i + 1)));
+                    self._qualityLevels.push({ index: i, label: lbl, active: !!(ev.current === i || lv.selected === true), raw: lv });
+                }
+            }
+            if (self._callbacks.onTracks) self._callbacks.onTracks();
+        };
+
+        this._bindLampaListener('play', onPlaying);
+        this._bindLampaListener('playing', onPlaying);
+        this._bindLampaListener('canplay', onPlaying);
+        this._bindLampaListener('waiting', onWaiting);
+        this._bindLampaListener('error', onError);
+        this._bindLampaListener('tracks', onTracks);
+        this._bindLampaListener('levels', onLevels);
+    };
+
+    LampaVideoAdapter.prototype._bindInnerVideoFallback = function (opts) {
+        var self = this;
+        var v = this.getVideoElement();
+        if (!v || typeof v.addEventListener !== 'function') return;
+        this._innerVideoNode = v;
+        this._innerOnPlaying = function () {
+            if (!self._active) return;
+            self._syncInitialAudio(opts);
+            if (self._callbacks.onPlaying) self._callbacks.onPlaying('lampa_video');
+        };
+        this._innerOnError = function () {
+            if (!self._active) return;
+            var errCode = v.error && v.error.code ? v.error.code : 0;
+            var errObj = Zorio.ErrorHandler
+                ? Zorio.ErrorHandler.classifyMediaError(errCode, opts && opts.format, { geoBlocked: !!(opts && opts.geoBlocked) })
+                : { code: 'PLAYBACK_FAILED', message: 'Помилка відтворення Lampa PlayerVideo' };
+            if (self._callbacks.onError) self._callbacks.onError(errObj);
+        };
+        v.addEventListener('playing', this._innerOnPlaying, false);
+        v.addEventListener('error', this._innerOnError, false);
+    };
+
+    LampaVideoAdapter.prototype._syncInitialAudio = function (opts) {
+        var v = this.getVideoElement();
+        if (!v) return;
+        try {
+            if (opts && typeof opts.volume === 'number') v.volume = opts.volume;
+            if (opts && typeof opts.muted === 'boolean') v.muted = opts.muted;
+        } catch (e) {}
+    };
+
+    LampaVideoAdapter.prototype.isActive = function () {
+        return this._active;
+    };
+
+    LampaVideoAdapter.prototype.play = function () {
+        if (!this._active) return;
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo && typeof Lampa.PlayerVideo.play === 'function') {
+            try { Lampa.PlayerVideo.play(); return; } catch (e) {}
+        }
+        var v = this.getVideoElement();
+        if (v && typeof v.play === 'function') {
+            try { v.play(); } catch (e2) {}
+        }
+    };
+
+    LampaVideoAdapter.prototype.pause = function () {
+        if (!this._active) return;
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo && typeof Lampa.PlayerVideo.pause === 'function') {
+            try { Lampa.PlayerVideo.pause(); return; } catch (e) {}
+        }
+        var v = this.getVideoElement();
+        if (v && typeof v.pause === 'function') {
+            try { v.pause(); } catch (e2) {}
+        }
+    };
+
+    LampaVideoAdapter.prototype.isPaused = function () {
+        var v = this.getVideoElement();
+        return !v || !!v.paused;
+    };
+
+    LampaVideoAdapter.prototype.setVolume = function (vol, muted) {
+        var v = this.getVideoElement();
+        if (v) {
+            try {
+                v.volume = vol;
+                v.muted = !!muted;
+            } catch (e) {}
+        }
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo && typeof Lampa.PlayerVideo.volume === 'function') {
+            try { Lampa.PlayerVideo.volume(muted ? 0 : vol); } catch (e2) {}
+        }
+    };
+
+    LampaVideoAdapter.prototype.seek = function (seconds) {
+        if (!this._active || typeof seconds !== 'number' || isNaN(seconds)) return false;
+        var target = Math.max(0, seconds);
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo && typeof Lampa.PlayerVideo.to === 'function') {
+            try { Lampa.PlayerVideo.to(target); return true; } catch (e) {}
+        }
+        var v = this.getVideoElement();
+        if (v && typeof v.currentTime === 'number') {
+            try { v.currentTime = target; return true; } catch (e2) {}
+        }
+        return false;
+    };
+
+    LampaVideoAdapter.prototype.rewind = function (deltaSeconds) {
+        if (!this._active) return false;
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo && typeof Lampa.PlayerVideo.rewind === 'function') {
+            try { Lampa.PlayerVideo.rewind(deltaSeconds > 0); return true; } catch (e) {}
+        }
+        var v = this.getVideoElement();
+        if (v && typeof v.currentTime === 'number') {
+            return this.seek(v.currentTime + deltaSeconds);
+        }
+        return false;
+    };
+
+    LampaVideoAdapter.prototype.getAudioTracks = function () {
+        return this._audioTracks.slice();
+    };
+
+    LampaVideoAdapter.prototype.setAudioTrack = function (index) {
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo && typeof Lampa.PlayerVideo.setAudioTrack === 'function') {
+            try {
+                Lampa.PlayerVideo.setAudioTrack(index);
+                for (var i = 0; i < this._audioTracks.length; i++) {
+                    this._audioTracks[i].active = (this._audioTracks[i].index === index);
+                }
+                return true;
+            } catch (e) {}
+        }
+        var track = this._audioTracks[index];
+        if (track && track.raw && typeof track.raw.selected === 'function') {
+            try { track.raw.selected(); return true; } catch (e2) {}
+        }
+        return false;
+    };
+
+    LampaVideoAdapter.prototype.getQualityLevels = function () {
+        return this._qualityLevels.slice();
+    };
+
+    LampaVideoAdapter.prototype.setQualityLevel = function (index) {
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo && typeof Lampa.PlayerVideo.setQuality === 'function') {
+            try {
+                Lampa.PlayerVideo.setQuality(index);
+                for (var i = 0; i < this._qualityLevels.length; i++) {
+                    this._qualityLevels[i].active = (this._qualityLevels[i].index === index);
+                }
+                return true;
+            } catch (e) {}
+        }
+        for (var j = 0; j < this._qualityLevels.length; j++) {
+            var lv = this._qualityLevels[j];
+            if (lv && lv.index === index && lv.raw && typeof lv.raw.selected === 'function') {
+                try {
+                    lv.raw.selected();
+                    for (var k = 0; k < this._qualityLevels.length; k++) {
+                        this._qualityLevels[k].active = (this._qualityLevels[k].index === index);
+                    }
+                    return true;
+                } catch (e2) {}
+            }
+        }
+        return false;
+    };
+
+    LampaVideoAdapter.prototype.stop = function () {
+        this._active = false;
+        this._unbindAllLampaListeners();
+        if (this._innerVideoNode && typeof this._innerVideoNode.removeEventListener === 'function') {
+            try {
+                if (this._innerOnPlaying) this._innerVideoNode.removeEventListener('playing', this._innerOnPlaying, false);
+                if (this._innerOnError) this._innerVideoNode.removeEventListener('error', this._innerOnError, false);
+            } catch (ie) {}
+        }
+        this._innerVideoNode = null;
+        this._innerOnPlaying = null;
+        this._innerOnError = null;
+
+        if (this._dashPlayer) {
+            try { this._dashPlayer.reset(); } catch (e) {}
+            this._dashPlayer = null;
+        }
+
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo) {
+            try {
+                if (typeof Lampa.PlayerVideo.destroy === 'function') Lampa.PlayerVideo.destroy();
+            } catch (e2) {}
+        }
+
+        // Restore Lampa.PlayerVideo DOM node back to its original parent so Lampa's own player stays intact
+        if (this._mountedNode) {
+            try {
+                if (this._originalParent) {
+                    if (this._originalNextSibling && this._originalNextSibling.parentNode === this._originalParent) {
+                        this._originalParent.insertBefore(this._mountedNode, this._originalNextSibling);
+                    } else {
+                        this._originalParent.appendChild(this._mountedNode);
+                    }
+                } else if (this._mountedNode.parentNode === this._hostEl) {
+                    this._hostEl.removeChild(this._mountedNode);
+                }
+            } catch (e3) {}
+            this._mountedNode = null;
+            this._originalParent = null;
+            this._originalNextSibling = null;
+        }
+
+        if (this._fallbackVideoEl && this._fallbackVideoEl.style) {
+            this._fallbackVideoEl.style.visibility = '';
+        }
+
+        this._usingLampaVideo = false;
+        this._audioTracks = [];
+        this._qualityLevels = [];
+        this._currentUrl = '';
+    };
+
+    Zorio.LampaVideoAdapter = LampaVideoAdapter;
+})(typeof window !== 'undefined' ? window : global);
+
+
+// ===== MODULE: src/services/lampa-video-adapter.js =====
+(function (global) {
+    'use strict';
+
+    var Zorio = global.Zorio = global.Zorio || {};
+
+    /**
+     * LampaVideoAdapter — embeds Lampa's native video engine (`Lampa.PlayerVideo`)
+     * directly inside ZORIO's existing preview or fullscreen DOM container
+     * WITHOUT calling `Lampa.Player.play()` and WITHOUT opening Lampa's separate player UI.
+     *
+     * Also supports Lampa's bundled `dashjs` (MPEG-DASH) and `mpegts` engines when available,
+     * and cleanly restores `Lampa.PlayerVideo` DOM state on stop/destroy so Lampa's own
+     * movie/series player is never affected.
+     */
+    function LampaVideoAdapter() {
+        this._container = null;
+        this._hostEl = null;
+        this._fallbackVideoEl = null;
+        this._mountedNode = null;
+        this._originalParent = null;
+        this._originalNextSibling = null;
+        this._listeners = [];
+        this._dashPlayer = null;
+        this._active = false;
+        this._usingLampaVideo = false;
+        this._callbacks = {};
+        this._audioTracks = [];
+        this._qualityLevels = [];
+        this._currentUrl = '';
+    }
+
+    /**
+     * Checks whether Lampa's internal `Lampa.PlayerVideo` engine is available
+     * for inline DOM embedding (as opposed to headless/standalone browser mode).
+     */
+    LampaVideoAdapter.prototype.isLampaVideoAvailable = function () {
+        if (typeof Lampa === 'undefined' || !Lampa.PlayerVideo) return false;
+        var pv = Lampa.PlayerVideo;
+        return typeof pv.render === 'function' && typeof pv.url === 'function';
+    };
+
+    LampaVideoAdapter.prototype.isDashJsAvailable = function () {
+        return !!(typeof global.dashjs !== 'undefined' && global.dashjs && typeof global.dashjs.MediaPlayer === 'function');
+    };
+
+    LampaVideoAdapter.prototype._ensureHost = function (container) {
+        if (!container) return null;
+        if (this._hostEl && this._hostEl.parentNode === container) return this._hostEl;
+
+        var existing = container.querySelector('.zorio-lampa-engine-host');
+        if (existing) {
+            this._hostEl = existing;
+            return existing;
+        }
+
+        if (typeof document === 'undefined') return null;
+        var host = document.createElement('div');
+        host.className = 'zorio-lampa-engine-host';
+        // Insert as first child so all existing ZORIO overlays, badges, and HUD remain on top untouched
+        if (container.firstChild) {
+            container.insertBefore(host, container.firstChild);
+        } else {
+            container.appendChild(host);
+        }
+        this._hostEl = host;
+        return host;
+    };
+
+    LampaVideoAdapter.prototype._unwrapDomNode = function (rendered) {
+        if (!rendered) return null;
+        if (rendered.nodeType === 1) return rendered;
+        if (rendered[0] && rendered[0].nodeType === 1) return rendered[0];
+        if (typeof rendered.get === 'function') {
+            var el = rendered.get(0);
+            if (el && el.nodeType === 1) return el;
+        }
+        return null;
+    };
+
+    LampaVideoAdapter.prototype._bindLampaListener = function (eventName, handler) {
+        if (typeof Lampa === 'undefined' || !Lampa.PlayerVideo || !Lampa.PlayerVideo.listener) return;
+        var listener = Lampa.PlayerVideo.listener;
+        if (typeof listener.follow !== 'function') return;
+        listener.follow(eventName, handler);
+        this._listeners.push({ name: eventName, fn: handler });
+    };
+
+    LampaVideoAdapter.prototype._unbindAllLampaListeners = function () {
+        if (typeof Lampa !== 'undefined' && Lampa.PlayerVideo && Lampa.PlayerVideo.listener && typeof Lampa.PlayerVideo.listener.remove === 'function') {
+            for (var i = 0; i < this._listeners.length; i++) {
+                try {
+                    Lampa.PlayerVideo.listener.remove(this._listeners[i].name, this._listeners[i].fn);
+                } catch (e) {}
+            }
+        }
+        this._listeners = [];
+    };
+
+    LampaVideoAdapter.prototype.getVideoElement = function () {
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo) {
+            if (typeof Lampa.PlayerVideo.video === 'function') {
+                var v = Lampa.PlayerVideo.video();
+                if (v) return v;
+            }
+            if (this._mountedNode && typeof this._mountedNode.querySelector === 'function') {
+                var inner = this._mountedNode.querySelector('video');
+                if (inner) return inner;
+            }
+        }
+        return this._fallbackVideoEl;
+    };
+
+    /**
+     * Mounts Lampa.PlayerVideo into ZORIO's existing container and starts playback of `url`.
+     * Returns true if Lampa engine accepted playback, or false if caller should fall back to legacy engine.
+     */
+    LampaVideoAdapter.prototype.start = function (opts) {
+        var self = this;
+        var o = opts || {};
+        this.stop();
+
+        this._container = o.container || null;
+        this._fallbackVideoEl = o.videoEl || null;
+        this._callbacks = o.callbacks || {};
+        this._currentUrl = o.url || '';
+        this._audioTracks = [];
+        this._qualityLevels = [];
+
+        if (!this._currentUrl) return false;
+
+        var format = o.format || (Zorio.detectStreamFormat ? Zorio.detectStreamFormat(this._currentUrl) : 'hls');
+
+        // 1. Primary path: Native Lampa.PlayerVideo embedded directly inside ZORIO's container
+        if (this.isLampaVideoAvailable() && this._container) {
+            try {
+                var pv = Lampa.PlayerVideo;
+                var rendered = pv.render(true);
+                var domNode = this._unwrapDomNode(rendered) || this._unwrapDomNode(pv.render());
+
+                if (domNode) {
+                    var host = this._ensureHost(this._container);
+                    if (host) {
+                        // Remember original DOM parent so we can cleanly restore Lampa's own player on exit
+                        if (domNode.parentNode && domNode.parentNode !== host) {
+                            this._originalParent = domNode.parentNode;
+                            this._originalNextSibling = domNode.nextSibling || null;
+                        }
+                        host.appendChild(domNode);
+                        this._mountedNode = domNode;
+                        this._usingLampaVideo = true;
+                        this._active = true;
+
+                        // Hide ZORIO's fallback <video> while Lampa.PlayerVideo renders inside the same box
+                        if (this._fallbackVideoEl && this._fallbackVideoEl.style) {
+                            this._fallbackVideoEl.style.visibility = 'hidden';
+                        }
+
+                        this._attachLampaVideoEvents(o);
+
+                        // Apply volume/mute state before/after URL launch
+                        pv.url(this._currentUrl, false);
+                        this._bindInnerVideoFallback(o);
+                        this._syncInitialAudio(o);
+                        return true;
+                    }
+                }
+            } catch (err) {
+                this.stop();
+            }
+        }
+
+        // 2. Secondary path: Lampa's bundled dashjs for MPEG-DASH (.mpd) directly on ZORIO's <video>
+        if (format === 'dash' && this.isDashJsAvailable() && this._fallbackVideoEl) {
+            try {
+                var dash = global.dashjs.MediaPlayer().create();
+                this._dashPlayer = dash;
+                this._active = true;
+                this._usingLampaVideo = false;
+
+                dash.on('error', function (ev) {
+                    if (!self._active) return;
+                    var httpStatus = (ev && ev.event && ev.event.response && ev.event.response.status) ? ev.event.response.status : 0;
+                    var errObj = (httpStatus > 0 && Zorio.ErrorHandler)
+                        ? Zorio.ErrorHandler.classifyHttpStatus(httpStatus, { geoBlocked: !!o.geoBlocked })
+                        : (Zorio.ErrorHandler
+                            ? Zorio.ErrorHandler.create('PLAYBACK_FAILED', 'Помилка MPEG-DASH (dash.js)')
+                            : { code: 'PLAYBACK_FAILED', message: 'Помилка MPEG-DASH' });
+                    if (self._callbacks.onError) self._callbacks.onError(errObj);
+                });
+
+                dash.initialize(this._fallbackVideoEl, this._currentUrl, true);
+                this._syncInitialAudio(o);
+                return true;
+            } catch (dashErr) {
+                this.stop();
+            }
+        }
+
+        return false;
+    };
+
+    LampaVideoAdapter.prototype._attachLampaVideoEvents = function (opts) {
+        var self = this;
+
+        var onPlaying = function () {
+            if (!self._active) return;
+            self._syncInitialAudio(opts);
+            if (self._callbacks.onPlaying) self._callbacks.onPlaying('lampa_video');
+        };
+
+        var onWaiting = function () {
+            if (!self._active) return;
+            if (self._callbacks.onWaiting) self._callbacks.onWaiting();
+        };
+
+        var onError = function (ev) {
+            if (!self._active) return;
+            var httpStatus = 0;
+            if (ev && ev.error && typeof ev.error.code === 'number' && ev.error.code >= 400) {
+                httpStatus = ev.error.code;
+            } else if (ev && typeof ev.status === 'number') {
+                httpStatus = ev.status;
+            } else if (ev && ev.response && typeof ev.response.code === 'number') {
+                httpStatus = ev.response.code;
+            }
+
+            var errObj;
+            if (httpStatus > 0 && Zorio.ErrorHandler) {
+                errObj = Zorio.ErrorHandler.classifyHttpStatus(httpStatus, { geoBlocked: !!(opts && opts.geoBlocked) });
+            } else if (Zorio.ErrorHandler) {
+                errObj = Zorio.ErrorHandler.create('PLAYBACK_FAILED', (ev && ev.message) ? String(ev.message) : 'Помилка відтворення Lampa PlayerVideo');
+            } else {
+                errObj = { code: 'PLAYBACK_FAILED', message: 'Помилка відтворення' };
+            }
+
+            if (self._callbacks.onError) self._callbacks.onError(errObj);
+        };
+
+        var onTracks = function (ev) {
+            if (!self._active) return;
+            var list = (ev && Array.isArray(ev.tracks)) ? ev.tracks : [];
+            self._audioTracks = [];
+            for (var i = 0; i < list.length; i++) {
+                self._audioTracks.push({
+                    index: i,
+                    label: list[i].name || list[i].label || list[i].language || ('Доріжка ' + (i + 1)),
+                    active: !!(list[i].selected || list[i].enabled),
+                    raw: list[i]
+                });
+            }
+            if (self._callbacks.onTracks) self._callbacks.onTracks();
+        };
+
+        var onLevels = function (ev) {
+            if (!self._active) return;
+            var list = (ev && Array.isArray(ev.levels)) ? ev.levels : [];
+            self._qualityLevels = [];
+            if (list.length > 1) {
+                self._qualityLevels.push({ index: -1, label: 'Авто', active: ev.current === -1 || ev.current === undefined });
+                for (var i = 0; i < list.length; i++) {
+                    var lv = list[i];
+                    var lbl = lv.height ? (lv.height + 'p') : (lv.title || ('Рівень ' + (i + 1)));
+                    self._qualityLevels.push({ index: i, label: lbl, active: !!(ev.current === i || lv.selected === true), raw: lv });
+                }
+            }
+            if (self._callbacks.onTracks) self._callbacks.onTracks();
+        };
+
+        this._bindLampaListener('play', onPlaying);
+        this._bindLampaListener('playing', onPlaying);
+        this._bindLampaListener('canplay', onPlaying);
+        this._bindLampaListener('waiting', onWaiting);
+        this._bindLampaListener('error', onError);
+        this._bindLampaListener('tracks', onTracks);
+        this._bindLampaListener('levels', onLevels);
+    };
+
+    LampaVideoAdapter.prototype._bindInnerVideoFallback = function (opts) {
+        var self = this;
+        var v = this.getVideoElement();
+        if (!v || typeof v.addEventListener !== 'function') return;
+        this._innerVideoNode = v;
+        this._innerOnPlaying = function () {
+            if (!self._active) return;
+            self._syncInitialAudio(opts);
+            if (self._callbacks.onPlaying) self._callbacks.onPlaying('lampa_video');
+        };
+        this._innerOnError = function () {
+            if (!self._active) return;
+            var errCode = v.error && v.error.code ? v.error.code : 0;
+            var errObj = Zorio.ErrorHandler
+                ? Zorio.ErrorHandler.classifyMediaError(errCode, opts && opts.format, { geoBlocked: !!(opts && opts.geoBlocked) })
+                : { code: 'PLAYBACK_FAILED', message: 'Помилка відтворення Lampa PlayerVideo' };
+            if (self._callbacks.onError) self._callbacks.onError(errObj);
+        };
+        v.addEventListener('playing', this._innerOnPlaying, false);
+        v.addEventListener('error', this._innerOnError, false);
+    };
+
+    LampaVideoAdapter.prototype._syncInitialAudio = function (opts) {
+        var v = this.getVideoElement();
+        if (!v) return;
+        try {
+            if (opts && typeof opts.volume === 'number') v.volume = opts.volume;
+            if (opts && typeof opts.muted === 'boolean') v.muted = opts.muted;
+        } catch (e) {}
+    };
+
+    LampaVideoAdapter.prototype.isActive = function () {
+        return this._active;
+    };
+
+    LampaVideoAdapter.prototype.play = function () {
+        if (!this._active) return;
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo && typeof Lampa.PlayerVideo.play === 'function') {
+            try { Lampa.PlayerVideo.play(); return; } catch (e) {}
+        }
+        var v = this.getVideoElement();
+        if (v && typeof v.play === 'function') {
+            try { v.play(); } catch (e2) {}
+        }
+    };
+
+    LampaVideoAdapter.prototype.pause = function () {
+        if (!this._active) return;
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo && typeof Lampa.PlayerVideo.pause === 'function') {
+            try { Lampa.PlayerVideo.pause(); return; } catch (e) {}
+        }
+        var v = this.getVideoElement();
+        if (v && typeof v.pause === 'function') {
+            try { v.pause(); } catch (e2) {}
+        }
+    };
+
+    LampaVideoAdapter.prototype.isPaused = function () {
+        var v = this.getVideoElement();
+        return !v || !!v.paused;
+    };
+
+    LampaVideoAdapter.prototype.setVolume = function (vol, muted) {
+        var v = this.getVideoElement();
+        if (v) {
+            try {
+                v.volume = vol;
+                v.muted = !!muted;
+            } catch (e) {}
+        }
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo && typeof Lampa.PlayerVideo.volume === 'function') {
+            try { Lampa.PlayerVideo.volume(muted ? 0 : vol); } catch (e2) {}
+        }
+    };
+
+    LampaVideoAdapter.prototype.seek = function (seconds) {
+        if (!this._active || typeof seconds !== 'number' || isNaN(seconds)) return false;
+        var target = Math.max(0, seconds);
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo && typeof Lampa.PlayerVideo.to === 'function') {
+            try { Lampa.PlayerVideo.to(target); return true; } catch (e) {}
+        }
+        var v = this.getVideoElement();
+        if (v && typeof v.currentTime === 'number') {
+            try { v.currentTime = target; return true; } catch (e2) {}
+        }
+        return false;
+    };
+
+    LampaVideoAdapter.prototype.rewind = function (deltaSeconds) {
+        if (!this._active) return false;
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo && typeof Lampa.PlayerVideo.rewind === 'function') {
+            try { Lampa.PlayerVideo.rewind(deltaSeconds > 0); return true; } catch (e) {}
+        }
+        var v = this.getVideoElement();
+        if (v && typeof v.currentTime === 'number') {
+            return this.seek(v.currentTime + deltaSeconds);
+        }
+        return false;
+    };
+
+    LampaVideoAdapter.prototype.getAudioTracks = function () {
+        return this._audioTracks.slice();
+    };
+
+    LampaVideoAdapter.prototype.setAudioTrack = function (index) {
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo && typeof Lampa.PlayerVideo.setAudioTrack === 'function') {
+            try {
+                Lampa.PlayerVideo.setAudioTrack(index);
+                for (var i = 0; i < this._audioTracks.length; i++) {
+                    this._audioTracks[i].active = (this._audioTracks[i].index === index);
+                }
+                return true;
+            } catch (e) {}
+        }
+        var track = this._audioTracks[index];
+        if (track && track.raw && typeof track.raw.selected === 'function') {
+            try { track.raw.selected(); return true; } catch (e2) {}
+        }
+        return false;
+    };
+
+    LampaVideoAdapter.prototype.getQualityLevels = function () {
+        return this._qualityLevels.slice();
+    };
+
+    LampaVideoAdapter.prototype.setQualityLevel = function (index) {
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo && typeof Lampa.PlayerVideo.setQuality === 'function') {
+            try {
+                Lampa.PlayerVideo.setQuality(index);
+                for (var i = 0; i < this._qualityLevels.length; i++) {
+                    this._qualityLevels[i].active = (this._qualityLevels[i].index === index);
+                }
+                return true;
+            } catch (e) {}
+        }
+        for (var j = 0; j < this._qualityLevels.length; j++) {
+            var lv = this._qualityLevels[j];
+            if (lv && lv.index === index && lv.raw && typeof lv.raw.selected === 'function') {
+                try {
+                    lv.raw.selected();
+                    for (var k = 0; k < this._qualityLevels.length; k++) {
+                        this._qualityLevels[k].active = (this._qualityLevels[k].index === index);
+                    }
+                    return true;
+                } catch (e2) {}
+            }
+        }
+        return false;
+    };
+
+    LampaVideoAdapter.prototype.stop = function () {
+        this._active = false;
+        this._unbindAllLampaListeners();
+        if (this._innerVideoNode && typeof this._innerVideoNode.removeEventListener === 'function') {
+            try {
+                if (this._innerOnPlaying) this._innerVideoNode.removeEventListener('playing', this._innerOnPlaying, false);
+                if (this._innerOnError) this._innerVideoNode.removeEventListener('error', this._innerOnError, false);
+            } catch (ie) {}
+        }
+        this._innerVideoNode = null;
+        this._innerOnPlaying = null;
+        this._innerOnError = null;
+
+        if (this._dashPlayer) {
+            try { this._dashPlayer.reset(); } catch (e) {}
+            this._dashPlayer = null;
+        }
+
+        if (this._usingLampaVideo && typeof Lampa !== 'undefined' && Lampa.PlayerVideo) {
+            try {
+                if (typeof Lampa.PlayerVideo.destroy === 'function') Lampa.PlayerVideo.destroy();
+            } catch (e2) {}
+        }
+
+        // Restore Lampa.PlayerVideo DOM node back to its original parent so Lampa's own player stays intact
+        if (this._mountedNode) {
+            try {
+                if (this._originalParent) {
+                    if (this._originalNextSibling && this._originalNextSibling.parentNode === this._originalParent) {
+                        this._originalParent.insertBefore(this._mountedNode, this._originalNextSibling);
+                    } else {
+                        this._originalParent.appendChild(this._mountedNode);
+                    }
+                } else if (this._mountedNode.parentNode === this._hostEl) {
+                    this._hostEl.removeChild(this._mountedNode);
+                }
+            } catch (e3) {}
+            this._mountedNode = null;
+            this._originalParent = null;
+            this._originalNextSibling = null;
+        }
+
+        if (this._fallbackVideoEl && this._fallbackVideoEl.style) {
+            this._fallbackVideoEl.style.visibility = '';
+        }
+
+        this._usingLampaVideo = false;
+        this._audioTracks = [];
+        this._qualityLevels = [];
+        this._currentUrl = '';
+    };
+
+    Zorio.LampaVideoAdapter = LampaVideoAdapter;
+})(typeof window !== 'undefined' ? window : global);
+
+
 // ===== MODULE: src/services/player-service.js =====
 (function (global) {
     'use strict';
@@ -4255,17 +5223,20 @@
 
     function PlayerService() {
         this._videoEl = null;
+        this._containerEl = null;
         this._hls = null;
+        this._lampaAdapter = Zorio.LampaVideoAdapter ? new Zorio.LampaVideoAdapter() : null;
+        this._activeEngineName = 'legacy';
         this._mode = 'idle';
         this._currentUrl = '';
         this._currentChannel = null;
         this._sessionToken = 0;
-        this._isSwitching = false; // prevents concurrent/duplicate failover races
+        this._isSwitching = false;
 
         this._candidates = [];
         this._candidateIdx = 0;
-        this._triedUrls = {}; // guarantees exact same URL is NEVER launched twice in one session
-        this._engineOrder = ['native', 'hlsjs'];
+        this._triedUrls = {};
+        this._engineOrder = ['lampa_video', 'native', 'hlsjs'];
         this._engineIdx = 0;
         this._retryCount = 0;
         this._maxRetriesPerCandidate = 1;
@@ -4295,13 +5266,17 @@
         var self = this;
         if (typeof global.addEventListener !== 'function') return;
         this._boundOnlineHandler = function () {
-            if (self._currentChannel && self._videoEl && (self._mode === 'fullscreen' || self._mode === 'preview')) {
+            if (self._currentChannel && (self._videoEl || self._containerEl) && (self._mode === 'fullscreen' || self._mode === 'preview')) {
                 self._notifyStatus('reconnecting', 'Інтернет відновлено — підключення…');
                 self._initRecoverySession(self._currentChannel);
                 self._runCurrentCandidate(self._mode === 'fullscreen');
             }
         };
         global.addEventListener('online', this._boundOnlineHandler, false);
+    };
+
+    PlayerService.prototype.getActiveEngineName = function () {
+        return this._activeEngineName;
     };
 
     PlayerService.prototype.getChannelHealth = function (channelKey) {
@@ -4343,6 +5318,10 @@
         this._clearTimers();
         this._lastVideoTime = -1;
 
+        if (this._lampaAdapter) {
+            try { this._lampaAdapter.stop(); } catch (le) {}
+        }
+
         if (this._hls) {
             try {
                 this._hls.stopLoad();
@@ -4369,10 +5348,6 @@
         this._currentUrl = '';
     };
 
-    /**
-     * Immediately cancels all pending requests, timers, HLS instances, and recovery probes.
-     * Guarantees fast channel switching never leaves conflicting playback from previous channel (Test 9).
-     */
     PlayerService.prototype.stopAll = function () {
         this._sessionToken += 1;
         this._isSwitching = false;
@@ -4393,10 +5368,11 @@
         }
     };
 
-    PlayerService.prototype.attachPreview = function (videoEl, onStatus) {
+    PlayerService.prototype.attachPreview = function (videoEl, onStatus, containerEl) {
         this.stopAll();
         this._mode = 'preview';
         this._videoEl = videoEl || null;
+        this._containerEl = containerEl || (videoEl ? videoEl.parentNode : null);
         this._statusCallback = typeof onStatus === 'function' ? onStatus : null;
         this._audioCallback = null;
         this._tracksCallback = null;
@@ -4407,6 +5383,7 @@
         this.stopAll();
         this._mode = 'fullscreen';
         this._videoEl = videoEl || null;
+        this._containerEl = cb.container || (videoEl ? videoEl.parentNode : null);
         this._statusCallback = typeof cb.onStatus === 'function' ? cb.onStatus : null;
         this._audioCallback = typeof cb.onAudio === 'function' ? cb.onAudio : null;
         this._tracksCallback = typeof cb.onTracks === 'function' ? cb.onTracks : null;
@@ -4422,28 +5399,37 @@
         else if (pref === 'medium') hls.currentLevel = Math.floor(maxIdx / 2);
     };
 
-    PlayerService.prototype._applyAudioState = function (isFullscreen) {
-        if (!this._videoEl) return;
+    PlayerService.prototype._getDesiredAudio = function (isFullscreen) {
+        var saved = Zorio.Storage.getPlayerAudio();
         if (isFullscreen) {
-            var audio = Zorio.Storage.getPlayerAudio();
-            this._videoEl.volume = audio.volume;
-            this._videoEl.muted = !!audio.muted;
-        } else {
-            var settings = Zorio.Storage.getSettings();
-            var saved = Zorio.Storage.getPlayerAudio();
-            this._videoEl.volume = saved.volume;
-            this._videoEl.muted = !!settings.previewMuted;
+            return { volume: saved.volume, muted: !!saved.muted };
         }
+        var settings = Zorio.Storage.getSettings();
+        return { volume: saved.volume, muted: !!settings.previewMuted };
+    };
+
+    PlayerService.prototype._applyAudioState = function (isFullscreen) {
+        var desired = this._getDesiredAudio(isFullscreen);
+        if (this._lampaAdapter && this._lampaAdapter.isActive()) {
+            this._lampaAdapter.setVolume(desired.volume, desired.muted);
+            return;
+        }
+        if (!this._videoEl) return;
+        this._videoEl.volume = desired.volume;
+        this._videoEl.muted = desired.muted;
     };
 
     PlayerService.prototype._initRecoverySession = function (channel) {
         this._currentChannel = channel;
         this._triedUrls = {};
+        var caps = Zorio.sourceResolver ? Zorio.sourceResolver.getPlayerCapabilities(this._videoEl) : null;
+        if (caps && this._lampaAdapter && (this._lampaAdapter.isLampaVideoAvailable() || this._lampaAdapter.isDashJsAvailable())) {
+            caps.dash = true;
+            caps.hls = true;
+        }
         this._candidates = Zorio.sourceResolver
-            ? Zorio.sourceResolver.resolve(channel, { videoEl: this._videoEl, excludeUrls: this._triedUrls })
-            : (Zorio.streamRecovery
-                ? Zorio.streamRecovery.buildCandidateQueue(channel)
-                : [{ url: channel.url, provider: 'Primary', playlistId: channel.playlistId || '', preferredEngine: 'auto' }]);
+            ? Zorio.sourceResolver.resolve(channel, { videoEl: this._videoEl, capabilities: caps, excludeUrls: this._triedUrls })
+            : [{ url: channel.url, provider: 'Primary', playlistId: channel.playlistId || '', preferredEngine: 'auto' }];
         this._candidateIdx = 0;
         this._engineIdx = 0;
         this._retryCount = 0;
@@ -4453,6 +5439,11 @@
     };
 
     PlayerService.prototype._buildEnginesForCandidate = function (candidate, format) {
+        var settings = Zorio.Storage.getSettings();
+        var preferLampa = settings.videoEngine !== 'legacy';
+        var canLampaVideo = !!(preferLampa && this._lampaAdapter && this._lampaAdapter.isLampaVideoAvailable() && this._containerEl);
+        var canLampaDash = !!(preferLampa && format === 'dash' && this._lampaAdapter && this._lampaAdapter.isDashJsAvailable() && this._videoEl);
+
         var HlsCtor = typeof global.Hls !== 'undefined' ? global.Hls : null;
         var hlsSupported = !!(HlsCtor && HlsCtor.isSupported());
         var canNativeHls = !!(this._videoEl && this._videoEl.canPlayType && (
@@ -4460,20 +5451,27 @@
             this._videoEl.canPlayType('application/x-mpegURL') !== ''
         ));
 
-        if (format !== 'hls') return ['native'];
-
         var order = [];
-        if (candidate && candidate.preferredEngine === 'hlsjs' && hlsSupported) {
-            order.push('hlsjs');
-            if (canNativeHls) order.push('native');
-        } else if (canNativeHls) {
-            order.push('native');
-            if (hlsSupported) order.push('hlsjs');
-        } else if (hlsSupported) {
-            order.push('hlsjs');
+        if (canLampaVideo || canLampaDash) {
+            order.push('lampa_video');
+        }
+
+        if (format === 'hls') {
+            if (candidate && candidate.preferredEngine === 'hlsjs' && hlsSupported) {
+                order.push('hlsjs');
+                if (canNativeHls) order.push('native');
+            } else if (canNativeHls) {
+                order.push('native');
+                if (hlsSupported) order.push('hlsjs');
+            } else if (hlsSupported) {
+                order.push('hlsjs');
+            } else {
+                order.push('native');
+            }
         } else {
             order.push('native');
         }
+
         return order;
     };
 
@@ -4495,7 +5493,7 @@
             return;
         }
 
-        if (!this._videoEl) return;
+        if (!this._videoEl && !this._containerEl) return;
 
         this._initRecoverySession(channel);
         this._setChannelHealth(channel, 'checking');
@@ -4519,7 +5517,7 @@
             this._notifyStatus('error', errMsg);
             return;
         }
-        if (!this._videoEl) return;
+        if (!this._videoEl && !this._containerEl) return;
 
         Zorio.Storage.setLastChannel(channel);
         this._initRecoverySession(channel);
@@ -4532,7 +5530,6 @@
         var channel = this._currentChannel;
         var EH = Zorio.ErrorHandler;
 
-        // Skip any already-tried URL so the exact same URL is NEVER launched twice
         while (this._candidateIdx < this._candidates.length &&
             this._candidates[this._candidateIdx] &&
             this._triedUrls[this._candidates[this._candidateIdx].url]) {
@@ -4559,8 +5556,9 @@
         }
 
         if (format === 'dash') {
-            var canDash = !!(this._videoEl && this._videoEl.canPlayType && this._videoEl.canPlayType('application/dash+xml') !== '');
-            if (!canDash) {
+            var canDashNative = !!(this._videoEl && this._videoEl.canPlayType && this._videoEl.canPlayType('application/dash+xml') !== '');
+            var canDashLampa = !!(this._lampaAdapter && (this._lampaAdapter.isLampaVideoAvailable() || this._lampaAdapter.isDashJsAvailable()) && Zorio.Storage.getSettings().videoEngine !== 'legacy');
+            if (!canDashNative && !canDashLampa) {
                 var dashErr = EH ? EH.create('UNSUPPORTED_FORMAT', 'MPEG-DASH не підтримується цим плеєром') : { code: 'UNSUPPORTED_FORMAT', message: 'MPEG-DASH не підтримується', immediateFailover: true, hardBlock: true };
                 this._advanceRecovery(channel, candidate, dashErr, isFullscreen);
                 return;
@@ -4572,11 +5570,17 @@
         this._retryCount = 0;
 
         if (this._candidateIdx > 0) {
-            // Subtle failover indicator — never shows initial error while alternatives are being tried!
             this._notifyStatus('reconnecting', 'Перемикання джерела…');
         }
 
         this._launchEngineAttempt(channel, candidate, format, isFullscreen);
+    };
+
+    PlayerService.prototype._getActiveVideoNode = function () {
+        if (this._lampaAdapter && this._lampaAdapter.isActive()) {
+            return this._lampaAdapter.getVideoElement();
+        }
+        return this._videoEl;
     };
 
     PlayerService.prototype._startWatchdogAndStallMonitor = function (channel, candidate, isFullscreen) {
@@ -4597,9 +5601,10 @@
         var frozenTicks = 0;
         this._lastVideoTime = -1;
         this._stallTimer = setInterval(function () {
-            if (token !== self._sessionToken || !self._videoEl) return;
-            if (self._videoEl.paused || self._videoEl.readyState < 2) return;
-            var cur = self._videoEl.currentTime || 0;
+            var v = self._getActiveVideoNode();
+            if (token !== self._sessionToken || !v) return;
+            if (v.paused || v.readyState < 2) return;
+            var cur = v.currentTime || 0;
             if (self._lastVideoTime >= 0 && Math.abs(cur - self._lastVideoTime) < 0.05) {
                 frozenTicks += 1;
                 if (frozenTicks >= 2) {
@@ -4623,9 +5628,9 @@
 
         this._verifyTimer = setTimeout(function () {
             self._verifyTimer = null;
-            if (token !== self._sessionToken || !self._videoEl) return;
+            var video = self._getActiveVideoNode();
+            if (token !== self._sessionToken || !video) return;
 
-            var video = self._videoEl;
             var hasVideo = true;
             var hasAudio = true;
             var warning = '';
@@ -4688,7 +5693,7 @@
                 Zorio.diagnostics.record(channel, {
                     source: candidate.provider || candidate.sourceName,
                     url: candidate.url,
-                    httpResult: 'OK (Player-Verified, ' + elapsedMs + ' ms)',
+                    httpResult: 'OK (' + engineName + ', ' + elapsedMs + ' ms)',
                     hlsResult: 'OK (' + engineName + ')',
                     playbackResult: hasAudio ? 'working' : 'no_audio',
                     hasAudio: hasAudio,
@@ -4747,17 +5752,65 @@
     PlayerService.prototype._launchEngineAttempt = function (channel, candidate, format, isFullscreen) {
         var self = this;
         var token = this._sessionToken;
-        if (!this._videoEl || !candidate || !candidate.url) return;
+        if ((!this._videoEl && !this._containerEl) || !candidate || !candidate.url) return;
 
         this._totalAttempts += 1;
         this._attemptStartedAt = Date.now();
         this._teardownMedia();
 
-        var video = this._videoEl;
         var engineName = this._engineOrder[this._engineIdx] || 'native';
+        this._activeEngineName = engineName;
         this._currentUrl = candidate.url;
-        this._applyAudioState(isFullscreen);
         this._startWatchdogAndStallMonitor(channel, candidate, isFullscreen);
+
+        // --- PATH A: Native Lampa Player Engine (Lampa.PlayerVideo / dash.js) embedded directly in ZORIO container ---
+        if (engineName === 'lampa_video' && this._lampaAdapter) {
+            var desiredAudio = this._getDesiredAudio(isFullscreen);
+            var started = this._lampaAdapter.start({
+                container: this._containerEl,
+                videoEl: this._videoEl,
+                url: candidate.url,
+                format: format,
+                geoBlocked: !!(candidate.geoBlocked || channel.geoBlocked),
+                volume: desiredAudio.volume,
+                muted: desiredAudio.muted,
+                callbacks: {
+                    onPlaying: function (actualEngine) {
+                        if (token !== self._sessionToken) return;
+                        if (self._watchdogTimer) { clearTimeout(self._watchdogTimer); self._watchdogTimer = null; }
+                        self._retryCount = 0;
+                        self._isSwitching = false;
+                        self._setChannelHealth(channel, 'online');
+                        self._notifyStatus('playing', 'НАЖИВО');
+                        if (isFullscreen) self._notifyTracks();
+                        self._schedulePlaybackVerification(channel, candidate, actualEngine || 'lampa_video', isFullscreen);
+                    },
+                    onWaiting: function () {
+                        if (token !== self._sessionToken) return;
+                        self._notifyStatus('buffering', 'Буферизація…');
+                    },
+                    onTracks: function () {
+                        if (token !== self._sessionToken) return;
+                        if (isFullscreen) self._notifyTracks();
+                    },
+                    onError: function (errObj) {
+                        if (token !== self._sessionToken) return;
+                        self._handleEngineFailure(channel, candidate, errObj, isFullscreen);
+                    }
+                }
+            });
+            if (started) return;
+            // If Lampa.PlayerVideo could not start in this runtime, fall through to legacy engine cleanly
+            this._engineIdx += 1;
+            engineName = this._engineOrder[this._engineIdx] || 'native';
+            this._activeEngineName = engineName;
+        }
+
+        // --- PATH B: Preserved Legacy ZORIO Engine (HTML5 Video / HLS.js) ---
+        var video = this._videoEl;
+        if (!video) return;
+
+        this._applyAudioState(isFullscreen);
 
         var HlsCtor = typeof global.Hls !== 'undefined' ? global.Hls : null;
         var EH = Zorio.ErrorHandler;
@@ -4798,7 +5851,6 @@
                     fragLoadingTimeOut: 10000
                 };
 
-                // Pass official non-forbidden per-source headers if defined in M3U (#EXTVLCOPT / pipe)
                 if (candidate.headers && Object.keys(candidate.headers).length) {
                     hlsConfig.xhrSetup = function (xhr) {
                         var hKeys = Object.keys(candidate.headers);
@@ -4869,7 +5921,6 @@
             return;
         }
 
-        // Only try alternate engine (native <-> hls.js) if error policy permits (NEVER on 401/403/404/5xx/timeout!)
         if (!this._lastErrorObj.immediateFailover &&
             this._lastErrorObj.allowEngineSwitch &&
             this._engineIdx + 1 < this._engineOrder.length) {
@@ -4880,7 +5931,6 @@
             return;
         }
 
-        // Bounded retry only when error policy permits (transient playback glitch)
         if (!this._lastErrorObj.immediateFailover &&
             this._lastErrorObj.allowSameUrlRetry &&
             this._retryCount < this._maxRetriesPerCandidate) {
@@ -4914,7 +5964,6 @@
             );
         }
 
-        // Move to next untried alternative URL of the EXACT same channel
         this._candidateIdx += 1;
         while (this._candidateIdx < this._candidates.length &&
             this._candidates[this._candidateIdx] &&
@@ -4928,7 +5977,6 @@
             return;
         }
 
-        // All alternative sources exhausted -> show clear user error
         var attempted = Object.keys(this._triedUrls).length;
         var finalMsg = Zorio.ErrorHandler
             ? Zorio.ErrorHandler.formatFinalUserError(this._lastErrorObj, attempted)
@@ -4960,6 +6008,14 @@
     };
 
     PlayerService.prototype.togglePlayPause = function () {
+        if (this._lampaAdapter && this._lampaAdapter.isActive()) {
+            if (this._lampaAdapter.isPaused()) {
+                this._lampaAdapter.play();
+                return true;
+            }
+            this._lampaAdapter.pause();
+            return false;
+        }
         if (!this._videoEl) return false;
         if (this._videoEl.paused) {
             this._playVideoWithSoundGuarantee(this._videoEl, this._mode === 'fullscreen');
@@ -4970,13 +6026,38 @@
     };
 
     PlayerService.prototype.isPaused = function () {
+        if (this._lampaAdapter && this._lampaAdapter.isActive()) {
+            return this._lampaAdapter.isPaused();
+        }
         return !this._videoEl || !!this._videoEl.paused;
+    };
+
+    PlayerService.prototype.seek = function (seconds) {
+        if (this._lampaAdapter && this._lampaAdapter.isActive()) {
+            return this._lampaAdapter.seek(seconds);
+        }
+        if (this._videoEl && typeof this._videoEl.currentTime === 'number' && !isNaN(seconds)) {
+            try { this._videoEl.currentTime = Math.max(0, seconds); return true; } catch (e) {}
+        }
+        return false;
+    };
+
+    PlayerService.prototype.rewind = function (deltaSeconds) {
+        if (this._lampaAdapter && this._lampaAdapter.isActive()) {
+            return this._lampaAdapter.rewind(deltaSeconds);
+        }
+        if (this._videoEl && typeof this._videoEl.currentTime === 'number') {
+            return this.seek(this._videoEl.currentTime + deltaSeconds);
+        }
+        return false;
     };
 
     PlayerService.prototype.setVolume = function (vol) {
         var clamped = Math.max(0, Math.min(1, Math.round(vol * 20) / 20));
         var muted = clamped === 0;
-        if (this._videoEl) {
+        if (this._lampaAdapter && this._lampaAdapter.isActive()) {
+            this._lampaAdapter.setVolume(clamped, muted);
+        } else if (this._videoEl) {
             this._videoEl.volume = clamped;
             this._videoEl.muted = muted;
         }
@@ -4985,15 +6066,19 @@
     };
 
     PlayerService.prototype.changeVolume = function (delta) {
-        var current = this._videoEl ? this._videoEl.volume : Zorio.Storage.getPlayerAudio().volume;
+        var v = this._getActiveVideoNode();
+        var current = (v && typeof v.volume === 'number') ? v.volume : Zorio.Storage.getPlayerAudio().volume;
         return this.setVolume(current + delta);
     };
 
     PlayerService.prototype.toggleMute = function () {
         var saved = Zorio.Storage.getPlayerAudio();
-        var nextMuted = this._videoEl ? !this._videoEl.muted : !saved.muted;
+        var v = this._getActiveVideoNode();
+        var nextMuted = v ? !v.muted : !saved.muted;
         var nextVol = saved.volume > 0 ? saved.volume : 1;
-        if (this._videoEl) {
+        if (this._lampaAdapter && this._lampaAdapter.isActive()) {
+            this._lampaAdapter.setVolume(nextVol, nextMuted);
+        } else if (this._videoEl) {
             if (!nextMuted && this._videoEl.volume === 0) this._videoEl.volume = nextVol;
             this._videoEl.muted = nextMuted;
         }
@@ -5002,6 +6087,10 @@
     };
 
     PlayerService.prototype.getAudioTracks = function () {
+        if (this._lampaAdapter && this._lampaAdapter.isActive()) {
+            var lTracks = this._lampaAdapter.getAudioTracks();
+            if (lTracks.length) return lTracks;
+        }
         var result = [];
         if (this._hls && this._hls.audioTracks && this._hls.audioTracks.length) {
             for (var i = 0; i < this._hls.audioTracks.length; i++) {
@@ -5010,9 +6099,10 @@
             }
             return result;
         }
-        if (this._videoEl && this._videoEl.audioTracks && this._videoEl.audioTracks.length) {
-            for (var j = 0; j < this._videoEl.audioTracks.length; j++) {
-                var nt = this._videoEl.audioTracks[j];
+        var v = this._getActiveVideoNode();
+        if (v && v.audioTracks && v.audioTracks.length) {
+            for (var j = 0; j < v.audioTracks.length; j++) {
+                var nt = v.audioTracks[j];
                 result.push({ index: j, label: nt.label || nt.language || ('Доріжка ' + (j + 1)), active: !!nt.enabled });
             }
         }
@@ -5020,14 +6110,21 @@
     };
 
     PlayerService.prototype.setAudioTrack = function (index) {
+        if (this._lampaAdapter && this._lampaAdapter.isActive()) {
+            if (this._lampaAdapter.setAudioTrack(index)) {
+                this._notifyTracks();
+                return true;
+            }
+        }
         if (this._hls && this._hls.audioTracks && index >= 0 && index < this._hls.audioTracks.length) {
             this._hls.audioTrack = index;
             this._notifyTracks();
             return true;
         }
-        if (this._videoEl && this._videoEl.audioTracks && index >= 0 && index < this._videoEl.audioTracks.length) {
-            for (var i = 0; i < this._videoEl.audioTracks.length; i++) {
-                this._videoEl.audioTracks[i].enabled = (i === index);
+        var v = this._getActiveVideoNode();
+        if (v && v.audioTracks && index >= 0 && index < v.audioTracks.length) {
+            for (var i = 0; i < v.audioTracks.length; i++) {
+                v.audioTracks[i].enabled = (i === index);
             }
             this._notifyTracks();
             return true;
@@ -5036,6 +6133,10 @@
     };
 
     PlayerService.prototype.getQualityLevels = function () {
+        if (this._lampaAdapter && this._lampaAdapter.isActive()) {
+            var lLevels = this._lampaAdapter.getQualityLevels();
+            if (lLevels.length) return lLevels;
+        }
         var result = [];
         if (this._hls && this._hls.levels && this._hls.levels.length > 1) {
             result.push({ index: -1, label: 'Авто', active: this._hls.currentLevel === -1 });
@@ -5049,6 +6150,12 @@
     };
 
     PlayerService.prototype.setQualityLevel = function (index) {
+        if (this._lampaAdapter && this._lampaAdapter.isActive()) {
+            if (this._lampaAdapter.setQualityLevel(index)) {
+                this._notifyTracks();
+                return true;
+            }
+        }
         if (!this._hls || !this._hls.levels) return false;
         this._hls.currentLevel = index;
         this._notifyTracks();
@@ -5102,6 +6209,7 @@
         }
         this._mode = 'idle';
         this._videoEl = null;
+        this._containerEl = null;
         this._statusCallback = null;
         this._audioCallback = null;
         this._tracksCallback = null;
@@ -5383,6 +6491,7 @@
 
         var videoEl = this._el.querySelector('.zorio-player__video');
         Zorio.playerService.attachFullscreen(videoEl, {
+            container: this._el,
             onStatus: function (info) { self._handleStatus(info); },
             onAudio: function (info) { self._handleAudioInfo(info); },
             onTracks: function (info) { self._handleTracks(info); }
@@ -5724,6 +6833,12 @@
                 self._executeAction('vol-down');
             } else if (key === 'AudioVolumeMute' || key === 'm' || key === 'M' || code === 449) {
                 self._executeAction('mute');
+            } else if (key === 'MediaFastForward' || code === 417) {
+                Zorio.playerService.rewind(15);
+                self._showHud(true);
+            } else if (key === 'MediaRewind' || code === 412) {
+                Zorio.playerService.rewind(-15);
+                self._showHud(true);
             }
         };
 
@@ -5883,10 +6998,11 @@
 
         Zorio.events.on('channel:health', this._onChannelHealth);
 
+        var previewScreen = this._root.querySelector('.zorio-preview-screen');
         var videoEl = this._root.querySelector('.zorio-preview-video');
         Zorio.playerService.attachPreview(videoEl, function (info) {
             self._updatePreviewStatus(info);
-        });
+        }, previewScreen);
 
         this._renderChannels(true);
 
@@ -6271,10 +7387,11 @@
 
         this._app.openZorioPlayer(channel, this._filteredChannels, function (lastWatched) {
             if (self._root) {
+                var previewScreen = self._root.querySelector('.zorio-preview-screen');
                 var videoEl = self._root.querySelector('.zorio-preview-video');
                 Zorio.playerService.attachPreview(videoEl, function (info) {
                     self._updatePreviewStatus(info);
-                });
+                }, previewScreen);
                 var target = lastWatched || self._selectedChannel;
                 if (target) self.selectChannel(target, true);
             }
@@ -6583,6 +7700,23 @@
                     ' • Кодек: ' + s.unsupportedCodec +
                     ' • Без альтернатив: ' + s.withoutAlternatives;
                 if (Lampa.Noty) Lampa.Noty.show(text);
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'zorio',
+            param: {
+                name: KEYS.VIDEO_ENGINE,
+                type: 'select',
+                values: { 'lampa': 'Lampa Player Engine (рекомендовано)', 'legacy': 'ZORIO Legacy (старий движок)' },
+                'default': 'lampa'
+            },
+            field: {
+                name: 'Відеодвижок відтворення',
+                description: 'Вбудований Lampa.PlayerVideo у вікні ZORIO або старий движок для порівняння'
+            },
+            onChange: function () {
+                Zorio.events.emit('settings:changed', Zorio.Storage.getSettings());
             }
         });
 
