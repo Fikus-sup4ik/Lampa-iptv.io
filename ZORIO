@@ -1,5 +1,5 @@
 /*!
- * ZORIO v2.1.0 — IPTV Plugin with Dedicated Player & Smart Stream Recovery for Lampa
+ * ZORIO v2.2.0 — Unified 4-Source Smart Playlist, Dedicated Player & Smart Stream Recovery
  * Built from modular source tree (src/, css/, templates/)
  * ES5-compatible for Smart TV (WebOS, Tizen), Android TV, Desktop & Mobile
  * License: MIT
@@ -23,17 +23,41 @@
 
     var Zorio = global.Zorio = global.Zorio || {};
 
-    Zorio.VERSION = '2.1.0';
+    Zorio.VERSION = '2.2.0';
     Zorio.PLUGIN_ID = 'zorio';
     Zorio.PLUGIN_NAME = 'ZORIO';
 
+    Zorio.DEFAULT_SOURCES = [
+        {
+            id: 'dearbulut',
+            name: 'Dearbulut',
+            url: 'https://dearbulut.github.io/iptv/playlists/country/ua.m3u'
+        },
+        {
+            id: 'nexonic',
+            name: 'Nexonic',
+            url: 'https://nexonic-technologies.github.io/nexonic-iptv/playlists/countries/ua.m3u'
+        },
+        {
+            id: 'iptv_org',
+            name: 'iptv-org',
+            url: 'https://iptv-org.github.io/iptv/countries/ua.m3u'
+        },
+        {
+            id: 'free_tv',
+            name: 'Free-TV',
+            url: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_ukraine.m3u8'
+        }
+    ];
+
     Zorio.DEFAULT_PLAYLIST = {
-        id: 'default_ua_iptv',
-        name: 'Українське ТБ (Вбудований)',
-        url: 'https://iptv-org.github.io/iptv/countries/ua.m3u',
-        type: 'url',
+        id: 'zorio_smart_ua',
+        name: 'ZORIO Smart Playlist (Україна)',
+        url: '4 вбудовані джерела (Dearbulut, Nexonic, iptv-org, Free-TV)',
+        type: 'smart',
         isDefault: true,
-        autoUpdateHours: 24
+        autoUpdateHours: 24,
+        sources: Zorio.DEFAULT_SOURCES
     };
 
     Zorio.Utils = {
@@ -1027,6 +1051,179 @@
 })(typeof window !== 'undefined' ? window : global);
 
 
+// ===== MODULE: src/parsers/smart-playlist-merger.js =====
+(function (global) {
+    'use strict';
+
+    var Zorio = global.Zorio = global.Zorio || {};
+
+    var QUALITY_RANK = {
+        '4K': 7,
+        'UHD': 7,
+        '2160P': 7,
+        '1080P': 6,
+        'FHD': 6,
+        '720P': 5,
+        'HD': 4,
+        '576P': 3,
+        '480P': 2,
+        '360P': 1
+    };
+
+    function qualityScore(tag) {
+        if (!tag) return 0;
+        return QUALITY_RANK[String(tag).toUpperCase()] || 0;
+    }
+
+    function normalizeTvgId(tvgId) {
+        if (!tvgId) return '';
+        return String(tvgId).toLowerCase().replace(/@[a-z0-9]+$/i, '').replace(/^\s+|\s+$/g, '');
+    }
+
+    function pushUniqueString(arr, val) {
+        if (!val) return;
+        for (var i = 0; i < arr.length; i++) {
+            if (arr[i].toLowerCase() === val.toLowerCase()) return;
+        }
+        arr.push(val);
+    }
+
+    /**
+     * Merges channels from multiple IPTV sources into one deduplicated catalog,
+     * preserving all unique legal alternative stream URLs per channel.
+     *
+     * @param {Array} sourceBatches - [{ sourceId, sourceName, playlistId, items: [...] }]
+     * @returns {Array} Deduplicated merged channel list
+     */
+    function mergeSources(sourceBatches) {
+        var merged = [];
+        var byTvgId = {};
+        var byNormName = {};
+
+        for (var b = 0; b < sourceBatches.length; b++) {
+            var batch = sourceBatches[b];
+            if (!batch || !Array.isArray(batch.items)) continue;
+
+            for (var i = 0; i < batch.items.length; i++) {
+                var item = batch.items[i];
+                if (!item || !item.url || !Zorio.Utils.isValidUrl(item.url)) continue;
+
+                var cleanTvg = normalizeTvgId(item.tvgId);
+                var normName = Zorio.Utils.normalizeKey(item.name || item.tvgName);
+                if (!cleanTvg && !normName) continue;
+
+                var existing = null;
+                if (cleanTvg && byTvgId[cleanTvg]) {
+                    existing = byTvgId[cleanTvg];
+                } else if (normName && byNormName[normName]) {
+                    existing = byNormName[normName];
+                }
+
+                var streamEntry = {
+                    url: item.url,
+                    sourceId: batch.sourceId || item.sourceId || '',
+                    sourceName: batch.sourceName || item.sourceName || '',
+                    playlistId: batch.playlistId || item.playlistId || '',
+                    qualityTag: item.qualityTag || '',
+                    geoBlocked: !!item.geoBlocked,
+                    not247: !!item.not247,
+                    headers: item.headers || {}
+                };
+
+                if (!existing) {
+                    var groups = [];
+                    if (Array.isArray(item.groups)) {
+                        for (var g = 0; g < item.groups.length; g++) pushUniqueString(groups, item.groups[g]);
+                    } else if (item.group) {
+                        pushUniqueString(groups, item.group);
+                    }
+
+                    var canonicalKey = (batch.playlistId || item.playlistId || 'smart') + '::' + (cleanTvg || normName);
+                    existing = {
+                        key: canonicalKey,
+                        number: merged.length + 1,
+                        name: item.name,
+                        tvgId: cleanTvg || item.tvgId || '',
+                        rawTvgId: item.rawTvgId || item.tvgId || '',
+                        tvgName: item.tvgName || item.name,
+                        logo: item.logo || '',
+                        group: groups.length ? groups[0] : (item.group || ''),
+                        groups: groups,
+                        country: item.country || 'UA',
+                        language: item.language || '',
+                        qualityTag: item.qualityTag || '',
+                        geoBlocked: !!item.geoBlocked,
+                        not247: !!item.not247,
+                        headers: item.headers || {},
+                        url: item.url,
+                        streams: [streamEntry],
+                        _urlMap: {},
+                        playlistId: batch.playlistId || item.playlistId || '',
+                        kind: 'live',
+                        addedAt: item.addedAt || Date.now()
+                    };
+                    existing._urlMap[item.url] = true;
+
+                    merged.push(existing);
+                    if (cleanTvg) byTvgId[cleanTvg] = existing;
+                    if (normName) byNormName[normName] = existing;
+                } else {
+                    // Cross-index both keys so later sources match either tvg-id or normalized name
+                    if (cleanTvg && !byTvgId[cleanTvg]) byTvgId[cleanTvg] = existing;
+                    if (normName && !byNormName[normName]) byNormName[normName] = existing;
+
+                    // Enrich metadata from additional sources
+                    if (!existing.logo && item.logo) existing.logo = item.logo;
+                    if (!existing.tvgId && cleanTvg) existing.tvgId = cleanTvg;
+                    if (qualityScore(item.qualityTag) > qualityScore(existing.qualityTag)) {
+                        existing.qualityTag = item.qualityTag;
+                    }
+                    if (!item.geoBlocked) existing.geoBlocked = false;
+                    if (!item.not247) existing.not247 = false;
+
+                    if (Array.isArray(item.groups)) {
+                        for (var g2 = 0; g2 < item.groups.length; g2++) pushUniqueString(existing.groups, item.groups[g2]);
+                    } else if (item.group) {
+                        pushUniqueString(existing.groups, item.group);
+                    }
+                    if (!existing.group && existing.groups.length) existing.group = existing.groups[0];
+
+                    // Add alternative stream URL if unique
+                    if (!existing._urlMap[item.url]) {
+                        existing._urlMap[item.url] = true;
+                        existing.streams.push(streamEntry);
+                    }
+                }
+            }
+        }
+
+        // Clean internal helper maps and sort alternative streams (non-geo-blocked & higher quality first)
+        for (var m = 0; m < merged.length; m++) {
+            var ch = merged[m];
+            delete ch._urlMap;
+            ch.streams.sort(function (a, b) {
+                if (a.geoBlocked !== b.geoBlocked) return a.geoBlocked ? 1 : -1;
+                return qualityScore(b.qualityTag) - qualityScore(a.qualityTag);
+            });
+            if (ch.streams.length) {
+                ch.url = ch.streams[0].url;
+                if (!ch.qualityTag && ch.streams[0].qualityTag) {
+                    ch.qualityTag = ch.streams[0].qualityTag;
+                }
+            }
+            ch.number = m + 1;
+        }
+
+        return merged;
+    }
+
+    Zorio.SmartPlaylistMerger = {
+        merge: mergeSources,
+        qualityScore: qualityScore
+    };
+})(typeof window !== 'undefined' ? window : global);
+
+
 // ===== MODULE: src/parsers/catalog-classifier.js =====
 (function (global) {
     'use strict';
@@ -1197,13 +1394,23 @@
 
     PlaylistService.prototype.ensureDefaultPlaylist = function () {
         var def = Zorio.DEFAULT_PLAYLIST;
-        if (!def || !def.url) return null;
+        if (!def) return null;
 
         var playlists = this.getPlaylists();
         var existing = null;
+        var migrated = false;
+
         for (var i = 0; i < playlists.length; i++) {
-            if (playlists[i].id === def.id || playlists[i].isDefault) {
+            if (playlists[i].id === def.id || playlists[i].isDefault || playlists[i].id === 'default_ua_iptv') {
                 existing = playlists[i];
+                if (existing.id !== def.id || existing.type !== 'smart') {
+                    existing.id = def.id;
+                    existing.name = def.name;
+                    existing.type = 'smart';
+                    existing.url = def.url;
+                    existing.isDefault = true;
+                    migrated = true;
+                }
                 break;
             }
         }
@@ -1212,7 +1419,7 @@
             existing = {
                 id: def.id,
                 name: def.name,
-                type: 'url',
+                type: 'smart',
                 url: def.url,
                 isDefault: true,
                 rawContent: '',
@@ -1224,13 +1431,40 @@
             };
             playlists.unshift(existing);
             Zorio.Storage.savePlaylists(playlists);
-        } else if (existing.url !== def.url) {
-            existing.url = def.url;
-            existing.isDefault = true;
+        } else if (migrated) {
             Zorio.Storage.savePlaylists(playlists);
         }
 
         return existing;
+    };
+
+    PlaylistService.prototype._storeSmartMerged = function (playlist, mergedChannels, epgUrl, okSources, totalSources, fromCache) {
+        this._itemsByPlaylist[playlist.id] = mergedChannels || [];
+        playlist.channelCount = (mergedChannels || []).length;
+
+        if (!fromCache) {
+            playlist.updatedAt = Date.now();
+            playlist.status = okSources > 0 ? 'ok' : 'cached';
+            playlist.error = okSources < totalSources
+                ? ('Оновлено ' + okSources + ' з ' + totalSources + ' джерел')
+                : '';
+            try {
+                Zorio.Storage.setPlaylistCache(playlist.id, JSON.stringify({
+                    channels: mergedChannels,
+                    epgUrl: epgUrl || '',
+                    savedAt: Date.now()
+                }));
+            } catch (e) {}
+        }
+
+        if (epgUrl) {
+            playlist.epgUrl = epgUrl;
+            if (!Zorio.Storage.getEpgUrl()) {
+                Zorio.Storage.setEpgUrl(epgUrl);
+                if (Zorio.epgService) Zorio.epgService.load(epgUrl);
+            }
+        }
+        this._catalogCache = null;
     };
 
     PlaylistService.prototype._storeParsed = function (playlist, parsed, rawText, fromCache) {
@@ -1242,18 +1476,14 @@
             playlist.updatedAt = Date.now();
             playlist.status = 'ok';
             playlist.error = '';
-            if (rawText) {
-                Zorio.Storage.setPlaylistCache(playlist.id, rawText);
-            }
+            if (rawText) Zorio.Storage.setPlaylistCache(playlist.id, rawText);
         }
 
         if (parsed.epgUrl) {
             playlist.epgUrl = parsed.epgUrl;
             if (!Zorio.Storage.getEpgUrl()) {
                 Zorio.Storage.setEpgUrl(parsed.epgUrl);
-                if (Zorio.epgService) {
-                    Zorio.epgService.load(parsed.epgUrl);
-                }
+                if (Zorio.epgService) Zorio.epgService.load(parsed.epgUrl);
             }
         }
         this._catalogCache = null;
@@ -1261,6 +1491,20 @@
 
     PlaylistService.prototype._loadFromCacheIfAvailable = function (playlist) {
         if (!playlist || this._itemsByPlaylist[playlist.id]) return false;
+
+        if (playlist.type === 'smart') {
+            var cachedJson = Zorio.Storage.getPlaylistCache(playlist.id);
+            if (!cachedJson) return false;
+            try {
+                var obj = JSON.parse(cachedJson);
+                if (obj && Array.isArray(obj.channels) && obj.channels.length) {
+                    this._storeSmartMerged(playlist, obj.channels, obj.epgUrl || '', 0, 0, true);
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
         var cachedRaw = playlist.type === 'file'
             ? (playlist.rawContent || '')
             : Zorio.Storage.getPlaylistCache(playlist.id);
@@ -1275,6 +1519,101 @@
             return true;
         }
         return false;
+    };
+
+    PlaylistService.prototype._refreshSmartPlaylist = function (target, cb) {
+        var self = this;
+        var sources = Zorio.DEFAULT_SOURCES || [];
+        var id = target.id;
+
+        if (!sources.length) {
+            if (cb) cb(false, 'Не налаштовано джерел Smart Playlist');
+            return;
+        }
+
+        this._loadingIds[id] = true;
+        var playlists = this.getPlaylists();
+        for (var p = 0; p < playlists.length; p++) {
+            if (playlists[p].id === id) {
+                playlists[p].status = 'loading';
+                playlists[p].error = '';
+                break;
+            }
+        }
+        Zorio.Storage.savePlaylists(playlists);
+        Zorio.events.emit('playlists:updated', { playlists: playlists });
+
+        var batches = new Array(sources.length);
+        var finished = 0;
+        var okSources = 0;
+        var discoveredEpg = '';
+
+        function finalizeAll() {
+            delete self._loadingIds[id];
+            var validBatches = [];
+            for (var k = 0; k < batches.length; k++) {
+                if (batches[k]) validBatches.push(batches[k]);
+            }
+
+            var freshList = self.getPlaylists();
+            var item = null;
+            for (var j = 0; j < freshList.length; j++) {
+                if (freshList[j].id === id) { item = freshList[j]; break; }
+            }
+            if (!item) return;
+
+            var merged = Zorio.SmartPlaylistMerger
+                ? Zorio.SmartPlaylistMerger.merge(validBatches)
+                : [];
+
+            if (!merged.length) {
+                var hasCached = self._loadFromCacheIfAvailable(item) || !!(self._itemsByPlaylist[id] && self._itemsByPlaylist[id].length);
+                item.status = hasCached ? 'cached' : 'error';
+                item.error = hasCached
+                    ? 'Сервери тимчасово недоступні — показано останній збережений список'
+                    : 'Не вдалося завантажити жодного джерела Smart Playlist';
+                Zorio.Storage.savePlaylists(freshList);
+                Zorio.events.emit('playlists:updated', { playlists: freshList });
+                Zorio.events.emit('catalog:changed', { fallback: hasCached });
+                if (hasCached && typeof Lampa !== 'undefined' && Lampa.Noty) {
+                    Lampa.Noty.show('ZORIO: сервери недоступні — показано збережений список каналів');
+                }
+                if (cb) cb(false, item.error);
+                return;
+            }
+
+            self._storeSmartMerged(item, merged, discoveredEpg, okSources, sources.length, false);
+            Zorio.Storage.savePlaylists(freshList);
+            Zorio.events.emit('playlists:updated', { playlists: freshList });
+            Zorio.events.emit('catalog:changed', {});
+            if (cb) cb(true, 'Оновлено Smart Playlist: ' + merged.length + ' каналів (' + okSources + '/' + sources.length + ' джерел)');
+        }
+
+        for (var i = 0; i < sources.length; i++) {
+            (function (idx, src) {
+                self._net.fetchText(src.url, function (text) {
+                    var parsed = Zorio.M3UParser.parse(text, {
+                        playlistId: id,
+                        addedAt: Date.now()
+                    });
+                    if (parsed.ok && parsed.items.length) {
+                        okSources += 1;
+                        if (!discoveredEpg && parsed.epgUrl) discoveredEpg = parsed.epgUrl;
+                        batches[idx] = {
+                            sourceId: src.id,
+                            sourceName: src.name,
+                            playlistId: id,
+                            items: parsed.items
+                        };
+                    }
+                    finished += 1;
+                    if (finished >= sources.length) finalizeAll();
+                }, function () {
+                    finished += 1;
+                    if (finished >= sources.length) finalizeAll();
+                }, 18000);
+            })(i, sources[i]);
+        }
     };
 
     PlaylistService.prototype.addUrlPlaylist = function (name, url, cb) {
@@ -1353,6 +1692,11 @@
             return;
         }
 
+        if (target.type === 'smart') {
+            this._refreshSmartPlaylist(target, cb);
+            return;
+        }
+
         if (target.type === 'file') {
             var parsedFile = Zorio.M3UParser.parse(target.rawContent, { playlistId: target.id, addedAt: target.updatedAt || Date.now() });
             if (parsedFile.ok) {
@@ -1421,9 +1765,6 @@
                 Zorio.Storage.savePlaylists(freshList);
                 Zorio.events.emit('playlists:updated', { playlists: freshList });
                 Zorio.events.emit('catalog:changed', { fallback: hasCached });
-                if (hasCached && typeof Lampa !== 'undefined' && Lampa.Noty) {
-                    Lampa.Noty.show('ZORIO: основне джерело тимчасово недоступне — показано збережений список');
-                }
                 if (cb) cb(false, failedItem.error);
             } else if (cb) {
                 cb(false, errMsg || 'URL недоступний');
@@ -1480,7 +1821,7 @@
             var pl = playlists[i];
             var loadedCache = this._loadFromCacheIfAvailable(pl);
 
-            if (pl.type === 'url') {
+            if (pl.type === 'smart' || pl.type === 'url') {
                 var hasMemory = !!(this._itemsByPlaylist[pl.id] && this._itemsByPlaylist[pl.id].length);
                 var stale = maxAgeMs > 0 && (!pl.updatedAt || (now - pl.updatedAt) > maxAgeMs);
                 if (!hasMemory || (!loadedCache && !this._initialized) || stale) {
@@ -1493,10 +1834,6 @@
         this._catalogCache = null;
     };
 
-    /**
-     * Returns all parsed channels across ALL connected playlists (used by Smart Stream Recovery
-     * to locate legal alternative streams for the exact same channel).
-     */
     PlaylistService.prototype.getAllRawChannels = function () {
         var playlists = this.getPlaylists();
         var all = [];
@@ -1514,15 +1851,28 @@
 
         var activeId = this.getActivePlaylistId();
         var playlists = this.getPlaylists();
-        var combined = [];
+        var batches = [];
 
         for (var i = 0; i < playlists.length; i++) {
             var pl = playlists[i];
             if (activeId !== 'all' && pl.id !== activeId) continue;
             var items = this._itemsByPlaylist[pl.id] || [];
-            for (var j = 0; j < items.length; j++) {
-                combined.push(items[j]);
+            if (items.length) {
+                batches.push({
+                    sourceId: pl.id,
+                    sourceName: pl.name,
+                    playlistId: pl.id,
+                    items: items
+                });
             }
+        }
+
+        // If viewing a single smart playlist, items are already merged; if multiple playlists are active, deduplicate across them too
+        var combined = [];
+        if (batches.length === 1) {
+            combined = batches[0].items;
+        } else if (batches.length > 1 && Zorio.SmartPlaylistMerger) {
+            combined = Zorio.SmartPlaylistMerger.merge(batches);
         }
 
         var classified = Zorio.CatalogClassifier.classify(combined);
@@ -1681,9 +2031,6 @@
 
     var Zorio = global.Zorio = global.Zorio || {};
 
-    /**
-     * Canonical user-facing error reasons (no vague "Потік заблоковано" messages).
-     */
     var ERROR_REASONS = {
         SERVER_UNAVAILABLE: 'Сервер недоступний',
         STREAM_OFFLINE: 'Потік тимчасово вимкнено',
@@ -1696,11 +2043,10 @@
         NO_ALTERNATIVE: 'Альтернативний потік не знайдено'
     };
 
-    // Cache TTLs in ms
-    var TTL_OK = 30 * 60 * 1000;          // 30 min for verified working stream
-    var TTL_TEMP_FAIL = 5 * 60 * 1000;    // 5 min for temporary server/network errors (re-checked later)
-    var TTL_HARD_FAIL = 15 * 60 * 1000;   // 15 min for geo/auth/codec restrictions
-    var WORKING_REVERIFY_MS = 12 * 3600 * 1000; // 12 hours periodic re-verification of remembered URL
+    var TTL_OK = 30 * 60 * 1000;
+    var TTL_TEMP_FAIL = 5 * 60 * 1000;
+    var TTL_HARD_FAIL = 15 * 60 * 1000;
+    var WORKING_REVERIFY_MS = 12 * 3600 * 1000;
 
     function getChannelIdentity(channel) {
         if (!channel) return '';
@@ -1730,21 +2076,13 @@
 
             if (isAudio) {
                 hasAudioTag = true;
-                if (mse && !mse.isTypeSupported('audio/mp4; codecs="' + codec + '"')) {
-                    audioSupported = false;
-                }
+                if (mse && !mse.isTypeSupported('audio/mp4; codecs="' + codec + '"')) audioSupported = false;
             } else if (isVideo) {
-                if (mse && !mse.isTypeSupported('video/mp4; codecs="' + codec + '"')) {
-                    videoSupported = false;
-                }
+                if (mse && !mse.isTypeSupported('video/mp4; codecs="' + codec + '"')) videoSupported = false;
             }
         }
 
-        return {
-            videoSupported: videoSupported,
-            audioSupported: audioSupported,
-            hasAudioTag: hasAudioTag
-        };
+        return { videoSupported: videoSupported, audioSupported: audioSupported, hasAudioTag: hasAudioTag };
     }
 
     function resolveUrl(baseUrl, relPath) {
@@ -1753,11 +2091,8 @@
         try {
             var baseNoQuery = baseUrl.split('?')[0];
             var originMatch = baseNoQuery.match(/^(https?:\/\/[^\/]+)/i);
-            if (relPath.charAt(0) === '/' && originMatch) {
-                return originMatch[1] + relPath;
-            }
-            var dir = baseNoQuery.replace(/[^\/]+$/, '');
-            return dir + relPath;
+            if (relPath.charAt(0) === '/' && originMatch) return originMatch[1] + relPath;
+            return baseNoQuery.replace(/[^\/]+$/, '') + relPath;
         } catch (e) {
             return relPath;
         }
@@ -1768,7 +2103,6 @@
             return { ok: false, code: 'hls_load_error', reason: ERROR_REASONS.HLS_LOAD_ERROR };
         }
 
-        // Respect DRM / paid encryption — never attempt to bypass!
         if (/#EXT-X-KEY:[^\n]*METHOD=(?!NONE)/i.test(manifestText)) {
             return { ok: false, code: 'auth_required', reason: ERROR_REASONS.AUTH_REQUIRED };
         }
@@ -1803,37 +2137,22 @@
         }
 
         if (codecIssues) return codecIssues;
+        if (!firstSegmentUrl) return { ok: false, code: 'stream_offline', reason: ERROR_REASONS.STREAM_OFFLINE };
 
-        if (!firstSegmentUrl) {
-            return { ok: false, code: 'stream_offline', reason: ERROR_REASONS.STREAM_OFFLINE };
-        }
-
-        return {
-            ok: true,
-            isMaster: sawStreamInf,
-            firstSegmentUrl: firstSegmentUrl
-        };
+        return { ok: true, isMaster: sawStreamInf, firstSegmentUrl: firstSegmentUrl };
     }
 
     function mapHttpStatusToError(status, channel) {
-        if (status === 401) {
-            return { code: 'auth_required', reason: ERROR_REASONS.AUTH_REQUIRED, hard: true };
-        }
-        if (status === 451) {
-            return { code: 'geo_restricted', reason: ERROR_REASONS.GEO_RESTRICTED, hard: true };
-        }
+        if (status === 401) return { code: 'auth_required', reason: ERROR_REASONS.AUTH_REQUIRED, hard: true };
+        if (status === 451) return { code: 'geo_restricted', reason: ERROR_REASONS.GEO_RESTRICTED, hard: true };
         if (status === 403) {
             if (channel && channel.geoBlocked) {
                 return { code: 'geo_restricted', reason: ERROR_REASONS.GEO_RESTRICTED, hard: true };
             }
             return { code: 'geo_restricted', reason: ERROR_REASONS.GEO_RESTRICTED + ' / ' + ERROR_REASONS.AUTH_REQUIRED, hard: true };
         }
-        if (status === 404 || status === 410) {
-            return { code: 'stream_offline', reason: ERROR_REASONS.STREAM_OFFLINE, hard: false };
-        }
-        if (status >= 500 || status === 0) {
-            return { code: 'server_unavailable', reason: ERROR_REASONS.SERVER_UNAVAILABLE, hard: false };
-        }
+        if (status === 404 || status === 410) return { code: 'stream_offline', reason: ERROR_REASONS.STREAM_OFFLINE, hard: false };
+        if (status >= 500 || status === 0) return { code: 'server_unavailable', reason: ERROR_REASONS.SERVER_UNAVAILABLE, hard: false };
         return { code: 'hls_load_error', reason: ERROR_REASONS.HLS_LOAD_ERROR + ' (HTTP ' + status + ')', hard: false };
     }
 
@@ -1853,52 +2172,65 @@
         this._net.clear();
     };
 
-    /**
-     * Step 3: Strict legal alternative discovery across connected playlists.
-     * Matches ONLY the exact same channel (identical normalized tvg-id or identical normalized name).
-     * Never substitutes a merely similar channel or random URL.
-     */
     StreamRecoveryService.prototype.findExactAlternatives = function (channel) {
-        if (!channel || !Zorio.playlistService || typeof Zorio.playlistService.getAllRawChannels !== 'function') {
-            return [];
-        }
-
-        var targetTvg = channel.tvgId ? String(channel.tvgId).toLowerCase().replace(/@[a-z0-9]+$/i, '') : '';
-        var targetName = Zorio.Utils.normalizeKey(channel.name || channel.tvgName);
-        var all = Zorio.playlistService.getAllRawChannels();
+        if (!channel) return [];
         var seenUrls = {};
         if (channel.url) seenUrls[channel.url] = true;
-
         var alternatives = [];
-        for (var i = 0; i < all.length; i++) {
-            var cand = all[i];
-            if (!cand || !cand.url || seenUrls[cand.url]) continue;
 
-            var candTvg = cand.tvgId ? String(cand.tvgId).toLowerCase().replace(/@[a-z0-9]+$/i, '') : '';
-            var candName = Zorio.Utils.normalizeKey(cand.name || cand.tvgName);
-
-            var exactTvgMatch = !!(targetTvg && candTvg && targetTvg === candTvg);
-            var exactNameMatch = !!(targetName && candName && targetName === candName);
-
-            if (exactTvgMatch || exactNameMatch) {
-                seenUrls[cand.url] = true;
+        // 1. Include all merged alternative streams from ZORIO Smart Playlist (4 sources)
+        if (Array.isArray(channel.streams)) {
+            for (var s = 0; s < channel.streams.length; s++) {
+                var st = channel.streams[s];
+                if (!st || !st.url || seenUrls[st.url]) continue;
+                seenUrls[st.url] = true;
                 alternatives.push({
-                    url: cand.url,
-                    playlistId: cand.playlistId || '',
+                    url: st.url,
+                    playlistId: st.playlistId || channel.playlistId || '',
+                    sourceName: st.sourceName || '',
                     sourceType: 'alternative',
-                    geoBlocked: !!cand.geoBlocked
+                    geoBlocked: !!st.geoBlocked
                 });
             }
         }
+
+        // 2. Also search any additional user playlists for exact same channel
+        if (Zorio.playlistService && typeof Zorio.playlistService.getAllRawChannels === 'function') {
+            var targetTvg = channel.tvgId ? String(channel.tvgId).toLowerCase().replace(/@[a-z0-9]+$/i, '') : '';
+            var targetName = Zorio.Utils.normalizeKey(channel.name || channel.tvgName);
+            var all = Zorio.playlistService.getAllRawChannels();
+
+            for (var i = 0; i < all.length; i++) {
+                var cand = all[i];
+                if (!cand) continue;
+                var candTvg = cand.tvgId ? String(cand.tvgId).toLowerCase().replace(/@[a-z0-9]+$/i, '') : '';
+                var candName = Zorio.Utils.normalizeKey(cand.name || cand.tvgName);
+
+                var exactTvgMatch = !!(targetTvg && candTvg && targetTvg === candTvg);
+                var exactNameMatch = !!(targetName && candName && targetName === candName);
+                if (!exactTvgMatch && !exactNameMatch) continue;
+
+                var urls = Array.isArray(cand.streams) && cand.streams.length
+                    ? cand.streams
+                    : (cand.url ? [{ url: cand.url, playlistId: cand.playlistId || '', geoBlocked: !!cand.geoBlocked }] : []);
+
+                for (var u = 0; u < urls.length; u++) {
+                    if (!urls[u].url || seenUrls[urls[u].url]) continue;
+                    seenUrls[urls[u].url] = true;
+                    alternatives.push({
+                        url: urls[u].url,
+                        playlistId: urls[u].playlistId || cand.playlistId || '',
+                        sourceName: urls[u].sourceName || '',
+                        sourceType: 'alternative',
+                        geoBlocked: !!urls[u].geoBlocked
+                    });
+                }
+            }
+        }
+
         return alternatives;
     };
 
-    /**
-     * Builds ordered candidate queue for a channel:
-     * 1. Remembered last working URL (if saved and still fresh or due for re-verification)
-     * 2. Primary channel URL
-     * 3. Exact alternative URLs from other connected playlists
-     */
     StreamRecoveryService.prototype.buildCandidateQueue = function (channel) {
         var queue = [];
         var seen = {};
@@ -1923,6 +2255,7 @@
             queue.push({
                 url: channel.url,
                 playlistId: channel.playlistId || '',
+                sourceName: (channel.streams && channel.streams[0] && channel.streams[0].sourceName) ? channel.streams[0].sourceName : '',
                 sourceType: 'primary',
                 preferredEngine: 'auto',
                 needsReverify: false,
@@ -1937,6 +2270,7 @@
                 queue.push({
                     url: alts[i].url,
                     playlistId: alts[i].playlistId,
+                    sourceName: alts[i].sourceName || '',
                     sourceType: 'alternative',
                     preferredEngine: 'auto',
                     needsReverify: false,
@@ -1949,22 +2283,34 @@
     };
 
     /**
-     * Records verified working stream (ONLY when audio is also confirmed working).
+     * Records a working source ONLY after real playback confirms BOTH video AND audio.
+     * HTTP 200 alone never calls this method.
      */
-    StreamRecoveryService.prototype.recordWorkingSource = function (channel, candidate, engineUsed, hasAudio) {
+    StreamRecoveryService.prototype.recordWorkingSource = function (channel, candidate, engineUsed, hasVideo, hasAudio) {
         if (!channel || !candidate || !candidate.url) return;
         var identity = getChannelIdentity(channel);
+        var fullyWorking = !!(hasVideo && hasAudio);
+
+        var reason = '';
+        var code = 'ok';
+        if (!hasVideo) {
+            code = 'unsupported_video_codec';
+            reason = ERROR_REASONS.UNSUPPORTED_VIDEO_CODEC;
+        } else if (!hasAudio) {
+            code = 'no_audio_track';
+            reason = ERROR_REASONS.NO_AUDIO_TRACK;
+        }
 
         Zorio.Storage.setStreamHealthEntry(candidate.url, {
-            ok: !!hasAudio,
-            code: hasAudio ? 'ok' : 'no_audio_track',
-            reason: hasAudio ? '' : ERROR_REASONS.NO_AUDIO_TRACK,
+            ok: fullyWorking,
+            code: code,
+            reason: reason,
             hasAudio: !!hasAudio,
             checkedAt: Date.now(),
-            expiresAt: Date.now() + (hasAudio ? TTL_OK : TTL_TEMP_FAIL)
+            expiresAt: Date.now() + (fullyWorking ? TTL_OK : TTL_TEMP_FAIL)
         });
 
-        if (identity && hasAudio) {
+        if (identity && fullyWorking) {
             Zorio.Storage.setWorkingSource(identity, {
                 url: candidate.url,
                 playlistId: candidate.playlistId || channel.playlistId || '',
@@ -1975,10 +2321,6 @@
         }
     };
 
-    /**
-     * Records failure in TTL cache so repeated opens don't hammer dead URLs,
-     * while still re-checking after TTL expiration.
-     */
     StreamRecoveryService.prototype.recordFailure = function (channel, candidate, code, reason, isHard) {
         if (!candidate || !candidate.url) return;
         Zorio.Storage.setStreamHealthEntry(candidate.url, {
@@ -1997,9 +2339,9 @@
     };
 
     /**
-     * Lightweight pre-flight probe (Steps 1–4 & 6–7) for HLS URLs when not freshly cached.
-     * Uses CORS-safe best-effort fetch; if CORS blocks direct text inspection in a browser,
-     * gracefully defers to the video/HLS.js player without false negatives.
+     * Pre-flight manifest/HTTP probe.
+     * IMPORTANT: HTTP 200 is NEVER treated as a guarantee of working video —
+     * it only allows the stream to proceed to real playback verification.
      */
     StreamRecoveryService.prototype.probeCandidate = function (channel, candidate, cb) {
         var self = this;
@@ -2010,7 +2352,6 @@
             return;
         }
 
-        // Check cached result first (unless periodic re-verification is due)
         var cached = !candidate.needsReverify ? Zorio.Storage.getStreamHealthEntry(candidate.url) : null;
         if (cached) {
             if (cached.ok && cached.hasAudio) {
@@ -2037,12 +2378,12 @@
                 cb({ ok: false, code: analysis.code, reason: analysis.reason, hard: isHard });
                 return;
             }
-            cb({ ok: true, manifestInfo: analysis });
+            // Proceed to real playback verification (do NOT mark working here!)
+            cb({ ok: true, manifestInfo: analysis, playbackVerified: false });
         }, function (errMsg) {
             if (token !== self._activeToken) return;
-            // If error looks like a pure browser CORS pre-check block, let HTML5/HLS.js try directly
             if (errMsg && /CORS/i.test(errMsg)) {
-                cb({ ok: true, corsDeferred: true });
+                cb({ ok: true, corsDeferred: true, playbackVerified: false });
                 return;
             }
             var httpMatch = errMsg ? errMsg.match(/HTTP\s*(\d{3})/i) : null;
@@ -2078,12 +2419,11 @@
     function PlayerService() {
         this._videoEl = null;
         this._hls = null;
-        this._mode = 'idle'; // 'idle' | 'preview' | 'fullscreen'
+        this._mode = 'idle';
         this._currentUrl = '';
         this._currentChannel = null;
         this._sessionToken = 0;
 
-        // Smart Recovery session state (strictly bounded to prevent infinite restart loops)
         this._candidates = [];
         this._candidateIdx = 0;
         this._engineOrder = ['hlsjs', 'native'];
@@ -2091,10 +2431,9 @@
         this._retryCount = 0;
         this._maxRetriesPerCandidate = 2;
         this._totalAttempts = 0;
-        this._maxTotalAttempts = 6;
+        this._maxTotalAttempts = 8;
         this._lastErrorReason = '';
 
-        // Timers
         this._retryTimer = null;
         this._startTimer = null;
         this._watchdogTimer = null;
@@ -2102,7 +2441,6 @@
         this._lastVideoTime = -1;
         this._audioCheckTimer = null;
 
-        // Callbacks & state
         this._statusCallback = null;
         this._audioCallback = null;
         this._tracksCallback = null;
@@ -2145,15 +2483,11 @@
     };
 
     PlayerService.prototype._notifyStatus = function (state, text) {
-        if (this._statusCallback) {
-            this._statusCallback({ state: state, text: text || '' });
-        }
+        if (this._statusCallback) this._statusCallback({ state: state, text: text || '' });
     };
 
     PlayerService.prototype._notifyAudio = function (info) {
-        if (this._audioCallback) {
-            this._audioCallback(info);
-        }
+        if (this._audioCallback) this._audioCallback(info);
     };
 
     PlayerService.prototype._notifyTracks = function () {
@@ -2370,7 +2704,8 @@
         this._retryCount = 0;
 
         if (candidate.sourceType === 'alternative') {
-            this._notifyStatus('reconnecting', 'Відновлення: перевірка альтернативного потоку…');
+            var srcLabel = candidate.sourceName ? (' (' + candidate.sourceName + ')') : '';
+            this._notifyStatus('reconnecting', 'Відновлення: перемикання на інше джерело' + srcLabel + '…');
         }
 
         if (Zorio.streamRecovery && format === 'hls') {
@@ -2406,7 +2741,7 @@
             if (token !== self._sessionToken || !self._videoEl) return;
             if (self._videoEl.paused || self._videoEl.readyState < 2) return;
             var cur = self._videoEl.currentTime || 0;
-            if (this._lastVideoTime >= 0 && Math.abs(cur - self._lastVideoTime) < 0.05) {
+            if (self._lastVideoTime >= 0 && Math.abs(cur - self._lastVideoTime) < 0.05) {
                 frozenTicks += 1;
                 if (frozenTicks >= 2) {
                     frozenTicks = 0;
@@ -2420,7 +2755,11 @@
         }, 5000);
     };
 
-    PlayerService.prototype._scheduleAudioVerification = function (channel, candidate, engineName, isFullscreen) {
+    /**
+     * Real playback verification (BOTH video frames AND audio track).
+     * Never trusts HTTP 200 alone.
+     */
+    PlayerService.prototype._schedulePlaybackVerification = function (channel, candidate, engineName, isFullscreen) {
         var self = this;
         var token = this._sessionToken;
         if (this._audioCheckTimer) clearTimeout(this._audioCheckTimer);
@@ -2430,18 +2769,23 @@
             if (token !== self._sessionToken || !self._videoEl) return;
 
             var video = self._videoEl;
+            var hasVideo = true;
             var hasAudio = true;
             var warning = '';
             var REASONS = Zorio.streamRecovery ? Zorio.streamRecovery.ERROR_REASONS : {};
 
+            // 1. Verify actual decoded video dimensions when available in browser
+            if (typeof video.videoWidth === 'number' && typeof video.videoHeight === 'number' && video.readyState >= 2) {
+                if (video.videoWidth === 0 || video.videoHeight === 0) {
+                    hasVideo = false;
+                }
+            }
+
+            // 2. Verify audio track & codec
             if (self._hls) {
                 var hlsTracks = self._hls.audioTracks || [];
-                if (hlsTracks.length > 0 && self._hls.audioTrack < 0) {
-                    self._hls.audioTrack = 0;
-                }
-                var curLevel = (self._hls.levels && self._hls.currentLevel >= 0)
-                    ? self._hls.levels[self._hls.currentLevel]
-                    : null;
+                if (hlsTracks.length > 0 && self._hls.audioTrack < 0) self._hls.audioTrack = 0;
+                var curLevel = (self._hls.levels && self._hls.currentLevel >= 0) ? self._hls.levels[self._hls.currentLevel] : null;
                 if (curLevel && curLevel.audioCodec && Zorio.streamRecovery) {
                     var check = Zorio.streamRecovery.checkMediaCodecSupport(curLevel.audioCodec);
                     if (!check.audioSupported) {
@@ -2467,9 +2811,14 @@
                 }
             }
 
-            // Requirement 6: Do NOT consider a channel fully working if video plays without sound!
+            // If no real video picture decoded, fail over to next alternative stream!
+            if (!hasVideo) {
+                self._advanceRecovery(channel, candidate, 'unsupported_video_codec', REASONS.UNSUPPORTED_VIDEO_CODEC || 'Не підтримується відеокодек', true, isFullscreen);
+                return;
+            }
+
             if (Zorio.streamRecovery) {
-                Zorio.streamRecovery.recordWorkingSource(channel, candidate, engineName, hasAudio);
+                Zorio.streamRecovery.recordWorkingSource(channel, candidate, engineName, hasVideo, hasAudio);
             }
             self._setChannelHealth(channel, hasAudio ? 'online' : 'no_audio');
 
@@ -2541,7 +2890,7 @@
             self._retryCount = 0;
             self._notifyStatus('playing', 'НАЖИВО');
             if (isFullscreen) self._notifyTracks();
-            self._scheduleAudioVerification(channel, candidate, engineName, isFullscreen);
+            self._schedulePlaybackVerification(channel, candidate, engineName, isFullscreen);
         };
 
         video.onwaiting = function () {
@@ -2586,18 +2935,14 @@
                 hls.on(HlsCtor.Events.MANIFEST_PARSED, function () {
                     if (token !== self._sessionToken) return;
                     self._applyQualityPref(hls);
-                    if (hls.audioTracks && hls.audioTracks.length > 0 && hls.audioTrack < 0) {
-                        hls.audioTrack = 0;
-                    }
+                    if (hls.audioTracks && hls.audioTracks.length > 0 && hls.audioTrack < 0) hls.audioTrack = 0;
                     self._notifyTracks();
                     self._playVideoWithSoundGuarantee(video, isFullscreen);
                 });
 
                 hls.on(HlsCtor.Events.AUDIO_TRACKS_UPDATED, function () {
                     if (token !== self._sessionToken) return;
-                    if (hls.audioTracks && hls.audioTracks.length > 0 && hls.audioTrack < 0) {
-                        hls.audioTrack = 0;
-                    }
+                    if (hls.audioTracks && hls.audioTracks.length > 0 && hls.audioTrack < 0) hls.audioTrack = 0;
                     self._notifyTracks();
                 });
 
@@ -2614,9 +2959,7 @@
                         }
                         self._handleEngineFailure(channel, candidate, mapped.code, mapped.reason, mapped.hard, isFullscreen);
                     } else if (data.type === HlsCtor.ErrorTypes.MEDIA_ERROR) {
-                        try {
-                            hls.recoverMediaError();
-                        } catch (e) {
+                        try { hls.recoverMediaError(); } catch (e) {
                             self._handleEngineFailure(channel, candidate, 'unsupported_video_codec', REASONS.UNSUPPORTED_VIDEO_CODEC || 'Не підтримується відеокодек', true, isFullscreen);
                         }
                     } else {
@@ -2627,9 +2970,7 @@
                 hls.loadSource(candidate.url);
                 hls.attachMedia(video);
                 return;
-            } catch (e) {
-                // Fall through to native
-            }
+            } catch (e) {}
         }
 
         try {
@@ -2648,13 +2989,11 @@
         this._teardownMedia();
         this._lastErrorReason = reason || this._lastErrorReason;
 
-        // Hard protection against infinite restart loops
         if (this._totalAttempts >= this._maxTotalAttempts) {
             this._advanceRecovery(channel, candidate, code, reason, isHard, isFullscreen);
             return;
         }
 
-        // Step 8: Try alternative supported playback mechanism (e.g. HLS.js <-> native HLS) on codec/media errors
         if (this._engineIdx + 1 < this._engineOrder.length && (code === 'unsupported_video_codec' || code === 'hls_load_error')) {
             this._engineIdx += 1;
             this._notifyStatus('reconnecting', 'Відновлення: перемикання механізму відтворення…');
@@ -2662,7 +3001,6 @@
             return;
         }
 
-        // Step 9: Bounded retry for transient server/network/HLS glitches (never retry geo/auth hard blocks)
         if (!isHard && this._retryCount < this._maxRetriesPerCandidate) {
             this._retryCount += 1;
             var attempt = this._retryCount;
@@ -2675,7 +3013,6 @@
             return;
         }
 
-        // Step 10: Move to next legal alternative stream for the exact same channel
         this._advanceRecovery(channel, candidate, code, reason, isHard, isFullscreen);
     };
 
