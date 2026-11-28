@@ -1,5 +1,5 @@
 /*!
- * ZORIO v6.3.0 — IPTV Engine 2.0 (User Playlists, SourceResolver, ErrorHandler, StreamHealthChecker, SmartCache & Dedicated Player)
+ * ZORIO v6.3.1 — IPTV Engine 2.0 (User Playlists, SourceResolver, ErrorHandler, StreamHealthChecker, SmartCache & Dedicated Player)
  * Built from modular source tree (src/, css/, templates/)
  * ES5-compatible for Smart TV (WebOS, Tizen), Android TV, Desktop & Mobile
  * License: MIT
@@ -23,7 +23,7 @@
 
     var Zorio = global.Zorio = global.Zorio || {};
 
-    Zorio.VERSION = '6.3.0';
+    Zorio.VERSION = '6.3.1';
     Zorio.PLUGIN_ID = 'zorio';
     Zorio.PLUGIN_NAME = 'ZORIO';
 
@@ -7105,6 +7105,259 @@
 })(typeof window !== 'undefined' ? window : global);
 
 
+// ===== MODULE: src/ui/settings-view.js =====
+(function (global) {
+    'use strict';
+
+    var Zorio = global.Zorio = global.Zorio || {};
+
+    function SettingsView(app) {
+        this._app = app;
+        this._root = null;
+    }
+
+    SettingsView.prototype.mount = function (container) {
+        container.innerHTML = '<div class="zorio-playlists zorio-section-enter" data-zorio-settings-view></div>';
+        this._root = container.firstElementChild;
+        this.refreshView();
+    };
+
+    SettingsView.prototype._promptText = function (title, initialValue, onDone) {
+        var self = this;
+        if (typeof Lampa !== 'undefined' && Lampa.Input && typeof Lampa.Input.edit === 'function') {
+            Lampa.Input.edit({ title: title, value: initialValue || '', free: true, nosave: true }, function (val) {
+                self._app.restoreFocus();
+                if (onDone) onDone(Zorio.Utils.trim(val));
+            });
+            return;
+        }
+        var res = typeof global.prompt === 'function' ? global.prompt(title, initialValue || '') : '';
+        if (onDone) onDone(Zorio.Utils.trim(res || ''));
+    };
+
+    SettingsView.prototype._notify = function (text) {
+        if (typeof Lampa !== 'undefined' && Lampa.Noty && Lampa.Noty.show) Lampa.Noty.show(text);
+    };
+
+    SettingsView.prototype.refreshView = function () {
+        if (!this._root) return;
+
+        var s = Zorio.Storage.getSettings();
+        var sum = Zorio.streamHealthChecker
+            ? Zorio.streamHealthChecker.getSummary()
+            : { working: 0, broken: 0, unverified: 0, unchecked: 0, isRunning: false, lastCheckAt: 0 };
+
+        var lastTxt = sum.isRunning
+            ? 'Триває фонова перевірка…'
+            : (sum.lastCheckAt ? Zorio.Utils.formatDateTime(sum.lastCheckAt) : 'Ще не виконувалась');
+
+        var qualMap = { auto: 'Автоматично', high: 'Найвища', medium: 'Середня', low: 'Економна' };
+        var epgUrl = Zorio.Storage.getEpgUrl() || (Zorio.DEFAULT_EPG_URL || 'Не вказано');
+        var corsProxy = s.corsProxy || 'Вимкнено';
+
+        this._root.innerHTML =
+            '<div class="zorio-playlists__actions">' +
+                '<div class="zorio-btn-secondary zorio-focusable" data-action="back-to-tv">← Повернутись до ТБ</div>' +
+                '<div class="zorio-btn-primary zorio-focusable" data-action="set-check-now">' + (sum.isRunning ? '⏳ Перевірка триває…' : '▶ Перевірити зараз') + '</div>' +
+                '<div class="zorio-btn-secondary zorio-focusable" data-action="open-playlists-from-settings">Мої плейлисти</div>' +
+            '</div>' +
+
+            '<div class="zorio-playlists__grid">' +
+                // Card 1: Intelligent Channel Checker & Filter
+                '<div class="zorio-pl-card is-active">' +
+                    '<div class="zorio-pl-card__head">' +
+                        '<div class="zorio-pl-card__name">Інтелектуальна перевірка каналів</div>' +
+                        '<span class="zorio-pl-card__status ' + (sum.isRunning ? 'is-loading' : 'is-ok') + '">' + (sum.isRunning ? 'Сканування…' : 'Готово') + '</span>' +
+                    '</div>' +
+                    '<div class="zorio-pl-card__stats">' +
+                        '<div>Остання перевірка: <strong>' + Zorio.Utils.escapeHtml(lastTxt) + '</strong></div>' +
+                        '<div>Працюють: <strong style="color:var(--zorio-success);">' + sum.working + '</strong></div>' +
+                        '<div>Не працюють: <strong style="color:var(--zorio-danger);">' + sum.broken + '</strong></div>' +
+                        '<div>Не вдалося перевірити: <strong style="color:var(--zorio-warning);">' + (sum.unverified + sum.unchecked) + '</strong></div>' +
+                    '</div>' +
+                    '<div class="zorio-pl-card__btns">' +
+                        '<div class="zorio-btn-secondary zorio-focusable" data-action="set-toggle-autocheck">Автоперевірка: ' + (s.autoCheckChannels ? 'Увімк.' : 'Вимк.') + '</div>' +
+                        '<div class="zorio-btn-secondary zorio-focusable" data-action="set-toggle-hidebroken">Не показувати непрацюючі: ' + (s.hideBrokenChannels ? 'Увімк.' : 'Вимк.') + '</div>' +
+                        '<div class="zorio-btn-secondary zorio-focusable" data-action="set-cycle-interval">Інтервал: ' + s.checkIntervalHours + ' год</div>' +
+                        '<div class="zorio-btn-secondary zorio-btn-danger zorio-focusable" data-action="set-clear-check-cache">Скинути кеш перевірки</div>' +
+                    '</div>' +
+                '</div>' +
+
+                // Card 2: Player & UI Settings
+                '<div class="zorio-pl-card">' +
+                    '<div class="zorio-pl-card__head">' +
+                        '<div class="zorio-pl-card__name">Плеєр та інтерфейс ZORIO</div>' +
+                        '<span class="zorio-pl-card__status is-ok">v' + Zorio.Utils.escapeHtml(Zorio.VERSION) + '</span>' +
+                    '</div>' +
+                    '<div class="zorio-pl-card__stats">' +
+                        '<div>Міні-вікно передперегляду: <strong>' + (s.previewEnabled ? 'Увімкнено' : 'Вимкнено') + '</strong></div>' +
+                        '<div>Звук у міні-вікні: <strong>' + (s.previewMuted ? 'Без звуку' : 'Зі звуком') + '</strong></div>' +
+                        '<div>Бажана якість HLS: <strong>' + (qualMap[s.qualityPref] || 'Автоматично') + '</strong></div>' +
+                        '<div>Масштаб / Анімації: <strong>' + (s.uiCompact ? 'Компактний' : 'Стандартний') + ' / ' + (s.uiAnimations ? 'Увімк.' : 'Вимк.') + '</strong></div>' +
+                    '</div>' +
+                    '<div class="zorio-pl-card__btns">' +
+                        '<div class="zorio-btn-secondary zorio-focusable" data-action="set-toggle-preview">Передперегляд: ' + (s.previewEnabled ? 'Увімк.' : 'Вимк.') + '</div>' +
+                        '<div class="zorio-btn-secondary zorio-focusable" data-action="set-toggle-preview-muted">Звук прев’ю: ' + (s.previewMuted ? 'Вимк.' : 'Увімк.') + '</div>' +
+                        '<div class="zorio-btn-secondary zorio-focusable" data-action="set-cycle-quality">Якість: ' + (qualMap[s.qualityPref] || 'Авто') + '</div>' +
+                        '<div class="zorio-btn-secondary zorio-focusable" data-action="set-toggle-compact">Масштаб: ' + (s.uiCompact ? 'Компакт' : 'Стандарт') + '</div>' +
+                        '<div class="zorio-btn-secondary zorio-focusable" data-action="set-toggle-anim">Анімації: ' + (s.uiAnimations ? 'Увімк.' : 'Вимк.') + '</div>' +
+                    '</div>' +
+                '</div>' +
+
+                // Card 3: EPG, Network & Favorites
+                '<div class="zorio-pl-card">' +
+                    '<div class="zorio-pl-card__head">' +
+                        '<div class="zorio-pl-card__name">EPG, мережа та обрані</div>' +
+                    '</div>' +
+                    '<div class="zorio-pl-card__url">EPG: ' + Zorio.Utils.escapeHtml(epgUrl) + '</div>' +
+                    '<div class="zorio-pl-card__url">CORS-проксі: ' + Zorio.Utils.escapeHtml(corsProxy) + '</div>' +
+                    '<div class="zorio-pl-card__btns">' +
+                        '<div class="zorio-btn-secondary zorio-focusable" data-action="set-epg-url">Змінити EPG URL</div>' +
+                        '<div class="zorio-btn-secondary zorio-focusable" data-action="set-cors-proxy">Налаштувати CORS-проксі</div>' +
+                        '<div class="zorio-btn-secondary zorio-btn-danger zorio-focusable" data-action="set-clear-favs">Очистити обрані</div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+    };
+
+    SettingsView.prototype.onAction = function (el) {
+        var self = this;
+        var action = el.getAttribute('data-action');
+        var KEYS = Zorio.Storage.KEYS;
+        var s = Zorio.Storage.getSettings();
+
+        if (action === 'back-to-tv') {
+            this._app.showView('tv');
+            return true;
+        }
+        if (action === 'open-playlists-from-settings') {
+            this._app.showView('playlists');
+            return true;
+        }
+        if (action === 'set-check-now') {
+            if (!Zorio.streamHealthChecker || !Zorio.playlistService) return true;
+            var list = Zorio.playlistService.getCatalog().channels || [];
+            if (!list.length) {
+                this._notify('ZORIO: каталог порожній — спочатку завантажте плейлист');
+                return true;
+            }
+            var queued = Zorio.streamHealthChecker.startBackgroundScan(list, {
+                force: true,
+                onComplete: function (summary) {
+                    self._notify('Перевірку завершено • Працює: ' + summary.working + ' • Не працює: ' + summary.broken + ' • Не вдалося перевірити: ' + summary.unverified);
+                    self.refreshView();
+                }
+            });
+            this._notify('Запущено фонову перевірку (' + queued + ' потоків)…');
+            this.refreshView();
+            return true;
+        }
+        if (action === 'set-toggle-autocheck') {
+            var nextAuto = !s.autoCheckChannels;
+            Zorio.Storage.set(KEYS.AUTO_CHECK_CHANNELS, nextAuto);
+            if (nextAuto && Zorio.streamHealthChecker && Zorio.playlistService) {
+                Zorio.streamHealthChecker.startBackgroundScan(Zorio.playlistService.getCatalog().channels || [], { force: false });
+            } else if (!nextAuto && Zorio.streamHealthChecker) {
+                Zorio.streamHealthChecker.cancelAll();
+            }
+            this._notify('Автоматична перевірка: ' + (nextAuto ? 'увімкнено' : 'вимкнено'));
+            this.refreshView();
+            return true;
+        }
+        if (action === 'set-toggle-hidebroken') {
+            var nextHide = !s.hideBrokenChannels;
+            Zorio.Storage.set(KEYS.HIDE_BROKEN_CHANNELS, nextHide);
+            Zorio.events.emit('catalog:changed', { filterChanged: true });
+            this._notify('Не показувати непрацюючі канали: ' + (nextHide ? 'увімкнено' : 'вимкнено'));
+            this.refreshView();
+            return true;
+        }
+        if (action === 'set-cycle-interval') {
+            var order = [1, 6, 12, 24];
+            var idx = order.indexOf(s.checkIntervalHours);
+            var nextHrs = order[(idx + 1) % order.length];
+            Zorio.Storage.set(KEYS.CHECK_INTERVAL_HOURS, nextHrs);
+            this._notify('Інтервал перевірки: кожні ' + nextHrs + ' год');
+            this.refreshView();
+            return true;
+        }
+        if (action === 'set-clear-check-cache') {
+            if (Zorio.streamHealthChecker) {
+                Zorio.streamHealthChecker.cancelAll();
+                Zorio.streamHealthChecker.clearCache();
+            }
+            Zorio.events.emit('catalog:changed', { filterChanged: true });
+            this._notify('Кеш перевірки каналів очищено');
+            this.refreshView();
+            return true;
+        }
+        if (action === 'set-toggle-preview') {
+            Zorio.Storage.set(KEYS.PREVIEW_ENABLED, !s.previewEnabled);
+            Zorio.events.emit('settings:changed', Zorio.Storage.getSettings());
+            this.refreshView();
+            return true;
+        }
+        if (action === 'set-toggle-preview-muted') {
+            Zorio.Storage.set(KEYS.PREVIEW_MUTED, !s.previewMuted);
+            Zorio.events.emit('settings:changed', Zorio.Storage.getSettings());
+            this.refreshView();
+            return true;
+        }
+        if (action === 'set-cycle-quality') {
+            var qOrder = ['auto', 'high', 'medium', 'low'];
+            var qIdx = qOrder.indexOf(s.qualityPref);
+            var nextQ = qOrder[(qIdx + 1) % qOrder.length];
+            Zorio.Storage.set(KEYS.QUALITY_PREF, nextQ);
+            this.refreshView();
+            return true;
+        }
+        if (action === 'set-toggle-compact') {
+            Zorio.Storage.set(KEYS.UI_COMPACT, !s.uiCompact);
+            Zorio.events.emit('settings:changed', Zorio.Storage.getSettings());
+            this.refreshView();
+            return true;
+        }
+        if (action === 'set-toggle-anim') {
+            Zorio.Storage.set(KEYS.UI_ANIMATIONS, !s.uiAnimations);
+            Zorio.events.emit('settings:changed', Zorio.Storage.getSettings());
+            this.refreshView();
+            return true;
+        }
+        if (action === 'set-epg-url') {
+            this._promptText('Введіть URL телепрограми XMLTV (.xml або .xml.gz)', Zorio.Storage.getEpgUrl(), function (url) {
+                Zorio.Storage.setEpgUrl(url);
+                if (Zorio.epgService) Zorio.epgService.load(url || Zorio.DEFAULT_EPG_URL || '');
+                self._notify(url ? 'EPG URL оновлено' : 'EPG скинуто на стандартний');
+                self.refreshView();
+            });
+            return true;
+        }
+        if (action === 'set-cors-proxy') {
+            this._promptText('Введіть URL CORS-проксі (або залиште порожнім)', s.corsProxy, function (val) {
+                Zorio.Storage.set(KEYS.CORS_PROXY, val);
+                self._notify(val ? 'CORS-проксі збережено' : 'CORS-проксі вимкнено');
+                self.refreshView();
+            });
+            return true;
+        }
+        if (action === 'set-clear-favs') {
+            Zorio.Storage.set(KEYS.FAVORITES, []);
+            Zorio.events.emit('favorites:changed', {});
+            this._notify('Список обраних каналів очищено');
+            this.refreshView();
+            return true;
+        }
+        return false;
+    };
+
+    SettingsView.prototype.unmount = function () {
+        this._root = null;
+    };
+
+    Zorio.SettingsView = SettingsView;
+})(typeof window !== 'undefined' ? window : global);
+
+
 // ===== MODULE: src/ui/settings.js =====
 (function (global) {
     'use strict';
@@ -7449,6 +7702,7 @@
         this._splashTimer = null;
         this._tvView = new Zorio.TvView(this);
         this._playlistsView = new Zorio.PlaylistsView(this);
+        this._settingsView = new Zorio.SettingsView(this);
         this._player = new Zorio.ZorioPlayer(this);
 
         this._onCatalogChanged = function (ev) {
@@ -7478,7 +7732,9 @@
         };
 
         this._onHealthUpdated = function () {
-            if (Zorio.Storage && Zorio.Storage.getSettings().hideBrokenChannels && self._view === 'tv' && self._root) {
+            if (self._view === 'settings' && self._root) {
+                self._settingsView.refreshView();
+            } else if (Zorio.Storage && Zorio.Storage.getSettings().hideBrokenChannels && self._view === 'tv' && self._root) {
                 self.renderTopFilters();
                 self._tvView._renderChannels(false);
             }
@@ -7555,6 +7811,8 @@
 
         var plBtn = this._root.querySelector('[data-action="toggle-playlists"]');
         if (plBtn) plBtn.classList.toggle('is-active', this._view === 'playlists');
+        var setBtn = this._root.querySelector('[data-action="settings"]');
+        if (setBtn) setBtn.classList.toggle('is-active', this._view === 'settings');
     };
 
     ZorioComponent.prototype.create = function () {
@@ -7630,10 +7888,15 @@
         this._player.close(true);
         this._tvView.unmount();
         this._playlistsView.unmount();
+        this._settingsView.unmount();
+        this._settingsView.unmount();
 
         if (this._view === 'playlists') {
             this._playlistsView.mount(stage);
             this._nav.focusFirst('.zorio-playlists .zorio-btn-primary');
+        } else if (this._view === 'settings') {
+            this._settingsView.mount(stage);
+            this._nav.focusFirst('.zorio-playlists .zorio-btn-primary, .zorio-playlists .zorio-btn-secondary');
         } else {
             this._tvView.mount(stage);
             this._nav.focusFirst('.zorio-channel.is-selected, .zorio-channel, .zorio-filter-item.is-active');
@@ -7737,15 +8000,12 @@
         }
 
         if (action === 'settings') {
-            if (typeof Lampa !== 'undefined' && Lampa.Settings && typeof Lampa.Settings.create === 'function') {
-                Lampa.Settings.create('zorio');
-            } else {
-                this.showView('playlists');
-            }
+            this.showView(this._view === 'settings' ? 'tv' : 'settings');
             return;
         }
 
         if (this._view === 'playlists') this._playlistsView.onAction(el);
+        else if (this._view === 'settings') this._settingsView.onAction(el);
         else this._tvView.onAction(el);
     };
 
@@ -7771,7 +8031,7 @@
                 right: function () { if (self._nav) self._nav.move('right'); },
                 enter: function () { if (self._nav) self._nav.activate(); },
                 back: function () {
-                    if (self._view === 'playlists') { self.showView('tv'); return; }
+                    if (self._view === 'playlists' || self._view === 'settings') { self.showView('tv'); return; }
                     if (Lampa.Activity && typeof Lampa.Activity.backward === 'function') Lampa.Activity.backward();
                 }
             });
@@ -7807,6 +8067,7 @@
         this._player.close(true);
         this._tvView.unmount();
         this._playlistsView.unmount();
+        this._settingsView.unmount();
         Zorio.playerService.stopAll();
         if (Zorio.streamHealthChecker) Zorio.streamHealthChecker.cancelAll();
 
