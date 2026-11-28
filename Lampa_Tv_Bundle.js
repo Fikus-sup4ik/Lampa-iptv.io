@@ -1,5 +1,5 @@
 /*!
- * LAMPA TV v1.0.0 — Full IPTV Cinema Plugin for Lampa
+ * LAMPA TV v1.1.0 — Full IPTV Cinema Plugin for Lampa
  * Built from modular source tree (src/, css/, templates/)
  * ES5-compatible for Smart TV (WebOS, Tizen), Android TV, Desktop & Mobile
  * License: MIT
@@ -13,7 +13,7 @@
     if (typeof document !== "undefined" && !document.getElementById("lampa-tv-styles")) {
         var style = document.createElement("style");
         style.id = "lampa-tv-styles";
-        style.textContent = "/* css/theme.css */\n/* ==========================================================================\n * LAMPA TV — Visual Theme Tokens (Cinematic Dark + Turquoise Identity)\n * ========================================================================== */\n\n:root {\n    --ltv-bg-deep: #070b11;\n    --ltv-bg-base: #0c121b;\n    --ltv-bg-elevated: rgba(18, 27, 40, 0.86);\n    --ltv-bg-glass: rgba(14, 22, 33, 0.78);\n    --ltv-bg-card: rgba(22, 33, 48, 0.72);\n    --ltv-bg-card-hover: rgba(27, 44, 62, 0.92);\n\n    --ltv-accent: #18d4c6;\n    --ltv-accent-bright: #3ff2e4;\n    --ltv-accent-deep: #0b9b96;\n    --ltv-accent-soft: rgba(24, 212, 198, 0.16);\n    --ltv-accent-glow: rgba(24, 212, 198, 0.42);\n\n    --ltv-text-primary: #f2f7fa;\n    --ltv-text-secondary: #a6bac9;\n    --ltv-text-muted: #6e8396;\n    --ltv-text-on-accent: #051618;\n\n    --ltv-border: rgba(154, 184, 209, 0.14);\n    --ltv-border-strong: rgba(24, 212, 198, 0.55);\n\n    --ltv-live: #ff4757;\n    --ltv-success: #2ed573;\n    --ltv-warning: #ffa502;\n    --ltv-danger: #ff5c6c;\n    --ltv-fav: #ffd32a;\n\n    --ltv-radius-sm: 8px;\n    --ltv-radius-md: 14px;\n    --ltv-radius-lg: 20px;\n\n    --ltv-shadow-lg: 0 18px 46px rgba(0, 0, 0, 0.55);\n    --ltv-shadow-focus: 0 0 0 2px var(--ltv-accent), 0 10px 28px rgba(24, 212, 198, 0.28);\n\n    --ltv-font: \"Segoe UI\", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;\n}\n\n.ltv-root {\n    position: relative;\n    width: 100%;\n    min-height: 100vh;\n    background:\n        radial-gradient(circle at 82% 12%, rgba(24, 212, 198, 0.14) 0%, rgba(7, 11, 17, 0) 46%),\n        radial-gradient(circle at 12% 88%, rgba(14, 108, 134, 0.16) 0%, rgba(7, 11, 17, 0) 50%),\n        linear-gradient(160deg, var(--ltv-bg-deep) 0%, var(--ltv-bg-base) 100%);\n    color: var(--ltv-text-primary);\n    font-family: var(--ltv-font);\n    box-sizing: border-box;\n    overflow: hidden;\n}\n\n.ltv-root *,\n.ltv-root *::before,\n.ltv-root *::after {\n    box-sizing: border-box;\n}\n\n/* Compact / TV density modifier */\n.ltv-root.ltv-compact {\n    font-size: 0.92em;\n}\n\n\n/* css/layout.css */\n/* ==========================================================================\n * LAMPA TV — Layout & Component Styles\n * ========================================================================== */\n\n.ltv-shell {\n    display: flex;\n    flex-direction: column;\n    height: 100vh;\n    width: 100%;\n    padding: 1.1em 1.8em 1.2em;\n    gap: 1em;\n}\n\n/* --- Top Header & Horizontal Navigation --- */\n.ltv-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1.4em;\n    padding: 0.65em 1.1em;\n    background: var(--ltv-bg-glass);\n    border: 1px solid var(--ltv-border);\n    border-radius: var(--ltv-radius-lg);\n    backdrop-filter: blur(14px);\n    -webkit-backdrop-filter: blur(14px);\n    flex-shrink: 0;\n}\n\n.ltv-brand {\n    display: flex;\n    align-items: center;\n    gap: 0.65em;\n    flex-shrink: 0;\n}\n\n.ltv-brand__mark {\n    width: 2.1em;\n    height: 2.1em;\n    border-radius: 10px;\n    background: linear-gradient(135deg, var(--ltv-accent-bright), var(--ltv-accent-deep));\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 16px var(--ltv-accent-glow);\n}\n\n.ltv-brand__title {\n    font-size: 1.22em;\n    font-weight: 800;\n    letter-spacing: 0.08em;\n    color: var(--ltv-text-primary);\n}\n\n.ltv-brand__badge {\n    font-size: 0.78em;\n    font-weight: 800;\n    color: var(--ltv-accent-bright);\n    background: var(--ltv-accent-soft);\n    border: 1px solid var(--ltv-border-strong);\n    padding: 0.18em 0.55em;\n    border-radius: 6px;\n    letter-spacing: 0.08em;\n}\n\n.ltv-nav {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n    flex: 1;\n    justify-content: center;\n    overflow-x: auto;\n    scrollbar-width: none;\n}\n\n.ltv-nav::-webkit-scrollbar {\n    display: none;\n}\n\n.ltv-nav__item {\n    position: relative;\n    padding: 0.6em 1.05em;\n    border-radius: 11px;\n    font-size: 0.96em;\n    font-weight: 700;\n    letter-spacing: 0.05em;\n    color: var(--ltv-text-secondary);\n    cursor: pointer;\n    white-space: nowrap;\n    border: 1px solid transparent;\n    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;\n}\n\n.ltv-nav__item:hover {\n    color: var(--ltv-text-primary);\n    background: rgba(255, 255, 255, 0.06);\n}\n\n.ltv-nav__item.is-active {\n    color: var(--ltv-accent-bright);\n    background: var(--ltv-accent-soft);\n    border-color: rgba(24, 212, 198, 0.42);\n}\n\n.ltv-nav__item.is-active::after {\n    content: \"\";\n    position: absolute;\n    left: 20%;\n    right: 20%;\n    bottom: 0.2em;\n    height: 3px;\n    border-radius: 3px;\n    background: var(--ltv-accent-bright);\n    box-shadow: 0 0 10px var(--ltv-accent-glow);\n}\n\n.ltv-nav__item.ltv-focus {\n    background: linear-gradient(135deg, var(--ltv-accent), var(--ltv-accent-deep));\n    color: var(--ltv-text-on-accent);\n    border-color: var(--ltv-accent-bright);\n    box-shadow: var(--ltv-shadow-focus);\n    transform: translateY(-1px) scale(1.03);\n}\n\n.ltv-nav__item.ltv-focus::after {\n    display: none;\n}\n\n.ltv-header__tools {\n    display: flex;\n    align-items: center;\n    gap: 0.55em;\n    flex-shrink: 0;\n}\n\n.ltv-tool-btn {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.45em;\n    padding: 0.52em 0.85em;\n    border-radius: 10px;\n    background: rgba(255, 255, 255, 0.06);\n    border: 1px solid var(--ltv-border);\n    color: var(--ltv-text-primary);\n    font-size: 0.88em;\n    font-weight: 600;\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.ltv-tool-btn:hover {\n    background: rgba(255, 255, 255, 0.12);\n}\n\n.ltv-tool-btn.ltv-focus {\n    background: var(--ltv-accent);\n    color: var(--ltv-text-on-accent);\n    border-color: var(--ltv-accent-bright);\n    box-shadow: var(--ltv-shadow-focus);\n}\n\n.ltv-clock {\n    font-size: 1.05em;\n    font-weight: 700;\n    color: var(--ltv-text-secondary);\n    padding-left: 0.4em;\n    min-width: 3.4em;\n    text-align: right;\n}\n\n/* --- Main Stage --- */\n.ltv-stage {\n    flex: 1;\n    min-height: 0;\n    position: relative;\n    overflow: hidden;\n}\n\n/* --- TV Section: Two-Zone Split --- */\n.ltv-tv {\n    display: flex;\n    gap: 1.25em;\n    height: 100%;\n    min-height: 0;\n}\n\n.ltv-tv__left {\n    width: 46%;\n    min-width: 340px;\n    max-width: 620px;\n    display: flex;\n    flex-direction: column;\n    gap: 0.75em;\n    min-height: 0;\n}\n\n.ltv-tv__right {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.85em;\n    min-height: 0;\n}\n\n/* Category Pills Row */\n.ltv-cats {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n    overflow-x: auto;\n    padding: 0.25em 0.15em;\n    scrollbar-width: none;\n    flex-shrink: 0;\n}\n\n.ltv-cats::-webkit-scrollbar {\n    display: none;\n}\n\n.ltv-cat-pill {\n    padding: 0.45em 0.88em;\n    border-radius: 999px;\n    background: var(--ltv-bg-card);\n    border: 1px solid var(--ltv-border);\n    color: var(--ltv-text-secondary);\n    font-size: 0.86em;\n    font-weight: 600;\n    white-space: nowrap;\n    cursor: pointer;\n    transition: all 0.18s ease;\n}\n\n.ltv-cat-pill.is-active {\n    background: var(--ltv-accent-soft);\n    border-color: var(--ltv-border-strong);\n    color: var(--ltv-accent-bright);\n}\n\n.ltv-cat-pill.ltv-focus {\n    background: var(--ltv-accent);\n    color: var(--ltv-text-on-accent);\n    border-color: var(--ltv-accent-bright);\n    box-shadow: var(--ltv-shadow-focus);\n}\n\n.ltv-cat-pill__count {\n    opacity: 0.72;\n    margin-left: 0.35em;\n    font-size: 0.9em;\n}\n\n/* Search & Active Filter Bar */\n.ltv-list-meta {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.6em;\n    padding: 0 0.2em;\n    font-size: 0.84em;\n    color: var(--ltv-text-muted);\n    flex-shrink: 0;\n}\n\n.ltv-list-meta__playlist {\n    color: var(--ltv-accent-bright);\n    font-weight: 600;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n/* Channel List */\n.ltv-channels {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    display: flex;\n    flex-direction: column;\n    gap: 0.48em;\n    padding: 0.2em 0.35em 0.6em 0.15em;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(24, 212, 198, 0.35) transparent;\n}\n\n.ltv-channel {\n    display: flex;\n    align-items: center;\n    gap: 0.8em;\n    padding: 0.62em 0.85em;\n    border-radius: var(--ltv-radius-md);\n    background: var(--ltv-bg-card);\n    border: 1px solid var(--ltv-border);\n    cursor: pointer;\n    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;\n    flex-shrink: 0;\n}\n\n.ltv-channel:hover {\n    background: var(--ltv-bg-card-hover);\n}\n\n.ltv-channel.is-selected {\n    background: rgba(24, 212, 198, 0.14);\n    border-color: rgba(24, 212, 198, 0.52);\n}\n\n.ltv-channel.ltv-focus {\n    background: linear-gradient(90deg, rgba(24, 212, 198, 0.28) 0%, rgba(18, 46, 58, 0.92) 100%);\n    border-color: var(--ltv-accent-bright);\n    box-shadow: var(--ltv-shadow-focus);\n    transform: translateX(4px);\n}\n\n.ltv-channel__num {\n    width: 2.35em;\n    text-align: center;\n    font-size: 0.92em;\n    font-weight: 800;\n    color: var(--ltv-text-muted);\n    flex-shrink: 0;\n}\n\n.ltv-channel.is-selected .ltv-channel__num,\n.ltv-channel.ltv-focus .ltv-channel__num {\n    color: var(--ltv-accent-bright);\n}\n\n.ltv-channel__logo {\n    width: 3.1em;\n    height: 2.25em;\n    border-radius: 8px;\n    background: rgba(255, 255, 255, 0.08);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    overflow: hidden;\n    flex-shrink: 0;\n    padding: 0.2em;\n}\n\n.ltv-channel__logo img {\n    max-width: 100%;\n    max-height: 100%;\n    object-fit: contain;\n    display: block;\n}\n\n.ltv-channel__logo-fallback {\n    font-size: 0.78em;\n    font-weight: 800;\n    color: var(--ltv-accent-bright);\n    letter-spacing: 0.04em;\n}\n\n.ltv-channel__info {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.18em;\n}\n\n.ltv-channel__name {\n    font-size: 0.98em;\n    font-weight: 700;\n    color: var(--ltv-text-primary);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n\n.ltv-channel__epg {\n    font-size: 0.8em;\n    color: var(--ltv-text-secondary);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n\n.ltv-channel__badges {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n    flex-shrink: 0;\n}\n\n.ltv-playing-eq {\n    display: none;\n    align-items: flex-end;\n    gap: 2px;\n    height: 14px;\n}\n\n.ltv-channel.is-playing .ltv-playing-eq {\n    display: inline-flex;\n}\n\n.ltv-playing-eq span {\n    width: 3px;\n    border-radius: 2px;\n    background: var(--ltv-accent-bright);\n}\n\n.ltv-fav-btn {\n    width: 2em;\n    height: 2em;\n    border-radius: 8px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--ltv-text-muted);\n    background: rgba(255, 255, 255, 0.05);\n    border: 1px solid transparent;\n    cursor: pointer;\n    transition: all 0.16s ease;\n}\n\n.ltv-fav-btn.is-fav {\n    color: var(--ltv-fav);\n    background: rgba(255, 211, 42, 0.14);\n}\n\n.ltv-fav-btn:hover {\n    border-color: var(--ltv-border-strong);\n}\n\n/* --- Right Panel: TV Preview Screen + EPG Details --- */\n.ltv-preview-screen {\n    position: relative;\n    width: 100%;\n    aspect-ratio: 16 / 9;\n    max-height: 52vh;\n    border-radius: var(--ltv-radius-lg);\n    background: #03060a;\n    border: 1px solid rgba(24, 212, 198, 0.28);\n    overflow: hidden;\n    box-shadow: var(--ltv-shadow-lg);\n    flex-shrink: 0;\n}\n\n.ltv-preview-video {\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    background: #000;\n    display: block;\n}\n\n.ltv-preview-overlay {\n    position: absolute;\n    inset: 0;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 0.65em;\n    background: radial-gradient(circle at center, rgba(12, 22, 34, 0.72), rgba(4, 8, 13, 0.92));\n    text-align: center;\n    padding: 1.2em;\n    transition: opacity 0.25s ease;\n}\n\n.ltv-preview-overlay.is-hidden {\n    opacity: 0;\n    pointer-events: none;\n}\n\n.ltv-preview-topbar {\n    position: absolute;\n    top: 0.75em;\n    left: 0.85em;\n    right: 0.85em;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    pointer-events: none;\n}\n\n.ltv-live-pill {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.4em;\n    padding: 0.25em 0.65em;\n    border-radius: 999px;\n    background: rgba(8, 14, 22, 0.76);\n    border: 1px solid rgba(255, 71, 87, 0.5);\n    font-size: 0.76em;\n    font-weight: 800;\n    letter-spacing: 0.08em;\n    color: #fff;\n}\n\n.ltv-live-dot {\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background: var(--ltv-live);\n}\n\n.ltv-stream-badge {\n    padding: 0.25em 0.65em;\n    border-radius: 8px;\n    background: rgba(8, 14, 22, 0.76);\n    border: 1px solid var(--ltv-border);\n    font-size: 0.75em;\n    font-weight: 700;\n    color: var(--ltv-accent-bright);\n}\n\n/* EPG Info Card below Preview */\n.ltv-epg-card {\n    flex: 1;\n    min-height: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.65em;\n    padding: 1.05em 1.25em;\n    border-radius: var(--ltv-radius-lg);\n    background: var(--ltv-bg-elevated);\n    border: 1px solid var(--ltv-border);\n    overflow-y: auto;\n}\n\n.ltv-epg-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1em;\n}\n\n.ltv-epg-channel-title {\n    font-size: 1.25em;\n    font-weight: 800;\n    color: var(--ltv-text-primary);\n}\n\n.ltv-epg-actions {\n    display: flex;\n    align-items: center;\n    gap: 0.55em;\n    flex-shrink: 0;\n}\n\n.ltv-btn-primary {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.5em;\n    padding: 0.62em 1.2em;\n    border-radius: 11px;\n    background: linear-gradient(135deg, var(--ltv-accent), var(--ltv-accent-deep));\n    color: var(--ltv-text-on-accent);\n    font-size: 0.92em;\n    font-weight: 800;\n    border: 1px solid var(--ltv-accent-bright);\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.ltv-btn-primary:hover,\n.ltv-btn-primary.ltv-focus {\n    background: linear-gradient(135deg, var(--ltv-accent-bright), var(--ltv-accent));\n    box-shadow: var(--ltv-shadow-focus);\n    transform: translateY(-1px) scale(1.02);\n}\n\n.ltv-btn-secondary {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.45em;\n    padding: 0.62em 1em;\n    border-radius: 11px;\n    background: rgba(255, 255, 255, 0.07);\n    color: var(--ltv-text-primary);\n    font-size: 0.9em;\n    font-weight: 600;\n    border: 1px solid var(--ltv-border);\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.ltv-btn-secondary:hover {\n    background: rgba(255, 255, 255, 0.13);\n}\n\n.ltv-btn-secondary.ltv-focus {\n    background: var(--ltv-accent);\n    color: var(--ltv-text-on-accent);\n    border-color: var(--ltv-accent-bright);\n    box-shadow: var(--ltv-shadow-focus);\n}\n\n.ltv-btn-danger {\n    background: rgba(255, 92, 108, 0.15);\n    border-color: rgba(255, 92, 108, 0.45);\n    color: #ff99a4;\n}\n\n.ltv-btn-danger.ltv-focus {\n    background: var(--ltv-danger);\n    color: #fff;\n    border-color: #ff8e99;\n}\n\n.ltv-epg-now {\n    display: flex;\n    flex-direction: column;\n    gap: 0.35em;\n}\n\n.ltv-epg-now__row {\n    display: flex;\n    align-items: baseline;\n    justify-content: space-between;\n    gap: 1em;\n}\n\n.ltv-epg-now__title {\n    font-size: 1.05em;\n    font-weight: 700;\n    color: var(--ltv-accent-bright);\n}\n\n.ltv-epg-now__time {\n    font-size: 0.88em;\n    font-weight: 700;\n    color: var(--ltv-text-secondary);\n    white-space: nowrap;\n}\n\n.ltv-epg-now__desc {\n    font-size: 0.85em;\n    color: var(--ltv-text-secondary);\n    line-height: 1.4;\n    display: -webkit-box;\n    -webkit-line-clamp: 2;\n    -webkit-box-orient: vertical;\n    overflow: hidden;\n}\n\n.ltv-progress {\n    width: 100%;\n    height: 6px;\n    border-radius: 999px;\n    background: rgba(255, 255, 255, 0.1);\n    overflow: hidden;\n}\n\n.ltv-progress__bar {\n    height: 100%;\n    width: 0%;\n    border-radius: 999px;\n    background: linear-gradient(90deg, var(--ltv-accent-deep), var(--ltv-accent-bright));\n    transition: width 0.4s ease;\n}\n\n.ltv-epg-next {\n    display: flex;\n    align-items: center;\n    gap: 0.6em;\n    font-size: 0.86em;\n    color: var(--ltv-text-secondary);\n    padding-top: 0.25em;\n    border-top: 1px solid var(--ltv-border);\n}\n\n.ltv-epg-next__label {\n    color: var(--ltv-text-muted);\n    font-weight: 700;\n    text-transform: uppercase;\n    font-size: 0.82em;\n    letter-spacing: 0.06em;\n}\n\n.ltv-epg-schedule {\n    display: flex;\n    flex-direction: column;\n    gap: 0.28em;\n    margin-top: 0.2em;\n}\n\n.ltv-epg-slot {\n    display: flex;\n    align-items: center;\n    gap: 0.75em;\n    font-size: 0.82em;\n    color: var(--ltv-text-secondary);\n    padding: 0.22em 0.45em;\n    border-radius: 6px;\n    background: rgba(255, 255, 255, 0.03);\n}\n\n.ltv-epg-slot__time {\n    color: var(--ltv-accent);\n    font-weight: 700;\n    min-width: 6.2em;\n}\n\n/* --- VOD Sections (КІНО / ПРЕМ'ЄРИ / СЕРІАЛИ / МУЛЬТФІЛЬМИ) --- */\n.ltv-vod {\n    display: flex;\n    flex-direction: column;\n    gap: 0.85em;\n    height: 100%;\n    min-height: 0;\n}\n\n.ltv-vod__toolbar {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1em;\n    flex-shrink: 0;\n}\n\n.ltv-vod__grid {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    display: grid;\n    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));\n    gap: 1.05em;\n    padding: 0.35em 0.4em 1.2em 0.2em;\n    align-content: start;\n}\n\n.ltv-card {\n    display: flex;\n    flex-direction: column;\n    border-radius: var(--ltv-radius-md);\n    background: var(--ltv-bg-card);\n    border: 1px solid var(--ltv-border);\n    overflow: hidden;\n    cursor: pointer;\n    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;\n}\n\n.ltv-card:hover {\n    transform: translateY(-3px);\n    border-color: rgba(24, 212, 198, 0.45);\n}\n\n.ltv-card.ltv-focus {\n    transform: translateY(-4px) scale(1.03);\n    border-color: var(--ltv-accent-bright);\n    box-shadow: var(--ltv-shadow-focus);\n}\n\n.ltv-card__poster {\n    position: relative;\n    width: 100%;\n    aspect-ratio: 2 / 3;\n    background: linear-gradient(145deg, #132030, #0a111a);\n    overflow: hidden;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.ltv-card__poster img {\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n    display: block;\n}\n\n.ltv-card__poster-fallback {\n    padding: 1em;\n    text-align: center;\n    font-weight: 800;\n    font-size: 0.95em;\n    color: var(--ltv-accent-bright);\n    opacity: 0.85;\n}\n\n.ltv-card__badge {\n    position: absolute;\n    top: 0.55em;\n    left: 0.55em;\n    padding: 0.2em 0.5em;\n    border-radius: 6px;\n    background: rgba(7, 11, 17, 0.84);\n    border: 1px solid var(--ltv-border-strong);\n    color: var(--ltv-accent-bright);\n    font-size: 0.72em;\n    font-weight: 800;\n}\n\n.ltv-card__rating {\n    position: absolute;\n    top: 0.55em;\n    right: 0.55em;\n    padding: 0.2em 0.48em;\n    border-radius: 6px;\n    background: rgba(7, 11, 17, 0.84);\n    color: var(--ltv-fav);\n    font-size: 0.72em;\n    font-weight: 800;\n}\n\n.ltv-card__body {\n    padding: 0.72em 0.78em 0.85em;\n    display: flex;\n    flex-direction: column;\n    gap: 0.28em;\n}\n\n.ltv-card__title {\n    font-size: 0.92em;\n    font-weight: 700;\n    color: var(--ltv-text-primary);\n    display: -webkit-box;\n    -webkit-line-clamp: 2;\n    -webkit-box-orient: vertical;\n    overflow: hidden;\n}\n\n.ltv-card__meta {\n    font-size: 0.78em;\n    color: var(--ltv-text-secondary);\n}\n\n/* --- Playlists Manager Section --- */\n.ltv-playlists {\n    display: flex;\n    flex-direction: column;\n    gap: 1em;\n    height: 100%;\n    min-height: 0;\n    overflow-y: auto;\n    padding-right: 0.35em;\n}\n\n.ltv-playlists__actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 0.65em;\n    flex-shrink: 0;\n}\n\n.ltv-playlists__grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));\n    gap: 1em;\n}\n\n.ltv-pl-card {\n    display: flex;\n    flex-direction: column;\n    gap: 0.7em;\n    padding: 1.15em 1.25em;\n    border-radius: var(--ltv-radius-lg);\n    background: var(--ltv-bg-elevated);\n    border: 1px solid var(--ltv-border);\n    transition: border-color 0.2s ease, box-shadow 0.2s ease;\n}\n\n.ltv-pl-card.is-active {\n    border-color: var(--ltv-border-strong);\n    background: linear-gradient(160deg, rgba(24, 212, 198, 0.12), rgba(18, 27, 40, 0.92));\n}\n\n.ltv-pl-card__head {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    gap: 0.7em;\n}\n\n.ltv-pl-card__name {\n    font-size: 1.1em;\n    font-weight: 800;\n    color: var(--ltv-text-primary);\n}\n\n.ltv-pl-card__status {\n    font-size: 0.76em;\n    font-weight: 800;\n    padding: 0.24em 0.62em;\n    border-radius: 999px;\n    white-space: nowrap;\n}\n\n.ltv-pl-card__status.is-ok {\n    background: rgba(46, 213, 115, 0.16);\n    color: var(--ltv-success);\n}\n\n.ltv-pl-card__status.is-err {\n    background: rgba(255, 92, 108, 0.16);\n    color: var(--ltv-danger);\n}\n\n.ltv-pl-card__status.is-loading {\n    background: rgba(255, 165, 2, 0.16);\n    color: var(--ltv-warning);\n}\n\n.ltv-pl-card__stats {\n    display: grid;\n    grid-template-columns: repeat(2, 1fr);\n    gap: 0.45em 0.9em;\n    font-size: 0.85em;\n    color: var(--ltv-text-secondary);\n}\n\n.ltv-pl-card__stats strong {\n    color: var(--ltv-text-primary);\n}\n\n.ltv-pl-card__url {\n    font-size: 0.78em;\n    color: var(--ltv-text-muted);\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.ltv-pl-card__btns {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 0.5em;\n    margin-top: 0.25em;\n}\n\n.ltv-epg-box {\n    padding: 1.1em 1.25em;\n    border-radius: var(--ltv-radius-lg);\n    background: var(--ltv-bg-card);\n    border: 1px solid var(--ltv-border);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.9em;\n}\n\n/* --- Empty / Onboarding State --- */\n.ltv-empty {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    text-align: center;\n    gap: 0.85em;\n    padding: 2.8em 2em;\n    border-radius: var(--ltv-radius-lg);\n    background: var(--ltv-bg-elevated);\n    border: 1px dashed rgba(24, 212, 198, 0.35);\n    margin: auto;\n    max-width: 560px;\n}\n\n.ltv-empty__title {\n    font-size: 1.28em;\n    font-weight: 800;\n    color: var(--ltv-text-primary);\n}\n\n.ltv-empty__text {\n    font-size: 0.94em;\n    color: var(--ltv-text-secondary);\n    line-height: 1.5;\n}\n\n/* --- Responsive Adaptations --- */\n@media (max-width: 980px) {\n    .ltv-shell {\n        padding: 0.75em 0.9em;\n    }\n    .ltv-header {\n        flex-wrap: wrap;\n        gap: 0.65em;\n    }\n    .ltv-tv {\n        flex-direction: column-reverse;\n        overflow-y: auto;\n    }\n    .ltv-tv__left {\n        width: 100%;\n        max-width: none;\n        min-width: 0;\n        height: 48vh;\n    }\n    .ltv-preview-screen {\n        max-height: 34vh;\n    }\n}\n\n\n/* css/animations.css */\n/* ==========================================================================\n * LAMPA TV — Animations, Loaders & Focus Micro-Interactions\n * ========================================================================== */\n\n@keyframes ltvFadeSlide {\n    from {\n        opacity: 0;\n        transform: translateY(10px);\n    }\n    to {\n        opacity: 1;\n        transform: translateY(0);\n    }\n}\n\n@keyframes ltvSpin {\n    from {\n        transform: rotate(0deg);\n    }\n    to {\n        transform: rotate(360deg);\n    }\n}\n\n@keyframes ltvPulseLive {\n    0%, 100% {\n        opacity: 1;\n        transform: scale(1);\n    }\n    50% {\n        opacity: 0.45;\n        transform: scale(0.8);\n    }\n}\n\n@keyframes ltvEqBar {\n    0%, 100% {\n        height: 4px;\n    }\n    50% {\n        height: 14px;\n    }\n}\n\n.ltv-section-enter {\n    animation: ltvFadeSlide 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;\n}\n\n.ltv-card-enter {\n    animation: ltvFadeSlide 0.24s ease-out both;\n}\n\n.ltv-spinner {\n    width: 38px;\n    height: 38px;\n    border-radius: 50%;\n    border: 3px solid rgba(24, 212, 198, 0.2);\n    border-top-color: var(--ltv-accent-bright);\n    animation: ltvSpin 0.85s linear infinite;\n}\n\n.ltv-live-dot {\n    animation: ltvPulseLive 1.6s ease-in-out infinite;\n}\n\n.ltv-playing-eq span:nth-child(1) {\n    animation: ltvEqBar 0.85s ease-in-out infinite;\n}\n\n.ltv-playing-eq span:nth-child(2) {\n    animation: ltvEqBar 0.85s ease-in-out 0.22s infinite;\n}\n\n.ltv-playing-eq span:nth-child(3) {\n    animation: ltvEqBar 0.85s ease-in-out 0.44s infinite;\n}\n\n/* Reduced motion / Smart TV low-power mode */\n.ltv-root.ltv-no-anim *,\n.ltv-root.ltv-no-anim *::before,\n.ltv-root.ltv-no-anim *::after {\n    animation: none !important;\n    transition: none !important;\n}\n";
+        style.textContent = "/* css/theme.css */\n/* ==========================================================================\n * LAMPA TV — Visual Theme Tokens (Cinematic Dark + Turquoise Identity)\n * ========================================================================== */\n\n:root {\n    --ltv-bg-deep: #070b11;\n    --ltv-bg-base: #0c121b;\n    --ltv-bg-elevated: rgba(18, 27, 40, 0.86);\n    --ltv-bg-glass: rgba(14, 22, 33, 0.78);\n    --ltv-bg-card: rgba(22, 33, 48, 0.72);\n    --ltv-bg-card-hover: rgba(27, 44, 62, 0.92);\n\n    --ltv-accent: #18d4c6;\n    --ltv-accent-bright: #3ff2e4;\n    --ltv-accent-deep: #0b9b96;\n    --ltv-accent-soft: rgba(24, 212, 198, 0.16);\n    --ltv-accent-glow: rgba(24, 212, 198, 0.42);\n\n    --ltv-text-primary: #f2f7fa;\n    --ltv-text-secondary: #a6bac9;\n    --ltv-text-muted: #6e8396;\n    --ltv-text-on-accent: #051618;\n\n    --ltv-border: rgba(154, 184, 209, 0.14);\n    --ltv-border-strong: rgba(24, 212, 198, 0.55);\n\n    --ltv-live: #ff4757;\n    --ltv-success: #2ed573;\n    --ltv-warning: #ffa502;\n    --ltv-danger: #ff5c6c;\n    --ltv-fav: #ffd32a;\n\n    --ltv-radius-sm: 8px;\n    --ltv-radius-md: 14px;\n    --ltv-radius-lg: 20px;\n\n    --ltv-shadow-lg: 0 18px 46px rgba(0, 0, 0, 0.55);\n    --ltv-shadow-focus: 0 0 0 2px var(--ltv-accent), 0 10px 28px rgba(24, 212, 198, 0.28);\n\n    --ltv-font: \"Segoe UI\", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;\n}\n\n.ltv-root {\n    position: relative;\n    width: 100%;\n    min-height: 100vh;\n    background:\n        radial-gradient(circle at 82% 12%, rgba(24, 212, 198, 0.14) 0%, rgba(7, 11, 17, 0) 46%),\n        radial-gradient(circle at 12% 88%, rgba(14, 108, 134, 0.16) 0%, rgba(7, 11, 17, 0) 50%),\n        linear-gradient(160deg, var(--ltv-bg-deep) 0%, var(--ltv-bg-base) 100%);\n    color: var(--ltv-text-primary);\n    font-family: var(--ltv-font);\n    box-sizing: border-box;\n    overflow: hidden;\n}\n\n.ltv-root *,\n.ltv-root *::before,\n.ltv-root *::after {\n    box-sizing: border-box;\n}\n\n/* Compact / TV density modifier */\n.ltv-root.ltv-compact {\n    font-size: 0.92em;\n}\n\n\n/* css/layout.css */\n/* ==========================================================================\n * LAMPA TV — Layout & Component Styles\n * ========================================================================== */\n\n.ltv-shell {\n    display: flex;\n    flex-direction: column;\n    height: 100vh;\n    width: 100%;\n    padding: 1.1em 1.8em 1.2em;\n    gap: 1em;\n}\n\n/* --- Top Header & Horizontal Navigation --- */\n.ltv-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1.4em;\n    padding: 0.65em 1.1em;\n    background: var(--ltv-bg-glass);\n    border: 1px solid var(--ltv-border);\n    border-radius: var(--ltv-radius-lg);\n    backdrop-filter: blur(14px);\n    -webkit-backdrop-filter: blur(14px);\n    flex-shrink: 0;\n}\n\n.ltv-brand {\n    display: flex;\n    align-items: center;\n    gap: 0.65em;\n    flex-shrink: 0;\n}\n\n.ltv-brand__mark {\n    width: 2.1em;\n    height: 2.1em;\n    border-radius: 10px;\n    background: linear-gradient(135deg, var(--ltv-accent-bright), var(--ltv-accent-deep));\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 16px var(--ltv-accent-glow);\n}\n\n.ltv-brand__title {\n    font-size: 1.22em;\n    font-weight: 800;\n    letter-spacing: 0.08em;\n    color: var(--ltv-text-primary);\n}\n\n.ltv-brand__badge {\n    font-size: 0.78em;\n    font-weight: 800;\n    color: var(--ltv-accent-bright);\n    background: var(--ltv-accent-soft);\n    border: 1px solid var(--ltv-border-strong);\n    padding: 0.18em 0.55em;\n    border-radius: 6px;\n    letter-spacing: 0.08em;\n}\n\n.ltv-nav {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n    flex: 1;\n    justify-content: center;\n    overflow-x: auto;\n    scrollbar-width: none;\n}\n\n.ltv-nav::-webkit-scrollbar {\n    display: none;\n}\n\n.ltv-nav__item {\n    position: relative;\n    padding: 0.6em 1.05em;\n    border-radius: 11px;\n    font-size: 0.96em;\n    font-weight: 700;\n    letter-spacing: 0.05em;\n    color: var(--ltv-text-secondary);\n    cursor: pointer;\n    white-space: nowrap;\n    border: 1px solid transparent;\n    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;\n}\n\n.ltv-nav__item:hover {\n    color: var(--ltv-text-primary);\n    background: rgba(255, 255, 255, 0.06);\n}\n\n.ltv-nav__item.is-active {\n    color: var(--ltv-accent-bright);\n    background: var(--ltv-accent-soft);\n    border-color: rgba(24, 212, 198, 0.42);\n}\n\n.ltv-nav__item.is-active::after {\n    content: \"\";\n    position: absolute;\n    left: 20%;\n    right: 20%;\n    bottom: 0.2em;\n    height: 3px;\n    border-radius: 3px;\n    background: var(--ltv-accent-bright);\n    box-shadow: 0 0 10px var(--ltv-accent-glow);\n}\n\n.ltv-nav__item.ltv-focus {\n    background: linear-gradient(135deg, var(--ltv-accent), var(--ltv-accent-deep));\n    color: var(--ltv-text-on-accent);\n    border-color: var(--ltv-accent-bright);\n    box-shadow: var(--ltv-shadow-focus);\n    transform: translateY(-1px) scale(1.03);\n}\n\n.ltv-nav__item.ltv-focus::after {\n    display: none;\n}\n\n.ltv-header__tools {\n    display: flex;\n    align-items: center;\n    gap: 0.55em;\n    flex-shrink: 0;\n}\n\n.ltv-tool-btn {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.45em;\n    padding: 0.52em 0.85em;\n    border-radius: 10px;\n    background: rgba(255, 255, 255, 0.06);\n    border: 1px solid var(--ltv-border);\n    color: var(--ltv-text-primary);\n    font-size: 0.88em;\n    font-weight: 600;\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.ltv-tool-btn:hover {\n    background: rgba(255, 255, 255, 0.12);\n}\n\n.ltv-tool-btn.ltv-focus {\n    background: var(--ltv-accent);\n    color: var(--ltv-text-on-accent);\n    border-color: var(--ltv-accent-bright);\n    box-shadow: var(--ltv-shadow-focus);\n}\n\n.ltv-clock {\n    font-size: 1.05em;\n    font-weight: 700;\n    color: var(--ltv-text-secondary);\n    padding-left: 0.4em;\n    min-width: 3.4em;\n    text-align: right;\n}\n\n/* --- Main Stage --- */\n.ltv-stage {\n    flex: 1;\n    min-height: 0;\n    position: relative;\n    overflow: hidden;\n}\n\n/* --- TV Section: Two-Zone Split --- */\n.ltv-tv {\n    display: flex;\n    gap: 1.25em;\n    height: 100%;\n    min-height: 0;\n}\n\n.ltv-tv__left {\n    width: 46%;\n    min-width: 340px;\n    max-width: 620px;\n    display: flex;\n    flex-direction: column;\n    gap: 0.75em;\n    min-height: 0;\n}\n\n.ltv-tv__right {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.85em;\n    min-height: 0;\n}\n\n/* Category Pills Row */\n.ltv-cats {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n    overflow-x: auto;\n    padding: 0.25em 0.15em;\n    scrollbar-width: none;\n    flex-shrink: 0;\n}\n\n.ltv-cats::-webkit-scrollbar {\n    display: none;\n}\n\n.ltv-cat-pill {\n    padding: 0.45em 0.88em;\n    border-radius: 999px;\n    background: var(--ltv-bg-card);\n    border: 1px solid var(--ltv-border);\n    color: var(--ltv-text-secondary);\n    font-size: 0.86em;\n    font-weight: 600;\n    white-space: nowrap;\n    cursor: pointer;\n    transition: all 0.18s ease;\n}\n\n.ltv-cat-pill.is-active {\n    background: var(--ltv-accent-soft);\n    border-color: var(--ltv-border-strong);\n    color: var(--ltv-accent-bright);\n}\n\n.ltv-cat-pill.ltv-focus {\n    background: var(--ltv-accent);\n    color: var(--ltv-text-on-accent);\n    border-color: var(--ltv-accent-bright);\n    box-shadow: var(--ltv-shadow-focus);\n}\n\n.ltv-cat-pill__count {\n    opacity: 0.72;\n    margin-left: 0.35em;\n    font-size: 0.9em;\n}\n\n/* Search & Active Filter Bar */\n.ltv-list-meta {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.6em;\n    padding: 0 0.2em;\n    font-size: 0.84em;\n    color: var(--ltv-text-muted);\n    flex-shrink: 0;\n}\n\n.ltv-list-meta__playlist {\n    color: var(--ltv-accent-bright);\n    font-weight: 600;\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n/* Channel List */\n.ltv-channels {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    display: flex;\n    flex-direction: column;\n    gap: 0.48em;\n    padding: 0.2em 0.35em 0.6em 0.15em;\n    scrollbar-width: thin;\n    scrollbar-color: rgba(24, 212, 198, 0.35) transparent;\n}\n\n.ltv-channel {\n    display: flex;\n    align-items: center;\n    gap: 0.8em;\n    padding: 0.62em 0.85em;\n    border-radius: var(--ltv-radius-md);\n    background: var(--ltv-bg-card);\n    border: 1px solid var(--ltv-border);\n    cursor: pointer;\n    transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;\n    flex-shrink: 0;\n}\n\n.ltv-channel:hover {\n    background: var(--ltv-bg-card-hover);\n}\n\n.ltv-channel.is-selected {\n    background: rgba(24, 212, 198, 0.14);\n    border-color: rgba(24, 212, 198, 0.52);\n}\n\n.ltv-channel.ltv-focus {\n    background: linear-gradient(90deg, rgba(24, 212, 198, 0.28) 0%, rgba(18, 46, 58, 0.92) 100%);\n    border-color: var(--ltv-accent-bright);\n    box-shadow: var(--ltv-shadow-focus);\n    transform: translateX(4px);\n}\n\n.ltv-channel__num {\n    width: 2.35em;\n    text-align: center;\n    font-size: 0.92em;\n    font-weight: 800;\n    color: var(--ltv-text-muted);\n    flex-shrink: 0;\n}\n\n.ltv-channel.is-selected .ltv-channel__num,\n.ltv-channel.ltv-focus .ltv-channel__num {\n    color: var(--ltv-accent-bright);\n}\n\n.ltv-channel__logo {\n    width: 3.1em;\n    height: 2.25em;\n    border-radius: 8px;\n    background: rgba(255, 255, 255, 0.08);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    overflow: hidden;\n    flex-shrink: 0;\n    padding: 0.2em;\n}\n\n.ltv-channel__logo img {\n    max-width: 100%;\n    max-height: 100%;\n    object-fit: contain;\n    display: block;\n}\n\n.ltv-channel__logo-fallback {\n    font-size: 0.78em;\n    font-weight: 800;\n    color: var(--ltv-accent-bright);\n    letter-spacing: 0.04em;\n}\n\n.ltv-channel__info {\n    flex: 1;\n    min-width: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.18em;\n}\n\n.ltv-channel__name {\n    font-size: 0.98em;\n    font-weight: 700;\n    color: var(--ltv-text-primary);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n\n.ltv-channel__epg {\n    font-size: 0.8em;\n    color: var(--ltv-text-secondary);\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n}\n\n.ltv-channel__badges {\n    display: flex;\n    align-items: center;\n    gap: 0.45em;\n    flex-shrink: 0;\n}\n\n.ltv-playing-eq {\n    display: none;\n    align-items: flex-end;\n    gap: 2px;\n    height: 14px;\n}\n\n.ltv-channel.is-playing .ltv-playing-eq {\n    display: inline-flex;\n}\n\n.ltv-playing-eq span {\n    width: 3px;\n    border-radius: 2px;\n    background: var(--ltv-accent-bright);\n}\n\n.ltv-fav-btn {\n    width: 2em;\n    height: 2em;\n    border-radius: 8px;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    color: var(--ltv-text-muted);\n    background: rgba(255, 255, 255, 0.05);\n    border: 1px solid transparent;\n    cursor: pointer;\n    transition: all 0.16s ease;\n}\n\n.ltv-fav-btn.is-fav {\n    color: var(--ltv-fav);\n    background: rgba(255, 211, 42, 0.14);\n}\n\n.ltv-fav-btn:hover {\n    border-color: var(--ltv-border-strong);\n}\n\n/* --- Right Panel: TV Preview Screen + EPG Details --- */\n.ltv-preview-screen {\n    position: relative;\n    width: 100%;\n    aspect-ratio: 16 / 9;\n    max-height: 52vh;\n    border-radius: var(--ltv-radius-lg);\n    background: #03060a;\n    border: 1px solid rgba(24, 212, 198, 0.28);\n    overflow: hidden;\n    box-shadow: var(--ltv-shadow-lg);\n    flex-shrink: 0;\n}\n\n.ltv-preview-video {\n    width: 100%;\n    height: 100%;\n    object-fit: contain;\n    background: #000;\n    display: block;\n}\n\n.ltv-preview-overlay {\n    position: absolute;\n    inset: 0;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 0.65em;\n    background: radial-gradient(circle at center, rgba(12, 22, 34, 0.72), rgba(4, 8, 13, 0.92));\n    text-align: center;\n    padding: 1.2em;\n    transition: opacity 0.25s ease;\n}\n\n.ltv-preview-overlay.is-hidden {\n    opacity: 0;\n    pointer-events: none;\n}\n\n.ltv-preview-topbar {\n    position: absolute;\n    top: 0.75em;\n    left: 0.85em;\n    right: 0.85em;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    pointer-events: none;\n}\n\n.ltv-live-pill {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.4em;\n    padding: 0.25em 0.65em;\n    border-radius: 999px;\n    background: rgba(8, 14, 22, 0.76);\n    border: 1px solid rgba(255, 71, 87, 0.5);\n    font-size: 0.76em;\n    font-weight: 800;\n    letter-spacing: 0.08em;\n    color: #fff;\n}\n\n.ltv-live-dot {\n    width: 7px;\n    height: 7px;\n    border-radius: 50%;\n    background: var(--ltv-live);\n}\n\n.ltv-stream-badge {\n    padding: 0.25em 0.65em;\n    border-radius: 8px;\n    background: rgba(8, 14, 22, 0.76);\n    border: 1px solid var(--ltv-border);\n    font-size: 0.75em;\n    font-weight: 700;\n    color: var(--ltv-accent-bright);\n}\n\n/* EPG Info Card below Preview */\n.ltv-epg-card {\n    flex: 1;\n    min-height: 0;\n    display: flex;\n    flex-direction: column;\n    gap: 0.65em;\n    padding: 1.05em 1.25em;\n    border-radius: var(--ltv-radius-lg);\n    background: var(--ltv-bg-elevated);\n    border: 1px solid var(--ltv-border);\n    overflow-y: auto;\n}\n\n.ltv-epg-head {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1em;\n}\n\n.ltv-epg-channel-title {\n    font-size: 1.25em;\n    font-weight: 800;\n    color: var(--ltv-text-primary);\n}\n\n.ltv-epg-actions {\n    display: flex;\n    align-items: center;\n    gap: 0.55em;\n    flex-shrink: 0;\n}\n\n.ltv-btn-primary {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.5em;\n    padding: 0.62em 1.2em;\n    border-radius: 11px;\n    background: linear-gradient(135deg, var(--ltv-accent), var(--ltv-accent-deep));\n    color: var(--ltv-text-on-accent);\n    font-size: 0.92em;\n    font-weight: 800;\n    border: 1px solid var(--ltv-accent-bright);\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.ltv-btn-primary:hover,\n.ltv-btn-primary.ltv-focus {\n    background: linear-gradient(135deg, var(--ltv-accent-bright), var(--ltv-accent));\n    box-shadow: var(--ltv-shadow-focus);\n    transform: translateY(-1px) scale(1.02);\n}\n\n.ltv-btn-secondary {\n    display: inline-flex;\n    align-items: center;\n    gap: 0.45em;\n    padding: 0.62em 1em;\n    border-radius: 11px;\n    background: rgba(255, 255, 255, 0.07);\n    color: var(--ltv-text-primary);\n    font-size: 0.9em;\n    font-weight: 600;\n    border: 1px solid var(--ltv-border);\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.ltv-btn-secondary:hover {\n    background: rgba(255, 255, 255, 0.13);\n}\n\n.ltv-btn-secondary.ltv-focus {\n    background: var(--ltv-accent);\n    color: var(--ltv-text-on-accent);\n    border-color: var(--ltv-accent-bright);\n    box-shadow: var(--ltv-shadow-focus);\n}\n\n.ltv-btn-danger {\n    background: rgba(255, 92, 108, 0.15);\n    border-color: rgba(255, 92, 108, 0.45);\n    color: #ff99a4;\n}\n\n.ltv-btn-danger.ltv-focus {\n    background: var(--ltv-danger);\n    color: #fff;\n    border-color: #ff8e99;\n}\n\n.ltv-epg-now {\n    display: flex;\n    flex-direction: column;\n    gap: 0.35em;\n}\n\n.ltv-epg-now__row {\n    display: flex;\n    align-items: baseline;\n    justify-content: space-between;\n    gap: 1em;\n}\n\n.ltv-epg-now__title {\n    font-size: 1.05em;\n    font-weight: 700;\n    color: var(--ltv-accent-bright);\n}\n\n.ltv-epg-now__time {\n    font-size: 0.88em;\n    font-weight: 700;\n    color: var(--ltv-text-secondary);\n    white-space: nowrap;\n}\n\n.ltv-epg-now__desc {\n    font-size: 0.85em;\n    color: var(--ltv-text-secondary);\n    line-height: 1.4;\n    display: -webkit-box;\n    -webkit-line-clamp: 2;\n    -webkit-box-orient: vertical;\n    overflow: hidden;\n}\n\n.ltv-progress {\n    width: 100%;\n    height: 6px;\n    border-radius: 999px;\n    background: rgba(255, 255, 255, 0.1);\n    overflow: hidden;\n}\n\n.ltv-progress__bar {\n    height: 100%;\n    width: 0%;\n    border-radius: 999px;\n    background: linear-gradient(90deg, var(--ltv-accent-deep), var(--ltv-accent-bright));\n    transition: width 0.4s ease;\n}\n\n.ltv-epg-next {\n    display: flex;\n    align-items: center;\n    gap: 0.6em;\n    font-size: 0.86em;\n    color: var(--ltv-text-secondary);\n    padding-top: 0.25em;\n    border-top: 1px solid var(--ltv-border);\n}\n\n.ltv-epg-next__label {\n    color: var(--ltv-text-muted);\n    font-weight: 700;\n    text-transform: uppercase;\n    font-size: 0.82em;\n    letter-spacing: 0.06em;\n}\n\n.ltv-epg-schedule {\n    display: flex;\n    flex-direction: column;\n    gap: 0.28em;\n    margin-top: 0.2em;\n}\n\n.ltv-epg-slot {\n    display: flex;\n    align-items: center;\n    gap: 0.75em;\n    font-size: 0.82em;\n    color: var(--ltv-text-secondary);\n    padding: 0.22em 0.45em;\n    border-radius: 6px;\n    background: rgba(255, 255, 255, 0.03);\n}\n\n.ltv-epg-slot__time {\n    color: var(--ltv-accent);\n    font-weight: 700;\n    min-width: 6.2em;\n}\n\n/* --- VOD Sections (КІНО / ПРЕМ'ЄРИ / СЕРІАЛИ / МУЛЬТФІЛЬМИ) --- */\n.ltv-vod {\n    display: flex;\n    flex-direction: column;\n    gap: 0.85em;\n    height: 100%;\n    min-height: 0;\n}\n\n.ltv-vod__toolbar {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 1em;\n    flex-shrink: 0;\n}\n\n.ltv-vod__grid {\n    flex: 1;\n    min-height: 0;\n    overflow-y: auto;\n    display: grid;\n    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));\n    gap: 1.05em;\n    padding: 0.35em 0.4em 1.2em 0.2em;\n    align-content: start;\n}\n\n.ltv-card {\n    display: flex;\n    flex-direction: column;\n    border-radius: var(--ltv-radius-md);\n    background: var(--ltv-bg-card);\n    border: 1px solid var(--ltv-border);\n    overflow: hidden;\n    cursor: pointer;\n    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;\n}\n\n.ltv-card:hover {\n    transform: translateY(-3px);\n    border-color: rgba(24, 212, 198, 0.45);\n}\n\n.ltv-card.ltv-focus {\n    transform: translateY(-4px) scale(1.03);\n    border-color: var(--ltv-accent-bright);\n    box-shadow: var(--ltv-shadow-focus);\n}\n\n.ltv-card__poster {\n    position: relative;\n    width: 100%;\n    aspect-ratio: 2 / 3;\n    background: linear-gradient(145deg, #132030, #0a111a);\n    overflow: hidden;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.ltv-card__poster img {\n    width: 100%;\n    height: 100%;\n    object-fit: cover;\n    display: block;\n}\n\n.ltv-card__poster-fallback {\n    padding: 1em;\n    text-align: center;\n    font-weight: 800;\n    font-size: 0.95em;\n    color: var(--ltv-accent-bright);\n    opacity: 0.85;\n}\n\n.ltv-card__badge {\n    position: absolute;\n    top: 0.55em;\n    left: 0.55em;\n    padding: 0.2em 0.5em;\n    border-radius: 6px;\n    background: rgba(7, 11, 17, 0.84);\n    border: 1px solid var(--ltv-border-strong);\n    color: var(--ltv-accent-bright);\n    font-size: 0.72em;\n    font-weight: 800;\n}\n\n.ltv-card__rating {\n    position: absolute;\n    top: 0.55em;\n    right: 0.55em;\n    padding: 0.2em 0.48em;\n    border-radius: 6px;\n    background: rgba(7, 11, 17, 0.84);\n    color: var(--ltv-fav);\n    font-size: 0.72em;\n    font-weight: 800;\n}\n\n.ltv-card__body {\n    padding: 0.72em 0.78em 0.85em;\n    display: flex;\n    flex-direction: column;\n    gap: 0.28em;\n}\n\n.ltv-card__title {\n    font-size: 0.92em;\n    font-weight: 700;\n    color: var(--ltv-text-primary);\n    display: -webkit-box;\n    -webkit-line-clamp: 2;\n    -webkit-box-orient: vertical;\n    overflow: hidden;\n}\n\n.ltv-card__meta {\n    font-size: 0.78em;\n    color: var(--ltv-text-secondary);\n}\n\n/* --- Playlists Manager Section --- */\n.ltv-playlists {\n    display: flex;\n    flex-direction: column;\n    gap: 1em;\n    height: 100%;\n    min-height: 0;\n    overflow-y: auto;\n    padding-right: 0.35em;\n}\n\n.ltv-playlists__actions {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 0.65em;\n    flex-shrink: 0;\n}\n\n.ltv-playlists__grid {\n    display: grid;\n    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));\n    gap: 1em;\n}\n\n.ltv-pl-card {\n    display: flex;\n    flex-direction: column;\n    gap: 0.7em;\n    padding: 1.15em 1.25em;\n    border-radius: var(--ltv-radius-lg);\n    background: var(--ltv-bg-elevated);\n    border: 1px solid var(--ltv-border);\n    transition: border-color 0.2s ease, box-shadow 0.2s ease;\n}\n\n.ltv-pl-card.is-active {\n    border-color: var(--ltv-border-strong);\n    background: linear-gradient(160deg, rgba(24, 212, 198, 0.12), rgba(18, 27, 40, 0.92));\n}\n\n.ltv-pl-card__head {\n    display: flex;\n    align-items: flex-start;\n    justify-content: space-between;\n    gap: 0.7em;\n}\n\n.ltv-pl-card__name {\n    font-size: 1.1em;\n    font-weight: 800;\n    color: var(--ltv-text-primary);\n}\n\n.ltv-pl-card__status {\n    font-size: 0.76em;\n    font-weight: 800;\n    padding: 0.24em 0.62em;\n    border-radius: 999px;\n    white-space: nowrap;\n}\n\n.ltv-pl-card__status.is-ok {\n    background: rgba(46, 213, 115, 0.16);\n    color: var(--ltv-success);\n}\n\n.ltv-pl-card__status.is-err {\n    background: rgba(255, 92, 108, 0.16);\n    color: var(--ltv-danger);\n}\n\n.ltv-pl-card__status.is-loading {\n    background: rgba(255, 165, 2, 0.16);\n    color: var(--ltv-warning);\n}\n\n.ltv-pl-card__stats {\n    display: grid;\n    grid-template-columns: repeat(2, 1fr);\n    gap: 0.45em 0.9em;\n    font-size: 0.85em;\n    color: var(--ltv-text-secondary);\n}\n\n.ltv-pl-card__stats strong {\n    color: var(--ltv-text-primary);\n}\n\n.ltv-pl-card__url {\n    font-size: 0.78em;\n    color: var(--ltv-text-muted);\n    overflow: hidden;\n    text-overflow: ellipsis;\n    white-space: nowrap;\n}\n\n.ltv-pl-card__btns {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 0.5em;\n    margin-top: 0.25em;\n}\n\n.ltv-epg-box {\n    padding: 1.1em 1.25em;\n    border-radius: var(--ltv-radius-lg);\n    background: var(--ltv-bg-card);\n    border: 1px solid var(--ltv-border);\n    display: flex;\n    flex-wrap: wrap;\n    align-items: center;\n    justify-content: space-between;\n    gap: 0.9em;\n}\n\n/* --- Empty / Onboarding State --- */\n.ltv-empty {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    text-align: center;\n    gap: 0.85em;\n    padding: 2.8em 2em;\n    border-radius: var(--ltv-radius-lg);\n    background: var(--ltv-bg-elevated);\n    border: 1px dashed rgba(24, 212, 198, 0.35);\n    margin: auto;\n    max-width: 560px;\n}\n\n.ltv-empty__title {\n    font-size: 1.28em;\n    font-weight: 800;\n    color: var(--ltv-text-primary);\n}\n\n.ltv-empty__text {\n    font-size: 0.94em;\n    color: var(--ltv-text-secondary);\n    line-height: 1.5;\n}\n\n/* --- Responsive Adaptations --- */\n@media (max-width: 980px) {\n    .ltv-shell {\n        padding: 0.75em 0.9em;\n    }\n    .ltv-header {\n        flex-wrap: wrap;\n        gap: 0.65em;\n    }\n    .ltv-tv {\n        flex-direction: column-reverse;\n        overflow-y: auto;\n    }\n    .ltv-tv__left {\n        width: 100%;\n        max-width: none;\n        min-width: 0;\n        height: 48vh;\n    }\n    .ltv-preview-screen {\n        max-height: 34vh;\n    }\n}\n\n/* Offline stream health indicator (verified during playback attempt) */\n.ltv-channel.is-offline {\n    opacity: 0.62;\n    border-color: rgba(255, 92, 108, 0.28);\n}\n\n.ltv-channel.is-offline .ltv-channel__epg {\n    color: var(--ltv-danger);\n}\n\n\n/* css/animations.css */\n/* ==========================================================================\n * LAMPA TV — Animations, Loaders & Focus Micro-Interactions\n * ========================================================================== */\n\n@keyframes ltvFadeSlide {\n    from {\n        opacity: 0;\n        transform: translateY(10px);\n    }\n    to {\n        opacity: 1;\n        transform: translateY(0);\n    }\n}\n\n@keyframes ltvSpin {\n    from {\n        transform: rotate(0deg);\n    }\n    to {\n        transform: rotate(360deg);\n    }\n}\n\n@keyframes ltvPulseLive {\n    0%, 100% {\n        opacity: 1;\n        transform: scale(1);\n    }\n    50% {\n        opacity: 0.45;\n        transform: scale(0.8);\n    }\n}\n\n@keyframes ltvEqBar {\n    0%, 100% {\n        height: 4px;\n    }\n    50% {\n        height: 14px;\n    }\n}\n\n.ltv-section-enter {\n    animation: ltvFadeSlide 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;\n}\n\n.ltv-card-enter {\n    animation: ltvFadeSlide 0.24s ease-out both;\n}\n\n.ltv-spinner {\n    width: 38px;\n    height: 38px;\n    border-radius: 50%;\n    border: 3px solid rgba(24, 212, 198, 0.2);\n    border-top-color: var(--ltv-accent-bright);\n    animation: ltvSpin 0.85s linear infinite;\n}\n\n.ltv-live-dot {\n    animation: ltvPulseLive 1.6s ease-in-out infinite;\n}\n\n.ltv-playing-eq span:nth-child(1) {\n    animation: ltvEqBar 0.85s ease-in-out infinite;\n}\n\n.ltv-playing-eq span:nth-child(2) {\n    animation: ltvEqBar 0.85s ease-in-out 0.22s infinite;\n}\n\n.ltv-playing-eq span:nth-child(3) {\n    animation: ltvEqBar 0.85s ease-in-out 0.44s infinite;\n}\n\n/* Reduced motion / Smart TV low-power mode */\n.ltv-root.ltv-no-anim *,\n.ltv-root.ltv-no-anim *::before,\n.ltv-root.ltv-no-anim *::after {\n    animation: none !important;\n    transition: none !important;\n}\n";
         (document.head || document.getElementsByTagName("head")[0]).appendChild(style);
     }
 })(typeof window !== "undefined" ? window : global);
@@ -24,9 +24,18 @@
 
     var LampaTV = global.LampaTV = global.LampaTV || {};
 
-    LampaTV.VERSION = '1.0.0';
+    LampaTV.VERSION = '1.1.0';
     LampaTV.PLUGIN_ID = 'lampa_tv';
     LampaTV.PLUGIN_NAME = 'LAMPA TV';
+
+    LampaTV.DEFAULT_PLAYLIST = {
+        id: 'default_ua_iptv',
+        name: 'Українське ТБ (Вбудований)',
+        url: 'https://iptv-org.github.io/iptv/countries/ua.m3u',
+        type: 'url',
+        isDefault: true,
+        autoUpdateHours: 24
+    };
 
     LampaTV.SECTIONS = [
         { id: 'tv', label: 'ТБ' },
@@ -93,7 +102,12 @@
 
         initials: function (name) {
             if (!name) return 'TV';
-            var clean = String(name).replace(/[^A-Za-zА-Яа-яІіЇїЄєҐґ0-9\s]/g, ' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+            var clean = String(name)
+                .replace(/\[[^\]]*\]/g, ' ')
+                .replace(/\([^\)]*\)/g, ' ')
+                .replace(/[^A-Za-zА-Яа-яІіЇїЄєҐґ0-9\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .replace(/^\s+|\s+$/g, '');
             if (!clean) return 'TV';
             var parts = clean.split(' ');
             if (parts.length >= 2) {
@@ -111,6 +125,9 @@
             if (!str) return '';
             return String(str)
                 .toLowerCase()
+                .replace(/\[[^\]]*\]/g, ' ')
+                .replace(/\([^\)]*\)/g, ' ')
+                .replace(/@[a-z0-9]+/gi, '')
                 .replace(/\s+(hd|fhd|uhd|4k|sd|ua|tv|тв)\b/gi, '')
                 .replace(/[^a-zа-яіїєґ0-9]/gi, '');
         }
@@ -182,6 +199,7 @@
 
     var KEYS = {
         PLAYLISTS: 'lampa_tv_playlists',
+        PLAYLIST_CACHE_PREFIX: 'lampa_tv_pl_cache_',
         ACTIVE_PLAYLIST: 'lampa_tv_active_playlist',
         FAVORITES: 'lampa_tv_favorites',
         LAST_CHANNEL: 'lampa_tv_last_channel',
@@ -207,7 +225,7 @@
     DEFAULTS[KEYS.PREVIEW_ENABLED] = true;
     DEFAULTS[KEYS.PREVIEW_MUTED] = true;
     DEFAULTS[KEYS.PREVIEW_DELAY] = 600;
-    DEFAULTS[KEYS.AUTO_UPDATE_HOURS] = 12;
+    DEFAULTS[KEYS.AUTO_UPDATE_HOURS] = 24;
     DEFAULTS[KEYS.QUALITY_PREF] = 'auto';
     DEFAULTS[KEYS.UI_COMPACT] = false;
     DEFAULTS[KEYS.UI_ANIMATIONS] = true;
@@ -302,6 +320,7 @@
                     name: p.name,
                     type: p.type || 'url',
                     url: p.url || '',
+                    isDefault: !!p.isDefault,
                     rawContent: p.type === 'file' ? (p.rawContent || '') : '',
                     channelCount: p.channelCount || 0,
                     vodCount: p.vodCount || 0,
@@ -312,6 +331,26 @@
                 });
             }
             rawSet(KEYS.PLAYLISTS, clean);
+        },
+
+        getPlaylistCache: function (playlistId) {
+            if (!playlistId) return '';
+            var val = rawGet(KEYS.PLAYLIST_CACHE_PREFIX + playlistId, '');
+            return typeof val === 'string' ? val : '';
+        },
+
+        setPlaylistCache: function (playlistId, rawText) {
+            if (!playlistId || typeof rawText !== 'string') return;
+            // Guard against exceeding Smart TV localStorage limits (~5MB total)
+            if (rawText.length > 1500000) return;
+            try {
+                rawSet(KEYS.PLAYLIST_CACHE_PREFIX + playlistId, rawText);
+            } catch (e) {}
+        },
+
+        removePlaylistCache: function (playlistId) {
+            if (!playlistId) return;
+            rawSet(KEYS.PLAYLIST_CACHE_PREFIX + playlistId, '');
         },
 
         getActivePlaylistId: function () {
@@ -370,11 +409,13 @@
         },
 
         getSettings: function () {
+            var autoHrs = parseInt(rawGet(KEYS.AUTO_UPDATE_HOURS, 24), 10);
+            if (isNaN(autoHrs)) autoHrs = 24;
             return {
                 previewEnabled: toBool(rawGet(KEYS.PREVIEW_ENABLED, true), true),
                 previewMuted: toBool(rawGet(KEYS.PREVIEW_MUTED, true), true),
                 previewDelay: parseInt(rawGet(KEYS.PREVIEW_DELAY, 600), 10) || 600,
-                autoUpdateHours: parseInt(rawGet(KEYS.AUTO_UPDATE_HOURS, 12), 10),
+                autoUpdateHours: autoHrs,
                 qualityPref: String(rawGet(KEYS.QUALITY_PREF, 'auto') || 'auto'),
                 uiCompact: toBool(rawGet(KEYS.UI_COMPACT, false), false),
                 uiAnimations: toBool(rawGet(KEYS.UI_ANIMATIONS, true), true),
@@ -406,9 +447,42 @@
         return proxy + url;
     }
 
+    function formatHttpError(status, fallback) {
+        if (status === 403) return 'Доступ заборонено сервером (HTTP 403)';
+        if (status === 404) return 'Ресурс не знайдено (HTTP 404)';
+        if (status === 429) return 'Занадто багато запитів (HTTP 429)';
+        if (status >= 500) return 'Тимчасова помилка сервера (HTTP ' + status + ')';
+        if (status > 0) return 'Помилка HTTP ' + status;
+        return fallback || 'Мережева помилка або блокування CORS';
+    }
+
     function NetworkClient() {
         this._requests = [];
     }
+
+    NetworkClient.prototype._fetchViaXhr = function (targetUrl, timeout, onSuccess, onError) {
+        try {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', targetUrl, true);
+            xhr.timeout = timeout;
+            xhr.onload = function () {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    if (onSuccess) onSuccess(xhr.responseText || '');
+                } else {
+                    if (onError) onError(formatHttpError(xhr.status));
+                }
+            };
+            xhr.onerror = function () {
+                if (onError) onError('Мережева помилка або блокування CORS');
+            };
+            xhr.ontimeout = function () {
+                if (onError) onError('Перевищено час очікування відповіді');
+            };
+            xhr.send();
+        } catch (err) {
+            if (onError) onError(err && err.message ? err.message : 'Помилка мережевого запиту');
+        }
+    };
 
     NetworkClient.prototype.fetchText = function (url, onSuccess, onError, timeoutMs) {
         var self = this;
@@ -428,46 +502,30 @@
             if (typeof reg.timeout === 'function') {
                 reg.timeout(timeout);
             }
-            var method = typeof reg.native === 'function' ? 'native' : 'silent';
-            reg[method](targetUrl, function (data) {
+
+            var primary = typeof reg.native === 'function' ? 'native' : 'silent';
+            reg[primary](targetUrl, function (data) {
                 var text = typeof data === 'string' ? data : (data ? String(data) : '');
                 if (onSuccess) onSuccess(text);
             }, function (a, b) {
-                var reason = 'Не вдалося завантажити ресурс';
-                if (a && a.status) {
-                    reason = 'Помилка HTTP ' + a.status;
-                } else if (typeof b === 'string' && b) {
-                    reason = b;
+                // Fallback to direct XHR when Lampa.Reguest fails (e.g. GitHub Pages CORS-enabled endpoints)
+                if (typeof XMLHttpRequest !== 'undefined') {
+                    self._fetchViaXhr(targetUrl, timeout, onSuccess, function (xhrErr) {
+                        var status = a && a.status ? a.status : 0;
+                        var reason = status ? formatHttpError(status) : (xhrErr || (typeof b === 'string' && b ? b : 'Не вдалося завантажити ресурс'));
+                        if (onError) onError(reason);
+                    });
+                    return;
                 }
-                if (onError) onError(reason);
+                var statusCode = a && a.status ? a.status : 0;
+                if (onError) onError(formatHttpError(statusCode, typeof b === 'string' ? b : ''));
             }, false, {
                 dataType: 'text'
             });
             return;
         }
 
-        // Fallback XHR (standard browser environments)
-        try {
-            var xhr = new XMLHttpRequest();
-            xhr.open('GET', targetUrl, true);
-            xhr.timeout = timeout;
-            xhr.onload = function () {
-                if (xhr.status >= 200 && xhr.status < 300) {
-                    if (onSuccess) onSuccess(xhr.responseText || '');
-                } else {
-                    if (onError) onError('Помилка HTTP ' + xhr.status);
-                }
-            };
-            xhr.onerror = function () {
-                if (onError) onError('Мережева помилка або блокування CORS');
-            };
-            xhr.ontimeout = function () {
-                if (onError) onError('Перевищено час очікування відповіді');
-            };
-            xhr.send();
-        } catch (err) {
-            if (onError) onError(err && err.message ? err.message : 'Помилка мережевого запиту');
-        }
+        this._fetchViaXhr(targetUrl, timeout, onSuccess, onError);
     };
 
     NetworkClient.prototype.pickLocalFile = function (accept, onSuccess, onError) {
@@ -541,7 +599,6 @@
     }
 
     function extractTitle(extinfLine) {
-        // Title is after the last unquoted comma in #EXTINF line
         var inQuotes = false;
         var commaIdx = -1;
         for (var i = 0; i < extinfLine.length; i++) {
@@ -561,6 +618,28 @@
         return m ? parseFloat(m[1]) : -1;
     }
 
+    function parseTitleTags(rawTitle) {
+        var quality = '';
+        var geoBlocked = /\[geo-?blocked\]/i.test(rawTitle);
+        var not247 = /\[not\s*24\/7\]/i.test(rawTitle);
+        var qMatch = rawTitle.match(/\((4k|2160p|1080p|720p|576p|480p|360p)\)/i);
+        if (qMatch) quality = qMatch[1];
+
+        var cleanName = LampaTV.Utils.trim(
+            rawTitle
+                .replace(/\[geo-?blocked\]/gi, '')
+                .replace(/\[not\s*24\/7\]/gi, '')
+                .replace(/\s+/g, ' ')
+        );
+
+        return {
+            cleanName: cleanName || rawTitle,
+            quality: quality,
+            geoBlocked: geoBlocked,
+            not247: not247
+        };
+    }
+
     function parseM3U(content, options) {
         var opts = options || {};
         var playlistId = opts.playlistId || 'default';
@@ -574,7 +653,6 @@
             };
         }
 
-        // Strip UTF-8 BOM
         var text = content.replace(/^\uFEFF/, '');
         var lines = text.split(/\r?\n/);
 
@@ -600,13 +678,17 @@
 
             if (/^#EXTINF:/i.test(line)) {
                 var attrs = parseAttributes(line);
-                var title = extractTitle(line) || attrs['tvg-name'] || 'Без назви';
+                var rawTitle = extractTitle(line) || attrs['tvg-name'] || 'Без назви';
+                var titleMeta = parseTitleTags(rawTitle);
                 var duration = parseDuration(line);
+                var rawTvgId = attrs['tvg-id'] || '';
+                var cleanTvgId = rawTvgId.replace(/@[A-Za-z0-9]+$/, '');
 
                 current = {
                     duration: duration,
-                    tvgId: attrs['tvg-id'] || '',
-                    tvgName: attrs['tvg-name'] || title,
+                    tvgId: cleanTvgId || rawTvgId,
+                    rawTvgId: rawTvgId,
+                    tvgName: attrs['tvg-name'] || titleMeta.cleanName,
                     tvgLogo: attrs['tvg-logo'] || attrs['logo'] || '',
                     groupTitle: attrs['group-title'] || nextGroup || '',
                     tvgChno: attrs['tvg-chno'] ? parseInt(attrs['tvg-chno'], 10) : 0,
@@ -618,7 +700,10 @@
                     vodRating: attrs['vod-rating'] || attrs['rating'] || '',
                     vodGenre: attrs['vod-genre'] || attrs['genre'] || '',
                     vodDesc: attrs['vod-desc'] || attrs['description'] || attrs['plot'] || '',
-                    title: title,
+                    title: titleMeta.cleanName,
+                    qualityTag: titleMeta.quality,
+                    geoBlocked: titleMeta.geoBlocked,
+                    not247: titleMeta.not247,
                     headers: {}
                 };
                 nextGroup = '';
@@ -651,12 +736,12 @@
                 continue;
             }
 
-            // Stream URL line
             if (LampaTV.Utils.isValidUrl(line)) {
                 channelNumber += 1;
                 var meta = current || {
                     duration: -1,
                     tvgId: '',
+                    rawTvgId: '',
                     tvgName: 'Канал ' + channelNumber,
                     tvgLogo: '',
                     groupTitle: nextGroup || '',
@@ -670,8 +755,15 @@
                     vodGenre: '',
                     vodDesc: '',
                     title: 'Канал ' + channelNumber,
+                    qualityTag: '',
+                    geoBlocked: false,
+                    not247: false,
                     headers: {}
                 };
+
+                var groups = meta.groupTitle
+                    ? meta.groupTitle.split(';').map(function (g) { return LampaTV.Utils.trim(g); }).filter(Boolean)
+                    : [];
 
                 var itemKey = playlistId + '::' + (meta.tvgId || LampaTV.Utils.normalizeKey(meta.title) || channelNumber) + '::' + channelNumber;
                 items.push({
@@ -679,14 +771,19 @@
                     number: meta.tvgChno > 0 ? meta.tvgChno : channelNumber,
                     name: meta.title,
                     tvgId: meta.tvgId,
+                    rawTvgId: meta.rawTvgId,
                     tvgName: meta.tvgName,
                     logo: meta.tvgLogo,
-                    group: meta.groupTitle,
+                    group: groups.length ? groups[0] : (meta.groupTitle || ''),
+                    groups: groups,
                     country: meta.tvgCountry,
                     language: meta.tvgLanguage,
                     catchup: meta.catchup,
                     catchupDays: meta.catchupDays,
                     duration: meta.duration,
+                    qualityTag: meta.qualityTag || '',
+                    geoBlocked: !!meta.geoBlocked,
+                    not247: !!meta.not247,
                     vodYear: meta.vodYear,
                     vodRating: meta.vodRating,
                     vodGenre: meta.vodGenre,
@@ -965,7 +1062,7 @@
     ];
 
     var VOD_FILE_RE = /\.(mp4|mkv|avi|mov|wmv|flv|webm)(\?.*)?$/i;
-    var VOD_GROUP_RE = /\b(vod|фільми\s*vod|кінозал|кінотеатр|movies|cinema|серіали|series|мультфільми\s*vod|cartoons\s*vod|прем['’`]?єри|новинки)\b/i;
+    var VOD_GROUP_RE = /\b(vod|фільми\s*vod|кінозал|кінотеатр|серіали|series|мультфільми\s*vod|cartoons\s*vod|прем['’`]?єри|новинки)\b/i;
     var SERIES_EPISODE_RE = /(?:^|[\s._\-\(])(?:S(\d{1,2})\s*E(\d{1,3})|(\d{1,2})x(\d{1,3})|(?:сезон|season)\s*(\d{1,2})\s*[,.\-\s]*(?:серія|серия|ep|episode)\s*(\d{1,3}))/i;
     var CARTOON_RE = /(мульт|анімац|анимац|cartoon|anime|disney|pixar|dreamworks|дитяч.*фільм)/i;
     var SERIES_GROUP_RE = /(серіал|сериал|series|tv\s*shows|сезон)/i;
@@ -1003,36 +1100,38 @@
 
     function matchTvCategories(item) {
         var cats = ['all'];
-        var text = ((item.group || '') + ' ' + (item.name || '') + ' ' + (item.country || '') + ' ' + (item.language || '')).toLowerCase();
+        var allGroups = (item.groups && item.groups.length) ? item.groups.join(' ') : (item.group || '');
+        var text = (allGroups + ' ' + (item.name || '') + ' ' + (item.country || '') + ' ' + (item.language || '') + ' ' + (item.tvgId || '')).toLowerCase();
 
-        if (/(україн|украин|\bua\b|\bukr\b|1\+1|іств|ictv|стб|новий канал|інтер|тетра|тет|2\+2|суспільне|плюсплюс|піксель|мегого|уніан|прямий|еспресо|5 канал|24 канал)/i.test(text)) {
+        var isDefaultUa = LampaTV.DEFAULT_PLAYLIST && item.playlistId === LampaTV.DEFAULT_PLAYLIST.id;
+        if (isDefaultUa || /\.ua\b|україн|украин|\bua\b|\bukr\b|1\+1|ictv|стб|новий канал|інтер|тет|2\+2|суспільне|плюсплюс|піксель|уніан|прямий|еспресо|5 канал|24 канал/i.test(text)) {
             cats.push('ukrainian');
         }
-        if (/(національн|национальн|загальн|общенац|1\+1|ictv|стб|новий канал|інтер|суспільне|рада|2\+2|тет|нтн)/i.test(text)) {
+        if (/\bgeneral\b|\bpublic\b|\blegislative\b|національн|национальн|загальн|общенац|1\+1|ictv|стб|новий канал|інтер|суспільне|рада|2\+2|тет|нтн|pershyi|перший/i.test(text)) {
             cats.push('national');
         }
-        if (/(регіональн|региональн|обласн|місцев|київ|львів|одеса|харків|дніпро|закарпат|суспільне\s+\S+)/i.test(text)) {
+        if (/\bregional\b|\blocal\b|регіональн|региональн|обласн|місцев|київ|львів|одеса|харків|дніпро|закарпат|вінниц|полтав|черніг|рівне|волин|суми|хмельн|терноп|івано-франк|чернів|миколаїв|херсон|запоріж|житомир|черкас|кропивн|суспільне\s+\S+/i.test(text)) {
             cats.push('regional');
         }
-        if (/(новин|новост|news|24 канал|еспресо|прямий|5 канал|cnn|bbc|euronews|уніан|ми-україна)/i.test(text)) {
+        if (/\bnews\b|\bbusiness\b|новин|новост|24 канал|еспресо|прямий|5 канал|cnn|bbc|euronews|уніан|ми-україна|армія|рада|freeдом/i.test(text)) {
             cats.push('news');
         }
-        if (/(фільм|фильм|кіно|кино|movie|cinema|hbo|tv1000|vip|action|комеді|драм|фантаст)/i.test(text)) {
+        if (/\bmovies\b|\bcinema\b|\bclassic\b|фільм|фильм|кіно|кино|hbo|tv1000|vip|action|комеді|драм|фантаст/i.test(text)) {
             cats.push('movies');
         }
-        if (/(спорт|sport|футбол|football|setanta|eurosport|xsport|ufc|nba|f1|бокс|теніс)/i.test(text)) {
+        if (/\bsports?\b|спорт|футбол|football|setanta|eurosport|xsport|ufc|nba|f1|бокс|теніс|megogo\s*спорт/i.test(text)) {
             cats.push('sport');
         }
-        if (/(розважальн|развлекат|entertainment|комед|гумор|шоу|тет|новий канал|стб|квартал|к1|к2|м1)/i.test(text)) {
+        if (/\bentertainment\b|\bcomedy\b|\blifestyle\b|\bseries\b|розважальн|развлекат|комед|гумор|шоу|тет|новий канал|стб|квартал|к1|к2|сонце|оце/i.test(text)) {
             cats.push('entertainment');
         }
-        if (/(дитяч|детск|kids|мульт|плюсплюс|піксель|nickelodeon|cartoon|disney|малятко|нікелодеон)/i.test(text)) {
+        if (/\bkids\b|\banimation\b|\bfamily\b|дитяч|детск|мульт|плюсплюс|піксель|nickelodeon|cartoon|disney|малятко|нікелодеон|лялечка/i.test(text)) {
             cats.push('kids');
         }
-        if (/(пізнавальн|познават|документ|discovery|national geographic|nat geo|history|viasat|science|природ|тварин|мега)/i.test(text)) {
+        if (/\bdocumentary\b|\beducation\b|\bscience\b|\bculture\b|\bhistory\b|\btravel\b|\bnature\b|\breligious\b|пізнавальн|познават|документ|discovery|national geographic|nat geo|viasat|природ|тварин|мега|культура|історія|наука/i.test(text)) {
             cats.push('educational');
         }
-        if (/(музичн|музык|music|mtv|m1|m2|м1|м2|vh1|mezzo|хіт|радіо|radio)/i.test(text)) {
+        if (/\bmusic\b|музичн|музык|mtv|m1|m2|м1|м2|vh1|mezzo|хіт|радіо|radio|music\s*box|eu\s*music|4ever/i.test(text)) {
             cats.push('music');
         }
 
@@ -1120,14 +1219,11 @@
                 movies.push(vodObj);
             }
 
-            // Premieres: recent release year (current or previous year) OR explicitly marked as premiere/new in playlist
-            // Note: addedAt is strictly tracked as playlist addition time, NOT cinema premiere date!
             if (!isSeries && ((year && year >= currentYear - 1) || /(прем['’`]?єр|новинк|new|fresh)/i.test(item.group || ''))) {
                 premieres.push(vodObj);
             }
         }
 
-        // Convert seriesMap to sorted array
         var series = [];
         var sKeys = Object.keys(seriesMap);
         for (var j = 0; j < sKeys.length; j++) {
@@ -1143,7 +1239,6 @@
             series.push(sObj);
         }
 
-        // If no items explicitly matched recent release year, show newest added movies in Premieres clearly labeled as recently added
         if (!premieres.length && movies.length) {
             premieres = movies.slice().sort(function (a, b) {
                 if (b.year !== a.year) return b.year - a.year;
@@ -1176,7 +1271,7 @@
             for (var c = 0; c < cats.length; c++) {
                 counts[cats[c]] = (counts[cats[c]] || 0) + 1;
             }
-            if (ch.group) {
+            if (ch.group && ch.group.toLowerCase() !== 'undefined') {
                 var gKey = 'group:' + ch.group;
                 customGroups[gKey] = (customGroups[gKey] || 0) + 1;
             }
@@ -1191,13 +1286,20 @@
             }
         }
 
+        // Add any playlist-specific custom groups not already covered by built-in labels
+        var builtInAliases = {
+            'general': true, 'news': true, 'movies': true, 'sport': true, 'sports': true,
+            'entertainment': true, 'kids': true, 'animation': true, 'documentary': true,
+            'education': true, 'music': true, 'regional': true, 'local': true
+        };
         var gKeys = Object.keys(customGroups);
         for (var g = 0; g < gKeys.length; g++) {
             var rawName = gKeys[g].substring(6);
-            // Avoid duplicating exact built-in label
+            var lower = rawName.toLowerCase();
+            if (builtInAliases[lower]) continue;
             var dup = false;
             for (var r = 0; r < result.length; r++) {
-                if (result[r].label.toLowerCase() === rawName.toLowerCase()) {
+                if (result[r].label.toLowerCase() === lower) {
                     dup = true;
                     break;
                 }
@@ -1230,6 +1332,8 @@
         this._net = new LampaTV.NetworkClient();
         this._itemsByPlaylist = {};
         this._catalogCache = null;
+        this._loadingIds = {};
+        this._initialized = false;
     }
 
     PlaylistService.prototype.getPlaylists = function () {
@@ -1240,20 +1344,70 @@
         return LampaTV.Storage.getActivePlaylistId();
     };
 
+    PlaylistService.prototype.isLoadingAny = function () {
+        return Object.keys(this._loadingIds).length > 0;
+    };
+
     PlaylistService.prototype.setActivePlaylist = function (id) {
         LampaTV.Storage.setActivePlaylistId(id || 'all');
         this._catalogCache = null;
         LampaTV.events.emit('catalog:changed', { activePlaylistId: id || 'all' });
     };
 
-    PlaylistService.prototype._storeParsed = function (playlist, parsed) {
+    PlaylistService.prototype.ensureDefaultPlaylist = function () {
+        var def = LampaTV.DEFAULT_PLAYLIST;
+        if (!def || !def.url) return null;
+
+        var playlists = this.getPlaylists();
+        var existing = null;
+        for (var i = 0; i < playlists.length; i++) {
+            if (playlists[i].id === def.id || playlists[i].isDefault) {
+                existing = playlists[i];
+                break;
+            }
+        }
+
+        if (!existing) {
+            existing = {
+                id: def.id,
+                name: def.name,
+                type: 'url',
+                url: def.url,
+                isDefault: true,
+                rawContent: '',
+                channelCount: 0,
+                vodCount: 0,
+                updatedAt: 0,
+                status: 'loading',
+                error: '',
+                epgUrl: ''
+            };
+            playlists.unshift(existing);
+            LampaTV.Storage.savePlaylists(playlists);
+        } else if (existing.url !== def.url) {
+            existing.url = def.url;
+            existing.isDefault = true;
+            LampaTV.Storage.savePlaylists(playlists);
+        }
+
+        return existing;
+    };
+
+    PlaylistService.prototype._storeParsed = function (playlist, parsed, rawText, fromCache) {
         this._itemsByPlaylist[playlist.id] = parsed.items || [];
         var classified = LampaTV.CatalogClassifier.classify(parsed.items || []);
         playlist.channelCount = classified.channels.length;
         playlist.vodCount = classified.movies.length + classified.series.length + classified.cartoons.length;
-        playlist.updatedAt = Date.now();
-        playlist.status = 'ok';
-        playlist.error = '';
+
+        if (!fromCache) {
+            playlist.updatedAt = Date.now();
+            playlist.status = 'ok';
+            playlist.error = '';
+            if (rawText) {
+                LampaTV.Storage.setPlaylistCache(playlist.id, rawText);
+            }
+        }
+
         if (parsed.epgUrl) {
             playlist.epgUrl = parsed.epgUrl;
             if (!LampaTV.Storage.getEpgUrl()) {
@@ -1266,8 +1420,25 @@
         this._catalogCache = null;
     };
 
+    PlaylistService.prototype._loadFromCacheIfAvailable = function (playlist) {
+        if (!playlist || this._itemsByPlaylist[playlist.id]) return false;
+        var cachedRaw = playlist.type === 'file'
+            ? (playlist.rawContent || '')
+            : LampaTV.Storage.getPlaylistCache(playlist.id);
+        if (!cachedRaw) return false;
+
+        var parsed = LampaTV.M3UParser.parse(cachedRaw, {
+            playlistId: playlist.id,
+            addedAt: playlist.updatedAt || Date.now()
+        });
+        if (parsed.ok) {
+            this._storeParsed(playlist, parsed, null, true);
+            return true;
+        }
+        return false;
+    };
+
     PlaylistService.prototype.addUrlPlaylist = function (name, url, cb) {
-        var self = this;
         var cleanUrl = LampaTV.Utils.trim(url);
         var cleanName = LampaTV.Utils.trim(name) || 'IPTV Плейлист';
 
@@ -1282,6 +1453,7 @@
             name: cleanName,
             type: 'url',
             url: cleanUrl,
+            isDefault: false,
             rawContent: '',
             channelCount: 0,
             vodCount: 0,
@@ -1308,6 +1480,7 @@
             name: cleanName,
             type: 'file',
             url: 'Локальний файл',
+            isDefault: false,
             rawContent: rawContent || '',
             channelCount: 0,
             vodCount: 0,
@@ -1323,7 +1496,7 @@
             return;
         }
 
-        this._storeParsed(pl, parsed);
+        this._storeParsed(pl, parsed, null, false);
         playlists.push(pl);
         LampaTV.Storage.savePlaylists(playlists);
         LampaTV.events.emit('playlists:updated', { playlists: playlists });
@@ -1349,7 +1522,7 @@
         if (target.type === 'file') {
             var parsedFile = LampaTV.M3UParser.parse(target.rawContent, { playlistId: target.id, addedAt: target.updatedAt || Date.now() });
             if (parsedFile.ok) {
-                self._storeParsed(target, parsedFile);
+                self._storeParsed(target, parsedFile, null, false);
                 LampaTV.Storage.savePlaylists(playlists);
                 LampaTV.events.emit('playlists:updated', { playlists: playlists });
                 LampaTV.events.emit('catalog:changed', {});
@@ -1364,12 +1537,14 @@
             return;
         }
 
+        this._loadingIds[id] = true;
         target.status = 'loading';
         target.error = '';
         LampaTV.Storage.savePlaylists(playlists);
         LampaTV.events.emit('playlists:updated', { playlists: playlists });
 
         this._net.fetchText(target.url, function (text) {
+            delete self._loadingIds[id];
             var parsed = LampaTV.M3UParser.parse(text, { playlistId: target.id, addedAt: Date.now() });
             var freshList = self.getPlaylists();
             var item = null;
@@ -1382,31 +1557,49 @@
             if (!item) return;
 
             if (!parsed.ok) {
-                item.status = 'error';
-                item.error = parsed.error;
+                var hadCache = self._loadFromCacheIfAvailable(item) || !!(self._itemsByPlaylist[id] && self._itemsByPlaylist[id].length);
+                item.status = hadCache ? 'cached' : 'error';
+                item.error = hadCache
+                    ? ('Оновлення не вдалося (' + parsed.error + ') — показано збережений список')
+                    : parsed.error;
                 LampaTV.Storage.savePlaylists(freshList);
                 LampaTV.events.emit('playlists:updated', { playlists: freshList });
-                if (cb) cb(false, parsed.error);
+                LampaTV.events.emit('catalog:changed', { fallback: hadCache });
+                if (cb) cb(false, item.error);
                 return;
             }
 
-            self._storeParsed(item, parsed);
+            self._storeParsed(item, parsed, text, false);
             LampaTV.Storage.savePlaylists(freshList);
             LampaTV.events.emit('playlists:updated', { playlists: freshList });
             LampaTV.events.emit('catalog:changed', {});
             if (cb) cb(true, 'Оновлено: ' + item.channelCount + ' каналів' + (item.vodCount ? ', ' + item.vodCount + ' VOD' : ''));
         }, function (errMsg) {
+            delete self._loadingIds[id];
             var freshList = self.getPlaylists();
+            var failedItem = null;
             for (var k = 0; k < freshList.length; k++) {
                 if (freshList[k].id === id) {
-                    freshList[k].status = 'error';
-                    freshList[k].error = errMsg || 'URL недоступний';
+                    failedItem = freshList[k];
                     break;
                 }
             }
-            LampaTV.Storage.savePlaylists(freshList);
-            LampaTV.events.emit('playlists:updated', { playlists: freshList });
-            if (cb) cb(false, errMsg || 'URL недоступний');
+            if (failedItem) {
+                var hasCached = self._loadFromCacheIfAvailable(failedItem) || !!(self._itemsByPlaylist[id] && self._itemsByPlaylist[id].length);
+                failedItem.status = hasCached ? 'cached' : 'error';
+                failedItem.error = hasCached
+                    ? ('Джерело недоступне — використовується збережений список (' + (errMsg || 'мережева помилка') + ')')
+                    : (errMsg || 'URL недоступний');
+                LampaTV.Storage.savePlaylists(freshList);
+                LampaTV.events.emit('playlists:updated', { playlists: freshList });
+                LampaTV.events.emit('catalog:changed', { fallback: hasCached });
+                if (hasCached && typeof Lampa !== 'undefined' && Lampa.Noty) {
+                    Lampa.Noty.show('Основне джерело тимчасово недоступне — показано збережений список каналів');
+                }
+                if (cb) cb(false, failedItem.error);
+            } else if (cb) {
+                cb(false, errMsg || 'URL недоступний');
+            }
         });
     };
 
@@ -1433,39 +1626,53 @@
         var playlists = this.getPlaylists();
         var next = [];
         for (var i = 0; i < playlists.length; i++) {
-            if (playlists[i].id !== id) next.push(playlists[i]);
+            if (playlists[i].id === id) {
+                // Keep built-in default playlist protected from accidental permanent removal
+                if (playlists[i].isDefault) {
+                    next.push(playlists[i]);
+                    continue;
+                }
+                continue;
+            }
+            next.push(playlists[i]);
         }
-        delete this._itemsByPlaylist[id];
-        this._catalogCache = null;
-        LampaTV.Storage.savePlaylists(next);
-        if (this.getActivePlaylistId() === id) {
-            LampaTV.Storage.setActivePlaylistId('all');
+        if (next.length !== playlists.length) {
+            delete this._itemsByPlaylist[id];
+            LampaTV.Storage.removePlaylistCache(id);
+            this._catalogCache = null;
+            LampaTV.Storage.savePlaylists(next);
+            if (this.getActivePlaylistId() === id) {
+                LampaTV.Storage.setActivePlaylistId('all');
+            }
+            LampaTV.events.emit('playlists:updated', { playlists: next });
+            LampaTV.events.emit('catalog:changed', {});
+            return true;
         }
-        LampaTV.events.emit('playlists:updated', { playlists: next });
-        LampaTV.events.emit('catalog:changed', {});
+        return false;
     };
 
     PlaylistService.prototype.init = function () {
+        this.ensureDefaultPlaylist();
         var playlists = this.getPlaylists();
         var settings = LampaTV.Storage.getSettings();
-        var maxAgeMs = (settings.autoUpdateHours > 0) ? settings.autoUpdateHours * 3600 * 1000 : 0;
+        var updateHours = settings.autoUpdateHours > 0 ? settings.autoUpdateHours : 24;
+        var maxAgeMs = settings.autoUpdateHours === 0 ? 0 : updateHours * 3600 * 1000;
         var now = Date.now();
 
         for (var i = 0; i < playlists.length; i++) {
             var pl = playlists[i];
-            if (pl.type === 'file' && pl.rawContent) {
-                var parsed = LampaTV.M3UParser.parse(pl.rawContent, { playlistId: pl.id, addedAt: pl.updatedAt || now });
-                if (parsed.ok) {
-                    this._itemsByPlaylist[pl.id] = parsed.items;
-                }
-            } else if (pl.type === 'url') {
-                var notLoaded = !this._itemsByPlaylist[pl.id];
+            var loadedCache = this._loadFromCacheIfAvailable(pl);
+
+            if (pl.type === 'url') {
+                var hasMemory = !!(this._itemsByPlaylist[pl.id] && this._itemsByPlaylist[pl.id].length);
                 var stale = maxAgeMs > 0 && (!pl.updatedAt || (now - pl.updatedAt) > maxAgeMs);
-                if (notLoaded || stale) {
+                if (!hasMemory || (!loadedCache && !this._initialized) || stale) {
                     this.refreshPlaylist(pl.id);
                 }
             }
         }
+
+        this._initialized = true;
         this._catalogCache = null;
     };
 
@@ -1485,7 +1692,6 @@
             }
         }
 
-        // Re-index display channel numbers sequentially when viewing combined playlists
         var classified = LampaTV.CatalogClassifier.classify(combined);
         for (var c = 0; c < classified.channels.length; c++) {
             classified.channels[c].displayNumber = c + 1;
@@ -1660,6 +1866,18 @@
 
     var LampaTV = global.LampaTV = global.LampaTV || {};
 
+    function detectStreamFormat(url) {
+        if (!url) return 'unknown';
+        if (/^rtmp:\/\//i.test(url)) return 'rtmp';
+        if (/^rtsp:\/\//i.test(url)) return 'rtsp';
+        if (/^(udp|rtp):\/\//i.test(url)) return 'udp';
+        if (/\.m3u8(\?|$)/i.test(url) || /\/hls\//i.test(url) || /format=m3u8/i.test(url)) return 'hls';
+        if (/\.mpd(\?|$)/i.test(url)) return 'dash';
+        if (/\.mp4(\?|$)|\.webm(\?|$)/i.test(url)) return 'progressive';
+        if (/\.ts(\?|$)/i.test(url)) return 'mpegts';
+        return 'hls';
+    }
+
     function PlayerService() {
         this._videoEl = null;
         this._hls = null;
@@ -1669,10 +1887,22 @@
         this._maxRetries = 2;
         this._retryTimer = null;
         this._startTimer = null;
+        this._watchdogTimer = null;
         this._statusCallback = null;
         this._playerDestroyHandler = null;
         this._isFullscreenActive = false;
+        this._healthByKey = {}; // key -> 'checking' | 'online' | 'offline'
     }
+
+    PlayerService.prototype.getChannelHealth = function (channelKey) {
+        return this._healthByKey[channelKey] || 'unknown';
+    };
+
+    PlayerService.prototype._setChannelHealth = function (channel, status) {
+        if (!channel || !channel.key) return;
+        this._healthByKey[channel.key] = status;
+        LampaTV.events.emit('channel:health', { key: channel.key, status: status });
+    };
 
     PlayerService.prototype.attachPreview = function (videoEl, onStatus) {
         this.stopPreview();
@@ -1686,7 +1916,7 @@
         }
     };
 
-    PlayerService.prototype.stopPreview = function () {
+    PlayerService.prototype._clearTimers = function () {
         if (this._startTimer) {
             clearTimeout(this._startTimer);
             this._startTimer = null;
@@ -1695,6 +1925,14 @@
             clearTimeout(this._retryTimer);
             this._retryTimer = null;
         }
+        if (this._watchdogTimer) {
+            clearTimeout(this._watchdogTimer);
+            this._watchdogTimer = null;
+        }
+    };
+
+    PlayerService.prototype.stopPreview = function () {
+        this._clearTimers();
         this._retryCount = 0;
 
         if (this._hls) {
@@ -1754,16 +1992,34 @@
 
         if (!this._videoEl) return;
 
+        var format = detectStreamFormat(channel.url);
+        if (format === 'rtmp' || format === 'rtsp' || format === 'udp') {
+            this._notifyStatus('ready', 'Формат ' + format.toUpperCase() + ' не підтримується у вікні передперегляду. Натисніть «Дивитись на весь екран».');
+            return;
+        }
+
+        this._setChannelHealth(channel, 'checking');
         var delay = immediate ? 50 : Math.max(100, settings.previewDelay || 600);
-        this._notifyStatus('loading', 'Завантаження каналу «' + channel.name + '»…');
+        this._notifyStatus('loading', 'Перевірка та завантаження каналу «' + channel.name + '»…');
 
         this._startTimer = setTimeout(function () {
             self._startTimer = null;
-            self._beginStream(channel);
+            self._beginStream(channel, format);
         }, delay);
     };
 
-    PlayerService.prototype._beginStream = function (channel) {
+    PlayerService.prototype._startWatchdog = function (channel) {
+        var self = this;
+        if (this._watchdogTimer) clearTimeout(this._watchdogTimer);
+        this._watchdogTimer = setTimeout(function () {
+            self._watchdogTimer = null;
+            if (self._currentChannel && self._currentChannel.url === channel.url) {
+                self._handlePreviewError(channel, 'Таймаут підключення до потоку (канал не відповідає)');
+            }
+        }, 12000);
+    };
+
+    PlayerService.prototype._beginStream = function (channel, format) {
         var self = this;
         if (!this._videoEl || !channel || !channel.url) return;
 
@@ -1771,12 +2027,21 @@
         var video = this._videoEl;
         video.muted = !!settings.previewMuted;
         this._currentUrl = channel.url;
+        this._startWatchdog(channel);
 
-        var isHlsStream = /\.m3u8(\?|$)/i.test(channel.url) || /hls|m3u8/i.test(channel.url);
         var HlsCtor = typeof global.Hls !== 'undefined' ? global.Hls : null;
+        var canNativeHls = video.canPlayType && (
+            video.canPlayType('application/vnd.apple.mpegurl') !== '' ||
+            video.canPlayType('application/x-mpegURL') !== ''
+        );
 
         video.onplaying = function () {
+            if (self._watchdogTimer) {
+                clearTimeout(self._watchdogTimer);
+                self._watchdogTimer = null;
+            }
             self._retryCount = 0;
+            self._setChannelHealth(channel, 'online');
             self._notifyStatus('playing', 'НАЖИВО');
         };
 
@@ -1785,16 +2050,21 @@
         };
 
         video.onerror = function () {
-            self._handlePreviewError(channel, 'Помилка відтворення потоку');
+            var reason = channel.geoBlocked
+                ? 'Канал недоступний (можливе геоблокування)'
+                : 'Потік недоступний або не підтримується у прев’ю';
+            self._handlePreviewError(channel, reason);
         };
 
-        if (isHlsStream && HlsCtor && HlsCtor.isSupported()) {
+        if (format === 'hls' && HlsCtor && HlsCtor.isSupported()) {
             try {
                 var hls = new HlsCtor({
                     enableWorker: true,
                     lowLatencyMode: false,
                     maxBufferLength: 12,
-                    maxMaxBufferLength: 24
+                    maxMaxBufferLength: 24,
+                    manifestLoadingTimeOut: 10000,
+                    fragLoadingTimeOut: 10000
                 });
                 this._hls = hls;
 
@@ -1802,23 +2072,35 @@
                     self._applyQualityPref(hls);
                     var p = video.play();
                     if (p && typeof p.catch === 'function') {
-                        p.catch(function () {});
+                        p.catch(function () {
+                            if (self._watchdogTimer) {
+                                clearTimeout(self._watchdogTimer);
+                                self._watchdogTimer = null;
+                            }
+                            self._setChannelHealth(channel, 'online');
+                            self._notifyStatus('ready', 'Канал готовий — натисніть «Дивитись на весь екран»');
+                        });
                     }
                 });
 
                 hls.on(HlsCtor.Events.ERROR, function (ev, data) {
-                    if (data && data.fatal) {
-                        if (data.type === HlsCtor.ErrorTypes.NETWORK_ERROR) {
-                            self._handlePreviewError(channel, 'Мережевий збій потоку');
-                        } else if (data.type === HlsCtor.ErrorTypes.MEDIA_ERROR) {
-                            try {
-                                hls.recoverMediaError();
-                            } catch (e) {
-                                self._handlePreviewError(channel, 'Помилка декодування відео');
-                            }
-                        } else {
-                            self._handlePreviewError(channel, 'Канал тимчасово недоступний');
+                    if (!data || !data.fatal) return;
+                    var httpCode = data.response && data.response.code ? data.response.code : 0;
+                    if (data.type === HlsCtor.ErrorTypes.NETWORK_ERROR) {
+                        var netMsg = 'Канал тимчасово недоступний';
+                        if (httpCode === 403) netMsg = 'Доступ обмежено або геоблокування (HTTP 403)';
+                        else if (httpCode === 404) netMsg = 'Потік не знайдено на сервері (HTTP 404)';
+                        else if (httpCode >= 500) netMsg = 'Помилка сервера мовлення (HTTP ' + httpCode + ')';
+                        else if (httpCode === 0) netMsg = 'Потік заблоковано CORS або сервер не відповідає';
+                        self._handlePreviewError(channel, netMsg);
+                    } else if (data.type === HlsCtor.ErrorTypes.MEDIA_ERROR) {
+                        try {
+                            hls.recoverMediaError();
+                        } catch (e) {
+                            self._handlePreviewError(channel, 'Помилка декодування відеопотоку');
                         }
+                    } else {
+                        self._handlePreviewError(channel, 'Канал тимчасово недоступний');
                     }
                 });
 
@@ -1826,17 +2108,29 @@
                 hls.attachMedia(video);
                 return;
             } catch (e) {
-                // Fall through to native HTML5 video
+                // Fall through to native HTML5 playback
             }
         }
 
-        // Native playback (Safari, WebOS, Tizen, Android WebView, MP4/TS)
+        if (format === 'hls' && !canNativeHls && !HlsCtor) {
+            if (this._watchdogTimer) {
+                clearTimeout(this._watchdogTimer);
+                this._watchdogTimer = null;
+            }
+            this._notifyStatus('ready', 'Передперегляд HLS потребує плеєр Lampa. Натисніть «Дивитись на весь екран».');
+            return;
+        }
+
         try {
             video.src = channel.url;
             video.load();
             var playPromise = video.play();
             if (playPromise && typeof playPromise.catch === 'function') {
                 playPromise.catch(function () {
+                    if (self._watchdogTimer) {
+                        clearTimeout(self._watchdogTimer);
+                        self._watchdogTimer = null;
+                    }
                     self._notifyStatus('ready', 'Натисніть «Дивитись на весь екран»');
                 });
             }
@@ -1848,6 +2142,10 @@
     PlayerService.prototype._handlePreviewError = function (channel, reason) {
         var self = this;
         if (this._currentUrl !== channel.url) return;
+        if (this._watchdogTimer) {
+            clearTimeout(this._watchdogTimer);
+            this._watchdogTimer = null;
+        }
 
         if (this._retryCount < this._maxRetries) {
             this._retryCount += 1;
@@ -1861,13 +2159,14 @@
             this._retryTimer = setTimeout(function () {
                 self._retryTimer = null;
                 if (self._currentChannel && self._currentChannel.url === channel.url) {
-                    self._beginStream(channel);
+                    self._beginStream(channel, detectStreamFormat(channel.url));
                 }
-            }, 1500 * attempt);
+            }, 1400 * attempt);
             return;
         }
 
-        this._notifyStatus('error', reason + '. Спробуйте відкрити канал у повноекранному плеєрі Lampa.');
+        this._setChannelHealth(channel, 'offline');
+        this._notifyStatus('error', reason + '. Спробуйте відкрити канал у повноекранному плеєрі Lampa або оберіть інший канал.');
     };
 
     PlayerService.prototype.playFullscreen = function (item, list, onReturn) {
@@ -1879,7 +2178,7 @@
             return;
         }
 
-        // Always stop preview stream so only one video stream runs at a time
+        // Stop preview stream strictly before starting fullscreen Lampa.Player
         this.stopPreview();
 
         if (item.kind === 'live') {
@@ -1949,6 +2248,7 @@
     };
 
     LampaTV.PlayerService = PlayerService;
+    LampaTV.detectStreamFormat = detectStreamFormat;
     LampaTV.playerService = new PlayerService();
 })(typeof window !== 'undefined' ? window : global);
 
@@ -2186,6 +2486,7 @@
     var LampaTV = global.LampaTV = global.LampaTV || {};
 
     function TvView(app) {
+        var self = this;
         this._app = app;
         this._root = null;
         this._category = 'all';
@@ -2193,30 +2494,26 @@
         this._selectedChannel = null;
         this._filteredChannels = [];
         this._epgTimer = null;
+
+        this._onChannelHealth = function (info) {
+            self._updateChannelHealthBadge(info);
+        };
     }
 
     TvView.prototype.setSearch = function (query) {
         this._searchQuery = LampaTV.Utils.trim(query || '').toLowerCase();
-        this._renderChannels();
+        this._renderChannels(false);
     };
 
     TvView.prototype.mount = function (container) {
         var self = this;
         this.unmount();
 
-        var playlists = LampaTV.playlistService.getPlaylists();
-        if (!playlists.length) {
-            container.innerHTML =
-                '<div class="ltv-empty ltv-section-enter">' +
-                    '<div class="ltv-empty__title">Ласкаво просимо до LAMPA TV</div>' +
-                    '<div class="ltv-empty__text">Підключіть ваш IPTV-плейлист у форматі M3U або M3U8, щоб переглядати українські та світові телеканали, телепрограму EPG та доступний VOD-каталог.</div>' +
-                    '<div class="ltv-btn-primary ltv-focusable" data-action="go-playlists">Підключити плейлист</div>' +
-                '</div>';
-            return;
-        }
-
+        // Always render the full TV interface immediately — never block with a "please add playlist" screen
         container.innerHTML = LampaTV.Templates.get('tv');
         this._root = container.firstElementChild;
+
+        LampaTV.events.on('channel:health', this._onChannelHealth);
 
         var videoEl = this._root.querySelector('.ltv-preview-video');
         LampaTV.playerService.attachPreview(videoEl, function (info) {
@@ -2233,14 +2530,32 @@
         }, 30000);
     };
 
+    TvView.prototype._updateChannelHealthBadge = function (info) {
+        if (!this._root || !info || !info.key) return;
+        var rows = this._root.querySelectorAll('.ltv-channel');
+        for (var i = 0; i < rows.length; i++) {
+            var idx = parseInt(rows[i].getAttribute('data-index'), 10);
+            var ch = this._filteredChannels[idx];
+            if (!ch || ch.key !== info.key) continue;
+            rows[i].classList.toggle('is-offline', info.status === 'offline');
+            var epgEl = rows[i].querySelector('.ltv-channel__epg');
+            if (epgEl && info.status === 'offline') {
+                epgEl.textContent = 'Потік тимчасово недоступний';
+            }
+        }
+    };
+
     TvView.prototype._getActivePlaylistLabel = function () {
         var activeId = LampaTV.playlistService.getActivePlaylistId();
-        if (activeId === 'all') return 'Усі плейлисти';
         var list = LampaTV.playlistService.getPlaylists();
+        if (activeId === 'all') {
+            if (list.length === 1) return list[0].name;
+            return 'Усі плейлисти';
+        }
         for (var i = 0; i < list.length; i++) {
             if (list[i].id === activeId) return list[i].name;
         }
-        return 'Усі плейлисти';
+        return LampaTV.DEFAULT_PLAYLIST ? LampaTV.DEFAULT_PLAYLIST.name : 'Усі плейлисти';
     };
 
     TvView.prototype._renderCategories = function () {
@@ -2300,6 +2615,7 @@
         var cntEl = this._root.querySelector('[data-ltv-channel-counter]');
         if (!listEl) return;
 
+        var catalog = LampaTV.playlistService.getCatalog();
         var channels = this._filterChannels();
         this._filteredChannels = channels;
 
@@ -2313,10 +2629,32 @@
         }
 
         if (!channels.length) {
+            if (!catalog.channels.length && LampaTV.playlistService.isLoadingAny()) {
+                listEl.innerHTML =
+                    '<div class="ltv-empty" style="padding:2em;">' +
+                        '<div class="ltv-spinner"></div>' +
+                        '<div class="ltv-empty__title">Завантаження українських телеканалів…</div>' +
+                        '<div class="ltv-empty__text">Отримуємо актуальний список каналів із вбудованого джерела.</div>' +
+                    '</div>';
+                this._updatePreviewStatus({ state: 'loading', text: 'Завантаження списку телеканалів…' });
+                return;
+            }
+
+            if (!catalog.channels.length) {
+                listEl.innerHTML =
+                    '<div class="ltv-empty" style="padding:1.8em;">' +
+                        '<div class="ltv-empty__title">Джерело каналів тимчасово недоступне</div>' +
+                        '<div class="ltv-empty__text">Перевірте підключення до інтернету та спробуйте оновити вбудований список.</div>' +
+                        '<div class="ltv-btn-primary ltv-focusable" data-action="retry-default-playlist">Повторити завантаження</div>' +
+                    '</div>';
+                LampaTV.playerService.stopPreview();
+                return;
+            }
+
             listEl.innerHTML =
                 '<div class="ltv-empty" style="padding:1.6em;">' +
                     '<div class="ltv-empty__title">Каналів не знайдено</div>' +
-                    '<div class="ltv-empty__text">Оберіть іншу категорію, змініть пошуковий запит або оновіть плейлист.</div>' +
+                    '<div class="ltv-empty__text">Оберіть іншу категорію або змініть пошуковий запит.</div>' +
                 '</div>';
             LampaTV.playerService.stopPreview();
             return;
@@ -2331,17 +2669,21 @@
             var ch = channels[i];
             var isSel = this._selectedChannel && this._selectedChannel.key === ch.key;
             var isFav = !!favMap[ch.key];
+            var health = LampaTV.playerService.getChannelHealth(ch.key);
             var epg = LampaTV.epgService.getChannelProgram(ch);
-            var epgLine = epg.current
-                ? (LampaTV.Utils.formatTime(epg.current.start) + ' ' + epg.current.title)
-                : (ch.group || 'Прямий ефір');
+
+            var epgLine = health === 'offline'
+                ? 'Потік тимчасово недоступний'
+                : (epg.current
+                    ? (LampaTV.Utils.formatTime(epg.current.start) + ' ' + epg.current.title)
+                    : (ch.group || 'Прямий ефір'));
 
             var logoHtml = ch.logo
                 ? '<img src="' + LampaTV.Utils.escapeHtml(ch.logo) + '" alt="" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';">' +
                   '<span class="ltv-channel__logo-fallback" style="display:none;">' + LampaTV.Utils.escapeHtml(LampaTV.Utils.initials(ch.name)) + '</span>'
                 : '<span class="ltv-channel__logo-fallback">' + LampaTV.Utils.escapeHtml(LampaTV.Utils.initials(ch.name)) + '</span>';
 
-            html += '<div class="ltv-channel ltv-focusable' + (isSel ? ' is-selected is-playing' : '') + '" data-action="channel-item" data-index="' + i + '">' +
+            html += '<div class="ltv-channel ltv-focusable' + (isSel ? ' is-selected is-playing' : '') + (health === 'offline' ? ' is-offline' : '') + '" data-action="channel-item" data-index="' + i + '">' +
                 '<div class="ltv-channel__num">' + (ch.displayNumber || ch.number || (i + 1)) + '</div>' +
                 '<div class="ltv-channel__logo">' + logoHtml + '</div>' +
                 '<div class="ltv-channel__info">' +
@@ -2388,6 +2730,7 @@
 
         this._renderEpg(channel);
         if (changed || startImmediate) {
+            LampaTV.Storage.setLastChannel(channel);
             LampaTV.playerService.startPreview(channel, !!startImmediate);
         }
     };
@@ -2414,8 +2757,16 @@
 
         if (!epg.hasEpg) {
             if (nowTitle) nowTitle.textContent = 'Телепрограма для каналу відсутня';
-            if (nowTime) nowTime.textContent = 'Наживо';
-            if (nowDesc) nowDesc.textContent = 'Підключіть XMLTV EPG у розділі «ПЛЕЙЛИСТИ», щоб бачити розклад передач.';
+            if (nowTime) nowTime.textContent = channel.qualityTag ? ('Наживо • ' + channel.qualityTag) : 'Наживо';
+            if (nowDesc) {
+                var notes = [];
+                if (channel.group) notes.push('Категорія: ' + channel.group);
+                if (channel.geoBlocked) notes.push('Можливе регіональне обмеження трансляції');
+                if (channel.not247) notes.push('Канал мовить не цілодобово');
+                nowDesc.textContent = notes.length
+                    ? notes.join(' • ')
+                    : 'Підключіть XMLTV EPG у розділі «ПЛЕЙЛИСТИ», щоб бачити розклад передач.';
+            }
             if (progressEl) progressEl.style.width = '0%';
             if (nextTitle) nextTitle.textContent = 'Немає даних';
             if (schedEl) schedEl.innerHTML = '';
@@ -2463,13 +2814,13 @@
         if (badge) {
             var map = {
                 idle: 'Очікування',
-                loading: 'Завантаження…',
+                loading: 'Перевірка…',
                 buffering: 'Буферизація…',
                 reconnecting: 'Перепідключення…',
                 playing: 'В ефірі',
                 disabled: 'Прев’ю вимк.',
                 ready: 'Готово',
-                error: 'Помилка потоку'
+                error: 'Недоступний'
             };
             badge.textContent = map[info.state] || info.state;
         }
@@ -2498,11 +2849,14 @@
     };
 
     TvView.prototype.onAction = function (el) {
-        var self = this;
         var action = el.getAttribute('data-action');
 
-        if (action === 'go-playlists') {
-            this._app.switchSection('playlists');
+        if (action === 'retry-default-playlist') {
+            var def = LampaTV.playlistService.ensureDefaultPlaylist();
+            if (def) {
+                LampaTV.playlistService.refreshPlaylist(def.id);
+                this._renderChannels(true);
+            }
             return true;
         }
 
@@ -2565,6 +2919,7 @@
             clearInterval(this._epgTimer);
             this._epgTimer = null;
         }
+        LampaTV.events.off('channel:health', this._onChannelHealth);
         LampaTV.playerService.stopPreview();
         this._root = null;
     };
@@ -2931,21 +3286,12 @@
         var gridEl = this._root.querySelector('[data-ltv-playlists-grid]');
         if (!gridEl) return;
 
+        LampaTV.playlistService.ensureDefaultPlaylist();
         var playlists = LampaTV.playlistService.getPlaylists();
         var activeId = LampaTV.playlistService.getActivePlaylistId();
 
-        if (!playlists.length) {
-            gridEl.innerHTML =
-                '<div class="ltv-empty" style="grid-column:1 / -1;">' +
-                    '<div class="ltv-empty__title">Немає підключених плейлистів</div>' +
-                    '<div class="ltv-empty__text">Натисніть «+ Додати плейлист (URL)» або завантажте локальний файл .m3u / .m3u8, щоб розпочати перегляд LAMPA TV.</div>' +
-                '</div>';
-            return;
-        }
-
         var html = '';
 
-        // Card for "All playlists" mode when 2+ playlists exist
         if (playlists.length > 1) {
             var allActive = activeId === 'all';
             html += '<div class="ltv-pl-card' + (allActive ? ' is-active' : '') + '">' +
@@ -2965,11 +3311,19 @@
 
         for (var i = 0; i < playlists.length; i++) {
             var pl = playlists[i];
-            var isAct = activeId === pl.id;
-            var stCls = pl.status === 'ok' ? 'is-ok' : (pl.status === 'loading' ? 'is-loading' : 'is-err');
+            var isAct = activeId === pl.id || (playlists.length === 1 && activeId === 'all');
+            var stCls = pl.status === 'ok'
+                ? 'is-ok'
+                : (pl.status === 'loading' || pl.status === 'cached' ? 'is-loading' : 'is-err');
             var stLabel = pl.status === 'ok'
                 ? 'Підключено'
-                : (pl.status === 'loading' ? 'Оновлення…' : (pl.error || 'Помилка'));
+                : (pl.status === 'loading'
+                    ? 'Оновлення…'
+                    : (pl.status === 'cached' ? 'Збережений кеш' : (pl.error || 'Помилка')));
+
+            var typeLabel = pl.isDefault
+                ? 'Вбудоване джерело (UA)'
+                : (pl.type === 'file' ? 'Локальний M3U' : 'Користувацький URL');
 
             html += '<div class="ltv-pl-card' + (isAct ? ' is-active' : '') + '">' +
                 '<div class="ltv-pl-card__head">' +
@@ -2977,7 +3331,7 @@
                     '<span class="ltv-pl-card__status ' + stCls + '">' + LampaTV.Utils.escapeHtml(stLabel) + '</span>' +
                 '</div>' +
                 '<div class="ltv-pl-card__stats">' +
-                    '<div>Тип: <strong>' + (pl.type === 'file' ? 'Локальний M3U' : 'Віддалений URL') + '</strong></div>' +
+                    '<div>Тип: <strong>' + typeLabel + '</strong></div>' +
                     '<div>Каналів: <strong>' + (pl.channelCount || 0) + '</strong></div>' +
                     '<div>Фільми / VOD: <strong>' + (pl.vodCount || 0) + '</strong></div>' +
                     '<div>Оновлено: <strong>' + LampaTV.Utils.escapeHtml(LampaTV.Utils.formatDateTime(pl.updatedAt)) + '</strong></div>' +
@@ -2986,7 +3340,7 @@
                 '<div class="ltv-pl-card__btns">' +
                     '<div class="ltv-btn-secondary ltv-focusable" data-action="activate-playlist" data-id="' + LampaTV.Utils.escapeHtml(pl.id) + '">' + (isAct ? '✓ Активний' : 'Обрати') + '</div>' +
                     '<div class="ltv-btn-secondary ltv-focusable" data-action="refresh-playlist" data-id="' + LampaTV.Utils.escapeHtml(pl.id) + '">Оновити</div>' +
-                    '<div class="ltv-btn-secondary ltv-btn-danger ltv-focusable" data-action="delete-playlist" data-id="' + LampaTV.Utils.escapeHtml(pl.id) + '">Видалити</div>' +
+                    (pl.isDefault ? '' : '<div class="ltv-btn-secondary ltv-btn-danger ltv-focusable" data-action="delete-playlist" data-id="' + LampaTV.Utils.escapeHtml(pl.id) + '">Видалити</div>') +
                 '</div>' +
             '</div>';
         }
@@ -3024,7 +3378,7 @@
         var id = el.getAttribute('data-id');
 
         if (action === 'add-playlist-url') {
-            this._promptText('Введіть URL плейлиста (.m3u / .m3u8)', '', function (url) {
+            this._promptText('Введіть URL додаткового плейлиста (.m3u / .m3u8)', '', function (url) {
                 if (!url) return;
                 if (!LampaTV.Utils.isValidUrl(url)) {
                     self._notify('Некоректне посилання на плейлист');
@@ -3110,8 +3464,11 @@
         }
 
         if (action === 'delete-playlist' && id) {
-            LampaTV.playlistService.removePlaylist(id);
-            self._notify('Плейлист видалено');
+            if (LampaTV.playlistService.removePlaylist(id)) {
+                self._notify('Плейлист видалено');
+            } else {
+                self._notify('Вбудований плейлист не можна видалити');
+            }
             self.refreshView();
             return true;
         }
@@ -3150,6 +3507,49 @@
                 '<path d="M9.5 8.5L15.5 11L9.5 13.5V8.5Z" fill="currentColor"/>' +
                 '<path d="M8 20H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
                 '</svg>'
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'lampa_tv',
+            param: {
+                name: 'lampa_tv_open_playlists',
+                type: 'trigger'
+            },
+            field: {
+                name: 'Користувацькі плейлисти (додатково)',
+                description: 'Додати власний M3U/M3U8 плейлист або налаштувати EPG'
+            },
+            onChange: function () {
+                if (Lampa.Activity && typeof Lampa.Activity.push === 'function') {
+                    Lampa.Activity.push({
+                        url: '',
+                        title: 'LAMPA TV — Плейлисти',
+                        component: LampaTV.PLUGIN_ID,
+                        initialSection: 'playlists',
+                        page: 1
+                    });
+                }
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'lampa_tv',
+            param: {
+                name: 'lampa_tv_refresh_default',
+                type: 'trigger'
+            },
+            field: {
+                name: 'Оновити вбудовані українські канали',
+                description: 'Примусово завантажити свіжий список із ' + (LampaTV.DEFAULT_PLAYLIST ? LampaTV.DEFAULT_PLAYLIST.url : 'ua.m3u')
+            },
+            onChange: function () {
+                var def = LampaTV.playlistService.ensureDefaultPlaylist();
+                if (!def) return;
+                if (Lampa.Noty) Lampa.Noty.show('Оновлення списку українських телеканалів…');
+                LampaTV.playlistService.refreshPlaylist(def.id, function (ok, msg) {
+                    if (Lampa.Noty) Lampa.Noty.show((ok ? '✓ ' : '✗ ') + msg);
+                });
+            }
         });
 
         Lampa.SettingsApi.addParam({
@@ -3205,12 +3605,12 @@
             param: {
                 name: KEYS.AUTO_UPDATE_HOURS,
                 type: 'select',
-                values: { '0': 'Вимкнено', '6': 'Кожні 6 годин', '12': 'Кожні 12 годин', '24': 'Раз на добу' },
-                'default': '12'
+                values: { '0': 'Вимкнено', '6': 'Кожні 6 годин', '12': 'Кожні 12 годин', '24': 'Раз на 24 години (рекомендовано)' },
+                'default': '24'
             },
             field: {
-                name: 'Автоматичне оновлення плейлистів',
-                description: 'Інтервал фонового оновлення підключених M3U-плейлистів'
+                name: 'Автоматичне оновлення списку каналів',
+                description: 'Інтервал фонового оновлення вбудованого та додаткових плейлистів'
             }
         });
 
@@ -3330,7 +3730,7 @@
         this._object = object || {};
         this._root = null;
         this._nav = null;
-        this._section = 'tv';
+        this._section = (object && object.initialSection) ? object.initialSection : 'tv';
         this._clockTimer = null;
         this._tvView = new LampaTV.TvView(this);
         this._vodView = new LampaTV.VodView(this);
@@ -3398,6 +3798,7 @@
         LampaTV.events.on('settings:changed', this._onSettingsChanged);
 
         this._startClock();
+        // Automatically ensure and load DEFAULT_PLAYLIST (ua.m3u) + any user playlists
         LampaTV.playlistService.init();
 
         var savedEpg = LampaTV.Storage.getEpgUrl();
@@ -3405,7 +3806,7 @@
             LampaTV.epgService.load(savedEpg);
         }
 
-        this.switchSection('tv');
+        this.switchSection(this._section);
         return this.render();
     };
 
@@ -3589,7 +3990,7 @@
             type: 'video',
             version: LampaTV.VERSION,
             name: LampaTV.PLUGIN_NAME,
-            description: 'Повноцінний IPTV-кінотеатр із телепрограмою EPG, плейлистами M3U/M3U8 та VOD всередині Lampa',
+            description: 'Автоматичний IPTV-кінотеатр із вбудованими українськими телеканалами, EPG та підтримкою M3U/M3U8',
             component: LampaTV.PLUGIN_ID
         };
         try {
