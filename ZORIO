@@ -1,5 +1,5 @@
 /*!
- * ZORIO v3.0.0 — Critical IPTV Stream Repair, 4-Source Smart Playlist & Dedicated Player
+ * ZORIO v3.1.0 — Critical IPTV Stream Repair, 4-Source Smart Playlist & Dedicated Player
  * Built from modular source tree (src/, css/, templates/)
  * ES5-compatible for Smart TV (WebOS, Tizen), Android TV, Desktop & Mobile
  * License: MIT
@@ -23,16 +23,19 @@
 
     var Zorio = global.Zorio = global.Zorio || {};
 
-    Zorio.VERSION = '3.0.0';
+    Zorio.VERSION = '3.1.0';
     Zorio.PLUGIN_ID = 'zorio';
     Zorio.PLUGIN_NAME = 'ZORIO';
 
     Zorio.DEFAULT_EPG_URL = 'https://DuckKota.github.io/iptv/epg/guide.xml.gz';
 
     /**
-     * Unified ZORIO IPTV Sources (DuckKota Full International + IPTV Ukraine + Mater IPTV).
-     * Priority order: Best -> UA / UKR -> IPTV Ukraine -> Mater -> Online -> Everything.
-     * Phase 1 loads fast/primary playlists immediately; Phase 2 loads large international catalogs in background.
+     * Unified ZORIO IPTV Sources (5 main public playlists):
+     * 1. DuckKota Best (preferred primary)
+     * 2. IPTV Ukraine
+     * 3. Mater IPTV
+     * 4. DuckKota Online (background Phase 2)
+     * 5. DuckKota Everything (background Phase 2)
      */
     Zorio.DEFAULT_SOURCES = [
         {
@@ -46,31 +49,11 @@
             defaultLanguage: ''
         },
         {
-            id: 'duckkota_ua',
-            name: 'DuckKota Україна',
-            url: 'https://DuckKota.github.io/iptv/playlists/country/ua.m3u',
-            tier: 'regional',
-            priority: 2,
-            phase: 1,
-            defaultCountry: 'UA',
-            defaultLanguage: 'ukr'
-        },
-        {
-            id: 'duckkota_ukr',
-            name: 'DuckKota Українська',
-            url: 'https://DuckKota.github.io/iptv/playlists/language/ukr.m3u',
-            tier: 'regional',
-            priority: 3,
-            phase: 1,
-            defaultCountry: 'UA',
-            defaultLanguage: 'ukr'
-        },
-        {
             id: 'iptv_ukraine',
             name: 'IPTV Ukraine',
             url: 'https://iptv.org.ua/iptv/ua.m3u',
             tier: 'regional',
-            priority: 4,
+            priority: 2,
             phase: 1,
             defaultCountry: 'UA',
             defaultLanguage: 'ukr'
@@ -80,7 +63,7 @@
             name: 'Mater IPTV',
             url: 'https://mater.com.ua/ip/ua.m3u',
             tier: 'regional',
-            priority: 5,
+            priority: 3,
             phase: 1,
             defaultCountry: 'UA',
             defaultLanguage: 'ukr'
@@ -90,7 +73,7 @@
             name: 'DuckKota Online',
             url: 'https://DuckKota.github.io/iptv/playlists/online.m3u',
             tier: 'online',
-            priority: 6,
+            priority: 4,
             phase: 2,
             defaultCountry: '',
             defaultLanguage: ''
@@ -100,7 +83,7 @@
             name: 'DuckKota Everything',
             url: 'https://DuckKota.github.io/iptv/playlists/index.m3u',
             tier: 'everything',
-            priority: 7,
+            priority: 5,
             phase: 2,
             defaultCountry: '',
             defaultLanguage: ''
@@ -109,8 +92,8 @@
 
     Zorio.DEFAULT_PLAYLIST = {
         id: 'zorio_unified_iptv',
-        name: 'ZORIO IPTV (DuckKota + UA)',
-        url: 'DuckKota (Best, Online, Everything, UA, UKR) + IPTV Ukraine + Mater IPTV',
+        name: 'ZORIO IPTV (5 джерел)',
+        url: 'DuckKota (Best, Online, Everything) + IPTV Ukraine + Mater IPTV',
         type: 'smart',
         isDefault: true,
         autoUpdateHours: 24,
@@ -2880,12 +2863,13 @@
 
         this._candidates = [];
         this._candidateIdx = 0;
+        this._triedUrls = {}; // guarantees the same URL is NEVER launched twice on failover
         this._engineOrder = ['native', 'hlsjs'];
         this._engineIdx = 0;
         this._retryCount = 0;
-        this._maxRetriesPerCandidate = 2;
+        this._maxRetriesPerCandidate = 1;
         this._totalAttempts = 0;
-        this._maxTotalAttempts = 10;
+        this._maxTotalAttempts = 12;
         this._lastErrorCode = '';
         this._lastErrorReason = '';
 
@@ -2910,9 +2894,10 @@
         if (typeof global.addEventListener !== 'function') return;
         this._boundOnlineHandler = function () {
             if (self._currentChannel && self._videoEl && (self._mode === 'fullscreen' || self._mode === 'preview')) {
-                self._notifyStatus('reconnecting', 'Інтернет відновлено — повторне підключення…');
+                self._notifyStatus('reconnecting', 'Інтернет відновлено — підключення…');
                 self._totalAttempts = 0;
                 self._retryCount = 0;
+                self._triedUrls = {};
                 self._runCurrentCandidate(self._mode === 'fullscreen');
             }
         };
@@ -2990,6 +2975,7 @@
         this._teardownMedia();
         this._candidates = [];
         this._candidateIdx = 0;
+        this._triedUrls = {};
         this._retryCount = 0;
         this._totalAttempts = 0;
         this._lastErrorCode = '';
@@ -3052,6 +3038,7 @@
             ? Zorio.streamRecovery.buildCandidateQueue(channel)
             : [{ url: channel.url, playlistId: channel.playlistId || '', sourceType: 'primary', preferredEngine: 'auto' }];
         this._candidateIdx = 0;
+        this._triedUrls = {};
         this._engineIdx = 0;
         this._retryCount = 0;
         this._totalAttempts = 0;
@@ -3059,11 +3046,6 @@
         this._lastErrorReason = '';
     };
 
-    /**
-     * CRITICAL FIX #2:
-     * Native HTML5 HLS (<video>) does NOT suffer from CORS XHR blocks on Safari / WebOS / Tizen / Android WebView!
-     * Prefer native HLS when natively supported, with automatic fallback to HLS.js (and vice versa).
-     */
     PlayerService.prototype._buildEnginesForCandidate = function (candidate, format) {
         var HlsCtor = typeof global.Hls !== 'undefined' ? global.Hls : null;
         var hlsSupported = !!(HlsCtor && HlsCtor.isSupported());
@@ -3079,7 +3061,6 @@
             order.push('hlsjs');
             if (canNativeHls) order.push('native');
         } else if (canNativeHls) {
-            // Native HLS first avoids CORS failures on Smart TV / Safari / Android WebView
             order.push('native');
             if (hlsSupported) order.push('hlsjs');
         } else if (hlsSupported) {
@@ -3140,20 +3121,24 @@
         this._runCurrentCandidate(true);
     };
 
-    /**
-     * CRITICAL FIX #1 (Player-First Verification):
-     * Launches real video playback immediately WITHOUT a blocking XHR pre-flight probe!
-     * Eliminates 90+ false failures caused by CORS / status 0 / HEAD blocks.
-     */
     PlayerService.prototype._runCurrentCandidate = function (isFullscreen) {
         var channel = this._currentChannel;
-        var candidate = this._candidates[this._candidateIdx];
         var REASONS = Zorio.streamRecovery ? Zorio.streamRecovery.ERROR_REASONS : {};
 
+        // Advance past any already-tried URL so the exact same URL is NEVER launched twice
+        while (this._candidateIdx < this._candidates.length &&
+            this._candidates[this._candidateIdx] &&
+            this._triedUrls[this._candidates[this._candidateIdx].url]) {
+            this._candidateIdx += 1;
+        }
+
+        var candidate = this._candidates[this._candidateIdx];
         if (!channel || !candidate || this._totalAttempts >= this._maxTotalAttempts) {
             this._finalizeFailure(channel, this._lastErrorCode, this._lastErrorReason || REASONS.STREAM_OFFLINE || 'Потік тимчасово вимкнено');
             return;
         }
+
+        this._triedUrls[candidate.url] = true;
 
         var format = detectStreamFormat(candidate.url);
         if (format === 'rtmp' || format === 'rtsp' || format === 'udp') {
@@ -3168,13 +3153,21 @@
             return;
         }
 
+        // MPEG-DASH check: if browser lacks native DASH support, immediately switch to next alternative URL
+        if (format === 'dash') {
+            var canDash = !!(this._videoEl && this._videoEl.canPlayType && this._videoEl.canPlayType('application/dash+xml') !== '');
+            if (!canDash) {
+                this._advanceRecovery(channel, candidate, 'dash_load_error', 'Помилка відтворення MPEG-DASH', true, isFullscreen);
+                return;
+            }
+        }
+
         this._engineOrder = this._buildEnginesForCandidate(candidate, format);
         this._engineIdx = 0;
         this._retryCount = 0;
 
-        if (candidate.sourceType === 'alternative') {
-            var srcLabel = candidate.sourceName ? (' (' + candidate.sourceName + ')') : '';
-            this._notifyStatus('reconnecting', 'Перемикання на альтернативне джерело' + srcLabel + '…');
+        if (this._candidateIdx > 0) {
+            this._notifyStatus('reconnecting', 'Перемикання джерела…');
         }
 
         this._launchEngineAttempt(channel, candidate, format, isFullscreen);
@@ -3189,8 +3182,8 @@
             self._watchdogTimer = null;
             if (token !== self._sessionToken) return;
             var reason = Zorio.streamRecovery ? Zorio.streamRecovery.ERROR_REASONS.SERVER_UNAVAILABLE : 'Сервер недоступний';
-            self._handleEngineFailure(channel, candidate, 'server_unavailable', reason, false, isFullscreen);
-        }, 16000);
+            self._handleEngineFailure(channel, candidate, 'timeout', reason, true, isFullscreen);
+        }, 12000);
 
         if (this._stallTimer) clearInterval(this._stallTimer);
         var frozenTicks = 0;
@@ -3204,7 +3197,7 @@
                 if (frozenTicks >= 2) {
                     frozenTicks = 0;
                     var reason = Zorio.streamRecovery ? Zorio.streamRecovery.ERROR_REASONS.STREAM_OFFLINE : 'Потік тимчасово вимкнено';
-                    self._handleEngineFailure(channel, candidate, 'stream_offline', reason, false, isFullscreen);
+                    self._handleEngineFailure(channel, candidate, 'stall', reason, false, isFullscreen);
                 }
             } else {
                 frozenTicks = 0;
@@ -3229,9 +3222,7 @@
             var REASONS = Zorio.streamRecovery ? Zorio.streamRecovery.ERROR_REASONS : {};
 
             if (typeof video.videoWidth === 'number' && typeof video.videoHeight === 'number' && video.readyState >= 3) {
-                if (video.videoWidth === 0 || video.videoHeight === 0) {
-                    hasVideo = false;
-                }
+                if (video.videoWidth === 0 || video.videoHeight === 0) hasVideo = false;
             }
 
             if (self._hls) {
@@ -3377,9 +3368,8 @@
                 reason = REASONS.UNSUPPORTED_VIDEO_CODEC || 'Не підтримується відеокодек';
                 isHard = true;
             } else if (mediaErr === 4) {
-                // MEDIA_ERR_SRC_NOT_SUPPORTED often happens on native <video> when HLS.js is needed!
-                code = 'hls_load_error';
-                reason = REASONS.HLS_LOAD_ERROR || 'Помилка завантаження HLS';
+                code = format === 'dash' ? 'dash_load_error' : 'hls_load_error';
+                reason = format === 'dash' ? 'Помилка MPEG-DASH' : (REASONS.HLS_LOAD_ERROR || 'Помилка завантаження HLS');
                 isHard = false;
             } else if (mediaErr === 2) {
                 code = 'server_unavailable';
@@ -3399,8 +3389,8 @@
                     lowLatencyMode: false,
                     maxBufferLength: isFullscreen ? 22 : 12,
                     maxMaxBufferLength: isFullscreen ? 45 : 24,
-                    manifestLoadingTimeOut: 12000,
-                    fragLoadingTimeOut: 12000
+                    manifestLoadingTimeOut: 10000,
+                    fragLoadingTimeOut: 10000
                 });
                 this._hls = hls;
 
@@ -3426,16 +3416,18 @@
                         var mapped = Zorio.streamRecovery
                             ? Zorio.streamRecovery.mapHttpStatusToError(httpCode, channel)
                             : { code: 'hls_load_error', reason: 'Помилка завантаження HLS', hard: false };
+                        // HTTP 401, 403, 404, 451 immediately fail over to next alternative source (never bypass or retry auth/geo!)
+                        var immediateFailover = (httpCode === 401 || httpCode === 403 || httpCode === 404 || httpCode === 410 || httpCode === 451 || mapped.hard);
                         if (data.details === 'fragLoadError' || data.details === 'fragLoadTimeOut') {
                             mapped = { code: 'hls_load_error', reason: REASONS.HLS_LOAD_ERROR || 'Помилка завантаження HLS', hard: false };
                         }
-                        self._handleEngineFailure(channel, candidate, mapped.code, mapped.reason, mapped.hard, isFullscreen);
+                        self._handleEngineFailure(channel, candidate, mapped.code, mapped.reason, immediateFailover, isFullscreen);
                     } else if (data.type === HlsCtor.ErrorTypes.MEDIA_ERROR) {
                         try { hls.recoverMediaError(); } catch (e) {
                             self._handleEngineFailure(channel, candidate, 'unsupported_video_codec', REASONS.UNSUPPORTED_VIDEO_CODEC || 'Не підтримується відеокодек', true, isFullscreen);
                         }
                     } else {
-                        self._handleEngineFailure(channel, candidate, 'hls_load_error', REASONS.HLS_LOAD_ERROR || 'Помилка завантаження HLS', false, isFullscreen);
+                        self._handleEngineFailure(channel, candidate, 'hls_load_error', REASONS.HLS_LOAD_ERROR || 'Помилка завантаження HLS', true, isFullscreen);
                     }
                 });
 
@@ -3467,24 +3459,24 @@
             return;
         }
 
-        // Immediately try alternate engine (native <-> hlsjs) on CORS, HLS load, or codec errors
-        if (this._engineIdx + 1 < this._engineOrder.length) {
+        // For 401/403/451 (auth/geo) or 404 (offline), NEVER retry same URL on another engine — jump straight to next alternative source!
+        var isSourceLevelError = (code === 'auth_required' || code === 'geo_restricted' || code === 'stream_offline' || code === 'timeout');
+        if (!isSourceLevelError && this._engineIdx + 1 < this._engineOrder.length) {
             this._engineIdx += 1;
-            this._notifyStatus('reconnecting', 'Перемикання механізму відтворення…');
+            this._notifyStatus('reconnecting', 'Перемикання джерела…');
             this._launchEngineAttempt(channel, candidate, detectStreamFormat(candidate.url), isFullscreen);
             return;
         }
 
-        // Exponential backoff retries for transient glitches (1.5s -> 3.0s)
-        if (!isHard && code !== 'cors_or_network' && this._retryCount < this._maxRetriesPerCandidate) {
+        // Bounded retry only for transient glitches when no immediate source-level block occurred
+        if (!isHard && !isSourceLevelError && code !== 'cors_or_network' && this._retryCount < this._maxRetriesPerCandidate) {
             this._retryCount += 1;
-            var attempt = this._retryCount;
-            this._notifyStatus('reconnecting', 'Повторне підключення (' + attempt + '/' + this._maxRetriesPerCandidate + ')…');
+            this._notifyStatus('reconnecting', 'Перемикання джерела…');
             this._retryTimer = setTimeout(function () {
                 self._retryTimer = null;
                 if (token !== self._sessionToken) return;
                 self._launchEngineAttempt(channel, candidate, detectStreamFormat(candidate.url), isFullscreen);
-            }, 1500 * attempt);
+            }, 1200);
             return;
         }
 
@@ -3501,13 +3493,20 @@
             Zorio.streamRecovery.recordFailure(channel, candidate, code, reason, isHard);
         }
 
-        if (this._candidateIdx + 1 < this._candidates.length && this._totalAttempts < this._maxTotalAttempts) {
+        // Move to next untried alternative URL of the EXACT same channel
+        this._candidateIdx += 1;
+        while (this._candidateIdx < this._candidates.length &&
+            this._candidates[this._candidateIdx] &&
+            this._triedUrls[this._candidates[this._candidateIdx].url]) {
             this._candidateIdx += 1;
+        }
+
+        if (this._candidateIdx < this._candidates.length && this._totalAttempts < this._maxTotalAttempts) {
             this._runCurrentCandidate(isFullscreen);
             return;
         }
 
-        // All candidates exhausted -> run non-blocking post-failure diagnostic for exact cause
+        // All alternative sources exhausted -> show final clear error
         var hasAlternatives = this._candidates.length > 1;
         var REASONS = Zorio.streamRecovery ? Zorio.streamRecovery.ERROR_REASONS : {};
 
