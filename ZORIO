@@ -1,5 +1,5 @@
 /*!
- * ZORIO v6.2.1 — IPTV Engine 2.0 (User Playlists, SourceResolver, ErrorHandler, StreamHealthChecker, SmartCache & Dedicated Player)
+ * ZORIO v6.3.0 — IPTV Engine 2.0 (User Playlists, SourceResolver, ErrorHandler, StreamHealthChecker, SmartCache & Dedicated Player)
  * Built from modular source tree (src/, css/, templates/)
  * ES5-compatible for Smart TV (WebOS, Tizen), Android TV, Desktop & Mobile
  * License: MIT
@@ -23,13 +23,33 @@
 
     var Zorio = global.Zorio = global.Zorio || {};
 
-    Zorio.VERSION = '6.2.1';
+    Zorio.VERSION = '6.3.0';
     Zorio.PLUGIN_ID = 'zorio';
     Zorio.PLUGIN_NAME = 'ZORIO';
 
-    Zorio.DEFAULT_EPG_URL = '';
-    Zorio.DEFAULT_SOURCES = [];
-    Zorio.DEFAULT_PLAYLIST = null;
+    Zorio.DEFAULT_EPG_URL = 'https://DuckKota.github.io/iptv/epg/guide.xml.gz';
+    Zorio.DEFAULT_SOURCES = [
+        {
+            id: 'duckkota_online',
+            name: 'DuckKota Online',
+            provider: 'DuckKota',
+            url: 'https://DuckKota.github.io/iptv/playlists/online.m3u',
+            tier: 'online',
+            priority: 1,
+            phase: 1,
+            defaultCountry: '',
+            defaultLanguage: ''
+        }
+    ];
+    Zorio.DEFAULT_PLAYLIST = {
+        id: 'zorio_duckkota_online',
+        name: 'DuckKota Online IPTV',
+        url: 'https://DuckKota.github.io/iptv/playlists/online.m3u',
+        type: 'url',
+        isDefault: true,
+        autoUpdateHours: 24,
+        sources: Zorio.DEFAULT_SOURCES
+    };
 
     var COUNTRY_LABELS = {
         ALL: 'Усі країни',
@@ -285,7 +305,11 @@
         QUALITY_PREF: 'zorio_quality_pref',
         UI_COMPACT: 'zorio_ui_compact',
         UI_ANIMATIONS: 'zorio_ui_animations',
-        CORS_PROXY: 'zorio_cors_proxy'
+        CORS_PROXY: 'zorio_cors_proxy',
+        AUTO_CHECK_CHANNELS: 'zorio_auto_check_channels',
+        HIDE_BROKEN_CHANNELS: 'zorio_hide_broken_channels',
+        CHECK_INTERVAL_HOURS: 'zorio_check_interval_hours',
+        LAST_CHECK_AT: 'zorio_last_check_at'
     };
 
     var LEGACY_MAP = {
@@ -316,6 +340,10 @@
     DEFAULTS[KEYS.UI_COMPACT] = false;
     DEFAULTS[KEYS.UI_ANIMATIONS] = true;
     DEFAULTS[KEYS.CORS_PROXY] = '';
+    DEFAULTS[KEYS.AUTO_CHECK_CHANNELS] = true;
+    DEFAULTS[KEYS.HIDE_BROKEN_CHANNELS] = false;
+    DEFAULTS[KEYS.CHECK_INTERVAL_HOURS] = 6;
+    DEFAULTS[KEYS.LAST_CHECK_AT] = 0;
 
     var memoryFallback = {};
 
@@ -597,7 +625,11 @@
                 qualityPref: String(rawGet(KEYS.QUALITY_PREF, 'auto') || 'auto'),
                 uiCompact: toBool(rawGet(KEYS.UI_COMPACT, false), false),
                 uiAnimations: toBool(rawGet(KEYS.UI_ANIMATIONS, true), true),
-                corsProxy: String(rawGet(KEYS.CORS_PROXY, '') || '').replace(/^\s+|\s+$/g, '')
+                corsProxy: String(rawGet(KEYS.CORS_PROXY, '') || '').replace(/^\s+|\s+$/g, ''),
+                autoCheckChannels: toBool(rawGet(KEYS.AUTO_CHECK_CHANNELS, true), true),
+                hideBrokenChannels: toBool(rawGet(KEYS.HIDE_BROKEN_CHANNELS, false), false),
+                checkIntervalHours: parseInt(rawGet(KEYS.CHECK_INTERVAL_HOURS, 6), 10) || 6,
+                lastCheckAt: parseInt(rawGet(KEYS.LAST_CHECK_AT, 0), 10) || 0
             };
         }
     };
@@ -1915,8 +1947,56 @@
     var Zorio = global.Zorio = global.Zorio || {};
 
     var MAX_CONCURRENT_CHECKS = 2;
-    var CHECK_TIMEOUT_MS = 6000;
-    var MAX_QUEUE_SIZE = 40;
+    var CHECK_TIMEOUT_MS = 4500;
+    var PACING_DELAY_MS = 220;
+    var MAX_STORED_CHECK_RESULTS = 2500;
+    var STORAGE_KEY_RESULTS = 'zorio_channel_check_results_v1';
+
+    /**
+     * 8 distinct channel availability statuses:
+     * - WORKING: confirmed reachable & valid playlist/playback
+     * - SERVER_UNAVAILABLE: HTTP 5xx (confirmed non-working)
+     * - HTTP_404: HTTP 404/410 (confirmed non-working)
+     * - HTTP_403: HTTP 403 (confirmed non-working)
+     * - AUTH_REQUIRED: HTTP 401 or DRM (confirmed non-working without bypass)
+     * - TIMEOUT: connection timed out (confirmed non-working)
+     * - CORS_OR_NETWORK: browser CORS/network restriction (UNVERIFIED — never hidden!)
+     * - UNKNOWN_ERROR: unknown/inconclusive error (UNVERIFIED — never hidden!)
+     */
+    var CHECK_STATES = {
+        WORKING: 'WORKING',
+        SERVER_UNAVAILABLE: 'SERVER_UNAVAILABLE',
+        HTTP_404: 'HTTP_404',
+        HTTP_403: 'HTTP_403',
+        AUTH_REQUIRED: 'AUTH_REQUIRED',
+        TIMEOUT: 'TIMEOUT',
+        CORS_OR_NETWORK: 'CORS_OR_NETWORK',
+        UNKNOWN_ERROR: 'UNKNOWN_ERROR'
+    };
+
+    var STATE_LABELS = {
+        WORKING: 'Працює',
+        SERVER_UNAVAILABLE: 'Сервер недоступний',
+        HTTP_404: 'Помилка 404',
+        HTTP_403: 'Помилка 403',
+        AUTH_REQUIRED: 'Потрібна авторизація',
+        TIMEOUT: 'Тайм-аут',
+        CORS_OR_NETWORK: 'Не вдалося перевірити (CORS або мережа)',
+        UNKNOWN_ERROR: 'Невідома помилка'
+    };
+
+    function isConfirmedBrokenState(state) {
+        return state === CHECK_STATES.SERVER_UNAVAILABLE ||
+            state === CHECK_STATES.HTTP_404 ||
+            state === CHECK_STATES.HTTP_403 ||
+            state === CHECK_STATES.AUTH_REQUIRED ||
+            state === CHECK_STATES.TIMEOUT;
+    }
+
+    function isUnverifiedState(state) {
+        return state === CHECK_STATES.CORS_OR_NETWORK ||
+            state === CHECK_STATES.UNKNOWN_ERROR;
+    }
 
     function resolveRelativeUrl(baseUrl, relPath) {
         if (!relPath) return '';
@@ -1933,39 +2013,47 @@
 
     function validateM3U8(text, manifestUrl) {
         if (!text || text.indexOf('#EXTM3U') === -1) {
-            return { ok: false, errorCode: 'INVALID_PLAYLIST', reason: 'Некоректний заголовок #EXTM3U' };
+            return { ok: false, state: CHECK_STATES.UNKNOWN_ERROR, reason: 'Некоректний заголовок #EXTM3U' };
         }
         if (/#EXT-X-KEY:[^\n]*(?:METHOD=SAMPLE-AES|KEYFORMAT="[^"]*(?:widevine|playready|fairplay|streamingkeydelivery))/i.test(text)) {
-            return { ok: false, errorCode: 'AUTH_REQUIRED', reason: 'DRM-захищений потік' };
+            return { ok: false, state: CHECK_STATES.AUTH_REQUIRED, reason: STATE_LABELS.AUTH_REQUIRED };
         }
         var lines = text.split(/\r?\n/);
-        var hasSegmentOrVariant = false;
         var firstUri = '';
         for (var i = 0; i < lines.length; i++) {
             var line = Zorio.Utils.trim(lines[i]);
             if (!line || line.charAt(0) === '#') continue;
-            hasSegmentOrVariant = true;
             firstUri = resolveRelativeUrl(manifestUrl, line);
             break;
         }
-        if (!hasSegmentOrVariant) {
-            return { ok: false, errorCode: 'INVALID_PLAYLIST', reason: 'Відсутні сегменти HLS у плейлисті' };
+        if (!firstUri) {
+            return { ok: false, state: CHECK_STATES.SERVER_UNAVAILABLE, reason: 'Відсутні сегменти HLS' };
         }
         return { ok: true, firstUri: firstUri, isMaster: /#EXT-X-STREAM-INF:/i.test(text) };
     }
 
     function validateMPD(text) {
         if (!text || text.indexOf('<MPD') === -1) {
-            return { ok: false, errorCode: 'INVALID_PLAYLIST', reason: 'Некоректний маніфест MPEG-DASH (MPD)' };
+            return { ok: false, state: CHECK_STATES.UNKNOWN_ERROR, reason: 'Некоректний маніфест MPD' };
         }
         if (/ContentProtection/i.test(text) && /widevine|playready|clearkey/i.test(text)) {
-            return { ok: false, errorCode: 'AUTH_REQUIRED', reason: 'MPEG-DASH вимагає DRM-авторизацію' };
+            return { ok: false, state: CHECK_STATES.AUTH_REQUIRED, reason: STATE_LABELS.AUTH_REQUIRED };
         }
-        var hasAdaptation = /<AdaptationSet/i.test(text) || /<Representation/i.test(text);
-        if (!hasAdaptation) {
-            return { ok: false, errorCode: 'INVALID_PLAYLIST', reason: 'У маніфесті MPD відсутні відеопотоки' };
+        if (!/<AdaptationSet/i.test(text) && !/<Representation/i.test(text)) {
+            return { ok: false, state: CHECK_STATES.SERVER_UNAVAILABLE, reason: 'Порожній маніфест MPD' };
         }
         return { ok: true };
+    }
+
+    function classifyHttpOutcome(status, meta) {
+        var m = meta || {};
+        if (m.timedOut) return CHECK_STATES.TIMEOUT;
+        if (status === 401) return CHECK_STATES.AUTH_REQUIRED;
+        if (status === 403) return CHECK_STATES.HTTP_403;
+        if (status === 404 || status === 410) return CHECK_STATES.HTTP_404;
+        if (status >= 500 && status <= 599) return CHECK_STATES.SERVER_UNAVAILABLE;
+        if (status === 0) return CHECK_STATES.CORS_OR_NETWORK;
+        return CHECK_STATES.UNKNOWN_ERROR;
     }
 
     function StreamHealthChecker() {
@@ -1974,39 +2062,251 @@
         this._inFlight = 0;
         this._queuedUrls = {};
         this._activeHandles = {};
+        this._results = null;
+        this._runningScan = false;
+        this._scanToken = 0;
+        this._paceTimer = null;
+        this._pendingUiEmit = false;
+        this._onScanComplete = null;
+        this._maxConcurrent = MAX_CONCURRENT_CHECKS;
+        this._pacingMs = PACING_DELAY_MS;
     }
 
+    StreamHealthChecker.prototype.STATES = CHECK_STATES;
+    StreamHealthChecker.prototype.STATE_LABELS = STATE_LABELS;
+    StreamHealthChecker.prototype.isConfirmedBrokenState = isConfirmedBrokenState;
+    StreamHealthChecker.prototype.isUnverifiedState = isUnverifiedState;
     StreamHealthChecker.prototype.validateM3U8 = validateM3U8;
     StreamHealthChecker.prototype.validateMPD = validateMPD;
+    StreamHealthChecker.prototype.classifyHttpOutcome = classifyHttpOutcome;
+
+    StreamHealthChecker.prototype._loadResults = function () {
+        if (this._results) return this._results;
+        var raw = Zorio.Storage ? Zorio.Storage.get(STORAGE_KEY_RESULTS, {}) : {};
+        if (typeof raw === 'string') {
+            try { raw = JSON.parse(raw); } catch (e) { raw = {}; }
+        }
+        this._results = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+        return this._results;
+    };
+
+    StreamHealthChecker.prototype._saveResults = function () {
+        var map = this._loadResults();
+        var keys = Object.keys(map);
+        if (keys.length > MAX_STORED_CHECK_RESULTS) {
+            keys.sort(function (a, b) { return (map[a].checkedAt || 0) - (map[b].checkedAt || 0); });
+            var drop = keys.length - MAX_STORED_CHECK_RESULTS;
+            for (var i = 0; i < drop; i++) delete map[keys[i]];
+        }
+        if (Zorio.Storage) Zorio.Storage.set(STORAGE_KEY_RESULTS, map);
+    };
+
+    StreamHealthChecker.prototype.getIntervalMs = function () {
+        var hrs = Zorio.Storage ? Zorio.Storage.getSettings().checkIntervalHours : 6;
+        return Math.max(1, hrs || 6) * 3600 * 1000;
+    };
+
+    StreamHealthChecker.prototype.getUrlResult = function (url) {
+        if (!url) return null;
+        var map = this._loadResults();
+        return map[url] || null;
+    };
+
+    StreamHealthChecker.prototype.isUrlResultFresh = function (url) {
+        var rec = this.getUrlResult(url);
+        if (!rec || !rec.checkedAt) return false;
+        return (Date.now() - rec.checkedAt) < this.getIntervalMs();
+    };
+
+    StreamHealthChecker.prototype._setUrlResult = function (url, state, meta) {
+        if (!url) return;
+        var map = this._loadResults();
+        var m = meta || {};
+        map[url] = {
+            state: state,
+            label: STATE_LABELS[state] || state,
+            httpStatus: m.httpStatus || 0,
+            responseTimeMs: m.responseTimeMs || 0,
+            checkedAt: Date.now()
+        };
+        this._saveResults();
+    };
 
     /**
-     * Queues a background health check for a source without blocking UI or flooding Smart TV.
+     * Evaluates a channel across ALL its alternative URLs:
+     * - Returns WORKING if any source is WORKING.
+     * - Returns confirmed broken ONLY if every source has been checked and confirmed broken.
+     * - Returns CORS_OR_NETWORK / UNKNOWN_ERROR / null (never hidden!) if any source is unverified or unchecked.
      */
-    StreamHealthChecker.prototype.enqueue = function (source, channel, onDone) {
-        if (!source || !source.url || !Zorio.Utils.isValidUrl(source.url)) return;
-        if (this._queuedUrls[source.url]) return;
-        if (this._queue.length >= MAX_QUEUE_SIZE) return;
+    StreamHealthChecker.prototype.getChannelCheckState = function (channel) {
+        if (!channel) return null;
+        var urls = [];
+        if (Array.isArray(channel.sources) && channel.sources.length) {
+            for (var i = 0; i < channel.sources.length; i++) {
+                if (channel.sources[i] && channel.sources[i].url) urls.push(channel.sources[i].url);
+            }
+        } else if (Array.isArray(channel.streams) && channel.streams.length) {
+            for (var j = 0; j < channel.streams.length; j++) {
+                if (channel.streams[j] && channel.streams[j].url) urls.push(channel.streams[j].url);
+            }
+        } else if (channel.url) {
+            urls.push(channel.url);
+        }
 
-        // Skip if recently checked and still fresh in SmartCache
-        if (Zorio.smartCache) {
-            var cached = Zorio.smartCache.getSourceStats(source.url);
-            if (cached && cached.lastChecked && (Date.now() - cached.lastChecked) < 5 * 60 * 1000) {
-                if (typeof onDone === 'function') onDone(cached);
-                return;
+        if (!urls.length) return null;
+
+        var hasUnchecked = false;
+        var hasUnverified = false;
+        var lastUnverified = null;
+        var lastBroken = null;
+
+        for (var u = 0; u < urls.length; u++) {
+            var rec = this.getUrlResult(urls[u]);
+            if (!rec) {
+                hasUnchecked = true;
+                continue;
+            }
+            if (rec.state === CHECK_STATES.WORKING) return CHECK_STATES.WORKING;
+            if (isUnverifiedState(rec.state)) {
+                hasUnverified = true;
+                lastUnverified = rec.state;
+            } else if (isConfirmedBrokenState(rec.state)) {
+                lastBroken = rec.state;
             }
         }
 
-        this._queuedUrls[source.url] = true;
-        this._queue.push({ source: source, channel: channel || null, onDone: onDone || null });
-        this._pump();
+        if (hasUnchecked) return null;
+        if (hasUnverified) return lastUnverified;
+        return lastBroken;
+    };
+
+    StreamHealthChecker.prototype.isChannelConfirmedBroken = function (channel) {
+        var st = this.getChannelCheckState(channel);
+        return isConfirmedBrokenState(st);
+    };
+
+    StreamHealthChecker.prototype.getSummary = function (channels) {
+        var list = Array.isArray(channels)
+            ? channels
+            : (Zorio.playlistService ? (Zorio.playlistService.getCatalog().channels || []) : []);
+
+        var working = 0;
+        var broken = 0;
+        var unverified = 0;
+        var unchecked = 0;
+
+        for (var i = 0; i < list.length; i++) {
+            var st = this.getChannelCheckState(list[i]);
+            if (st === CHECK_STATES.WORKING) working += 1;
+            else if (isConfirmedBrokenState(st)) broken += 1;
+            else if (isUnverifiedState(st)) unverified += 1;
+            else unchecked += 1;
+        }
+
+        var lastCheckAt = Zorio.Storage ? (Zorio.Storage.getSettings().lastCheckAt || 0) : 0;
+
+        return {
+            total: list.length,
+            working: working,
+            broken: broken,
+            unverified: unverified,
+            unchecked: unchecked,
+            isRunning: this._runningScan,
+            lastCheckAt: lastCheckAt
+        };
+    };
+
+    StreamHealthChecker.prototype.isRunning = function () {
+        return this._runningScan;
+    };
+
+    /**
+     * Starts gradual, non-blocking background scan of channels.
+     * - `force=false`: skips channels with fresh cached results (within configured interval).
+     * - `force=true`: re-checks all channels ("Перевірити зараз").
+     */
+    StreamHealthChecker.prototype.startBackgroundScan = function (channels, options) {
+        var opts = options || {};
+        var force = !!opts.force;
+        var list = Array.isArray(channels)
+            ? channels
+            : (Zorio.playlistService ? (Zorio.playlistService.getCatalog().channels || []) : []);
+
+        if (!list.length) {
+            if (typeof opts.onComplete === 'function') opts.onComplete(this.getSummary(list));
+            return 0;
+        }
+
+        if (force) this.cancelAll();
+
+        this._scanToken += 1;
+        this._lastScannedChannels = list;
+        this._onScanComplete = typeof opts.onComplete === 'function' ? opts.onComplete : null;
+        var added = 0;
+
+        for (var i = 0; i < list.length; i++) {
+            var ch = list[i];
+            if (!ch) continue;
+            var srcs = Array.isArray(ch.sources) && ch.sources.length
+                ? ch.sources
+                : (ch.url ? [{ url: ch.url, headers: ch.headers || {}, geoBlocked: !!ch.geoBlocked }] : []);
+
+            for (var s = 0; s < srcs.length; s++) {
+                var src = srcs[s];
+                if (!src || !src.url || !/^https?:\/\//i.test(src.url)) continue;
+                if (!force && this.isUrlResultFresh(src.url)) continue;
+                if (this._queuedUrls[src.url]) continue;
+
+                this._queuedUrls[src.url] = true;
+                this._queue.push({ source: src, channel: ch, token: this._scanToken });
+                added += 1;
+            }
+        }
+
+        if (added > 0) {
+            this._runningScan = true;
+            this._pump();
+        } else {
+            this._runningScan = false;
+            if (Zorio.Storage) Zorio.Storage.set(Zorio.Storage.KEYS.LAST_CHECK_AT, Date.now());
+            if (this._onScanComplete) {
+                var doneCb = this._onScanComplete;
+                this._onScanComplete = null;
+                doneCb(this.getSummary(list));
+            }
+        }
+
+        return added;
+    };
+
+    StreamHealthChecker.prototype._scheduleUiNotify = function () {
+        var self = this;
+        if (this._pendingUiEmit) return;
+        this._pendingUiEmit = true;
+        setTimeout(function () {
+            self._pendingUiEmit = false;
+            Zorio.events.emit('health:updated', self.getSummary());
+        }, 450);
     };
 
     StreamHealthChecker.prototype._pump = function () {
         var self = this;
-        while (this._inFlight < MAX_CONCURRENT_CHECKS && this._queue.length > 0) {
+        while (this._inFlight < this._maxConcurrent && this._queue.length > 0) {
             var job = this._queue.shift();
-            if (!job) break;
+            if (!job || job.token !== this._scanToken) continue;
             this._runJob(job);
+        }
+
+        if (this._inFlight === 0 && this._queue.length === 0 && this._runningScan) {
+            this._runningScan = false;
+            if (Zorio.Storage) Zorio.Storage.set(Zorio.Storage.KEYS.LAST_CHECK_AT, Date.now());
+            var summary = this.getSummary(this._lastScannedChannels);
+            Zorio.events.emit('health:updated', summary);
+            if (this._onScanComplete) {
+                var cb = this._onScanComplete;
+                this._onScanComplete = null;
+                try { cb(summary); } catch (e) {}
+            }
         }
     };
 
@@ -2017,95 +2317,70 @@
         this._inFlight += 1;
 
         var streamType = Zorio.sourceResolver ? Zorio.sourceResolver.detectStreamType(url) : 'hls';
-        if (streamType === 'rtmp' || streamType === 'rtsp' || streamType === 'udp') {
-            var unsupErr = Zorio.ErrorHandler
-                ? Zorio.ErrorHandler.create('UNSUPPORTED_FORMAT', 'Протокол ' + streamType.toUpperCase() + ' не підтримується')
-                : { code: 'UNSUPPORTED_FORMAT', message: 'Непідтримуваний формат' };
-            if (Zorio.smartCache) Zorio.smartCache.recordSourceFailure(url, unsupErr);
-            this._finishJob(job, { ok: false, url: url, error: unsupErr, method: 'static' });
-            return;
-        }
-
         var handle = this._net.fetchText(url, function (body, meta) {
             delete self._activeHandles[url];
+            if (job.token !== self._scanToken) {
+                self._inFlight = Math.max(0, self._inFlight - 1);
+                return;
+            }
             var respMs = meta ? meta.durationMs : 0;
+            var status = meta ? meta.status : 200;
 
             if (streamType === 'hls') {
                 var hlsCheck = validateM3U8(body, (meta && meta.finalUrl) ? meta.finalUrl : url);
                 if (!hlsCheck.ok) {
-                    var hlsErr = Zorio.ErrorHandler
-                        ? Zorio.ErrorHandler.create(hlsCheck.errorCode, hlsCheck.reason, meta ? meta.status : 200)
-                        : { code: hlsCheck.errorCode, message: hlsCheck.reason };
-                    if (Zorio.smartCache) Zorio.smartCache.recordSourceFailure(url, hlsErr);
-                    self._finishJob(job, { ok: false, url: url, error: hlsErr, responseTimeMs: respMs, method: 'http_hls' });
+                    self._setUrlResult(url, hlsCheck.state, { httpStatus: status, responseTimeMs: respMs });
+                    self._finishJob(job);
                     return;
                 }
             } else if (streamType === 'dash') {
                 var mpdCheck = validateMPD(body);
                 if (!mpdCheck.ok) {
-                    var mpdErr = Zorio.ErrorHandler
-                        ? Zorio.ErrorHandler.create(mpdCheck.errorCode, mpdCheck.reason, meta ? meta.status : 200)
-                        : { code: mpdCheck.errorCode, message: mpdCheck.reason };
-                    if (Zorio.smartCache) Zorio.smartCache.recordSourceFailure(url, mpdErr);
-                    self._finishJob(job, { ok: false, url: url, error: mpdErr, responseTimeMs: respMs, method: 'http_dash' });
+                    self._setUrlResult(url, mpdCheck.state, { httpStatus: status, responseTimeMs: respMs });
+                    self._finishJob(job);
                     return;
                 }
             }
 
-            // Note: HTTP 200 + valid manifest confirms manifest reachability, NOT full video decoding.
-            // We record responseTimeMs & manifest availability; real playback confirmation upgrades status to verified.
-            source.lastChecked = Date.now();
-            source.responseTimeMs = respMs;
-            if (source.status === 'unknown') source.status = 'reachable';
-            self._finishJob(job, {
-                ok: true,
-                url: url,
-                status: meta ? meta.status : 200,
-                redirected: !!(meta && meta.redirected),
-                responseTimeMs: respMs,
-                method: 'http_manifest'
-            });
+            self._setUrlResult(url, CHECK_STATES.WORKING, { httpStatus: status, responseTimeMs: respMs });
+            self._finishJob(job);
         }, function (errMsg, meta) {
             delete self._activeHandles[url];
-            var status = meta && meta.status ? meta.status : 0;
-            // Important: in browsers/Lampa WebView, status=0 often means CORS restriction rather than a dead stream.
-            // Do NOT mark CORS status=0 as failed during background probe — let the actual video player verify it!
-            if (status === 0 && !(meta && meta.timedOut)) {
-                self._finishJob(job, {
-                    ok: null,
-                    url: url,
-                    reason: 'CORS_DEFER_TO_PLAYER',
-                    responseTimeMs: meta ? meta.durationMs : 0,
-                    method: 'deferred_to_player'
-                });
+            if (job.token !== self._scanToken) {
+                self._inFlight = Math.max(0, self._inFlight - 1);
                 return;
             }
-
-            var errObj = Zorio.ErrorHandler
-                ? Zorio.ErrorHandler.classifyHttpStatus(status, { timedOut: !!(meta && meta.timedOut), geoBlocked: !!(source.geoBlocked) })
-                : { code: 'UNAVAILABLE', message: errMsg || 'Недоступно', httpStatus: status };
-
-            source.status = (errObj.code === 'AUTH_REQUIRED' || errObj.code === 'REGION_BLOCKED') ? 'blocked' : 'failed';
-            source.lastChecked = Date.now();
-            source.failures = (source.failures || 0) + 1;
-            if (Zorio.smartCache) Zorio.smartCache.recordSourceFailure(url, errObj);
-            self._finishJob(job, { ok: false, url: url, error: errObj, responseTimeMs: meta ? meta.durationMs : 0, method: 'http' });
+            var status = meta && meta.status ? meta.status : 0;
+            var state = classifyHttpOutcome(status, meta);
+            self._setUrlResult(url, state, { httpStatus: status, responseTimeMs: meta ? meta.durationMs : 0 });
+            self._finishJob(job);
         }, CHECK_TIMEOUT_MS, { headers: source.headers || {} });
 
         this._activeHandles[url] = handle;
     };
 
-    StreamHealthChecker.prototype._finishJob = function (job, result) {
+    StreamHealthChecker.prototype._finishJob = function (job) {
+        var self = this;
         this._inFlight = Math.max(0, this._inFlight - 1);
         delete this._queuedUrls[job.source.url];
-        if (typeof job.onDone === 'function') {
-            try { job.onDone(result); } catch (e) {}
+        this._scheduleUiNotify();
+
+        if (this._queue.length > 0 && this._pacingMs > 0) {
+            if (!this._paceTimer) {
+                this._paceTimer = setTimeout(function () {
+                    self._paceTimer = null;
+                    self._pump();
+                }, this._pacingMs);
+            }
+        } else {
+            this._pump();
         }
-        this._pump();
     };
 
     /**
-     * Records actual player verification outcome (the authoritative source of truth on Smart TV/Lampa).
+     * Records actual player verification outcome (authoritative truth on Smart TV/Lampa):
+     * - If a channel plays successfully -> immediately marks WORKING and restores it if hidden!
+     * - If a channel fails with HTTP 401/403/404/5xx/timeout -> records corresponding state.
      */
     StreamHealthChecker.prototype.recordPlayerResult = function (channel, candidate, ok, details) {
         if (!candidate || !candidate.url) return;
@@ -2113,6 +2388,8 @@
         var now = Date.now();
 
         if (ok) {
+            var prev = this.getUrlResult(candidate.url);
+            this._setUrlResult(candidate.url, CHECK_STATES.WORKING, { httpStatus: 200, responseTimeMs: d.responseTimeMs || 0 });
             if (Zorio.smartCache) {
                 Zorio.smartCache.recordSourceSuccess(candidate.url, { responseTimeMs: d.responseTimeMs || 0 });
                 var identity = Zorio.sourceResolver ? Zorio.sourceResolver.getChannelIdentity(channel) : '';
@@ -2125,44 +2402,31 @@
                     });
                 }
             }
-            this._syncChannelSourceObject(channel, candidate.url, true, now, d.responseTimeMs || 0);
+            if (prev && isConfirmedBrokenState(prev.state)) {
+                this._scheduleUiNotify();
+            }
         } else {
-            var errObj = d.error || (Zorio.ErrorHandler ? Zorio.ErrorHandler.create('UNAVAILABLE') : { code: 'UNAVAILABLE' });
+            var errObj = d.error || { code: 'UNAVAILABLE', httpStatus: 0 };
+            var mappedState = CHECK_STATES.CORS_OR_NETWORK;
+            if (errObj.code === 'AUTH_REQUIRED' || errObj.httpStatus === 401) mappedState = CHECK_STATES.AUTH_REQUIRED;
+            else if (errObj.code === 'REGION_BLOCKED' || errObj.httpStatus === 403) mappedState = CHECK_STATES.HTTP_403;
+            else if (errObj.code === 'NOT_FOUND' || errObj.httpStatus === 404) mappedState = CHECK_STATES.HTTP_404;
+            else if (errObj.code === 'SERVER_ERROR' || (errObj.httpStatus >= 500)) mappedState = CHECK_STATES.SERVER_UNAVAILABLE;
+            else if (errObj.code === 'NETWORK_TIMEOUT') mappedState = CHECK_STATES.TIMEOUT;
+
+            this._setUrlResult(candidate.url, mappedState, { httpStatus: errObj.httpStatus || 0 });
             if (Zorio.smartCache) {
                 Zorio.smartCache.recordSourceFailure(candidate.url, errObj);
-                var id2 = Zorio.sourceResolver ? Zorio.sourceResolver.getChannelIdentity(channel) : '';
-                var pref = id2 ? Zorio.smartCache.getPreferredSource(id2) : null;
-                if (pref && pref.url === candidate.url) {
-                    Zorio.smartCache.clearPreferredSource(id2);
-                }
-            }
-            this._syncChannelSourceObject(channel, candidate.url, false, now, 0, errObj.code);
-        }
-    };
-
-    StreamHealthChecker.prototype._syncChannelSourceObject = function (channel, url, isOk, now, respMs, errCode) {
-        if (!channel) return;
-        var list = Array.isArray(channel.sources) ? channel.sources : (Array.isArray(channel.streams) ? channel.streams : []);
-        for (var i = 0; i < list.length; i++) {
-            if (list[i] && list[i].url === url) {
-                list[i].lastChecked = now;
-                if (isOk) {
-                    list[i].status = 'working';
-                    list[i].lastSuccess = now;
-                    list[i].successes = (list[i].successes || 0) + 1;
-                    if (respMs > 0) list[i].responseTimeMs = respMs;
-                } else {
-                    list[i].status = (errCode === 'AUTH_REQUIRED' || errCode === 'REGION_BLOCKED') ? 'blocked' : 'failed';
-                    list[i].failures = (list[i].failures || 0) + 1;
-                }
-                break;
             }
         }
     };
 
     StreamHealthChecker.prototype.cancelAll = function () {
+        this._scanToken += 1;
+        this._runningScan = false;
         this._queue = [];
         this._queuedUrls = {};
+        if (this._paceTimer) { clearTimeout(this._paceTimer); this._paceTimer = null; }
         var keys = Object.keys(this._activeHandles);
         for (var i = 0; i < keys.length; i++) {
             try { if (this._activeHandles[keys[i]]) this._activeHandles[keys[i]].abort(); } catch (e) {}
@@ -2170,6 +2434,14 @@
         this._activeHandles = {};
         this._net.clear();
         this._inFlight = 0;
+    };
+
+    StreamHealthChecker.prototype.clearCache = function () {
+        this._results = {};
+        if (Zorio.Storage) {
+            Zorio.Storage.set(STORAGE_KEY_RESULTS, {});
+            Zorio.Storage.set(Zorio.Storage.KEYS.LAST_CHECK_AT, 0);
+        }
     };
 
     Zorio.StreamHealthChecker = StreamHealthChecker;
@@ -3083,26 +3355,54 @@
      * any legacy default playlists cleanly without deleting user-added playlists.
      */
     PlaylistService.prototype.ensureDefaultPlaylist = function () {
-        // No built-in sources: remove any legacy built-in playlists while keeping all user-added playlists
+        var def = Zorio.DEFAULT_PLAYLIST;
+        if (!def) return null;
+
         var playlists = this.getPlaylists();
-        var cleaned = [];
+        var existing = null;
         var changed = false;
+
         for (var i = 0; i < playlists.length; i++) {
             var pl = playlists[i];
-            if (pl && (pl.isDefault || pl.type === 'smart' ||
+            if (pl.id === def.id || pl.isDefault ||
                 pl.id === 'zorio_engine2_iptv' || pl.id === 'zorio_unified_iptv' ||
-                pl.id === 'zorio_smart_ua' || pl.id === 'default_ua_iptv')) {
-                Zorio.Storage.removePlaylistCache(pl.id);
-                changed = true;
-                continue;
+                pl.id === 'zorio_smart_ua' || pl.id === 'default_ua_iptv') {
+                if (pl.id !== def.id || pl.url !== def.url || pl.type !== def.type) {
+                    Zorio.Storage.removePlaylistCache(pl.id);
+                    pl.id = def.id;
+                    pl.name = def.name;
+                    pl.url = def.url;
+                    pl.type = def.type;
+                    pl.isDefault = true;
+                    pl.updatedAt = 0;
+                    changed = true;
+                }
+                existing = pl;
+                break;
             }
-            cleaned.push(pl);
         }
-        if (changed) {
-            Zorio.Storage.savePlaylists(cleaned);
-            if (cleaned.length === 0) Zorio.Storage.setActivePlaylistId('all');
+
+        if (!existing) {
+            existing = {
+                id: def.id,
+                name: def.name,
+                type: def.type,
+                url: def.url,
+                isDefault: true,
+                rawContent: '',
+                channelCount: 0,
+                updatedAt: 0,
+                status: 'loading',
+                error: '',
+                epgUrl: ''
+            };
+            playlists.unshift(existing);
+            Zorio.Storage.savePlaylists(playlists);
+        } else if (changed) {
+            Zorio.Storage.savePlaylists(playlists);
         }
-        return null;
+
+        return existing;
     };
 
     PlaylistService.prototype._computeStats = function (channels, totalLoaded, okSources, totalSources) {
@@ -6185,9 +6485,11 @@
     TvView.prototype.getChannelsForCurrentCountry = function () {
         var catalog = Zorio.playlistService.getCatalog();
         var channels = catalog.channels || [];
+        var hideBroken = !!(Zorio.Storage && Zorio.Storage.getSettings().hideBrokenChannels && Zorio.streamHealthChecker);
         var out = [];
         for (var i = 0; i < channels.length; i++) {
             var ch = channels[i];
+            if (hideBroken && Zorio.streamHealthChecker.isChannelConfirmedBroken(ch)) continue;
             if (this._country && this._country !== 'ALL' && (ch.country || 'INT') !== this._country) continue;
             if (this._language && this._language !== 'ALL' && (ch.language || '') !== this._language) continue;
             if (this._quality && this._quality !== 'ALL' && !matchesQualityFilter(ch.qualityTag, this._quality)) continue;
@@ -6810,6 +7112,18 @@
     var Zorio = global.Zorio = global.Zorio || {};
     var registered = false;
 
+    function setSettingValueText(item, text) {
+        if (!item) return;
+        try {
+            var valEl = typeof item.find === 'function' ? item.find('.settings-param__value') : null;
+            if (valEl && valEl.length) valEl.text(text);
+            else if (typeof item.find === 'function') {
+                var descEl = item.find('.settings-param__descr');
+                if (descEl && descEl.length) descEl.text(text);
+            }
+        } catch (e) {}
+    }
+
     function registerSettings() {
         if (registered) return;
         if (typeof Lampa === 'undefined' || !Lampa.SettingsApi) return;
@@ -6825,12 +7139,150 @@
                 '</svg>'
         });
 
+        // --- Intelligent Channel Checking & Filtering ---
+        Lampa.SettingsApi.addParam({
+            component: 'zorio',
+            param: {
+                name: KEYS.AUTO_CHECK_CHANNELS,
+                type: 'select',
+                values: { 'true': 'Увімкнено', 'false': 'Вимкнено' },
+                'default': 'true'
+            },
+            field: {
+                name: 'Автоматична перевірка каналів',
+                description: 'Поступова фонова перевірка доступності потоків без блокування каталогу'
+            },
+            onChange: function () {
+                var s = Zorio.Storage.getSettings();
+                Zorio.events.emit('settings:changed', s);
+                if (s.autoCheckChannels && Zorio.streamHealthChecker && Zorio.playlistService) {
+                    Zorio.streamHealthChecker.startBackgroundScan(Zorio.playlistService.getCatalog().channels || [], { force: false });
+                } else if (!s.autoCheckChannels && Zorio.streamHealthChecker) {
+                    Zorio.streamHealthChecker.cancelAll();
+                }
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'zorio',
+            param: {
+                name: KEYS.HIDE_BROKEN_CHANNELS,
+                type: 'select',
+                values: { 'false': 'Вимкнено', 'true': 'Увімкнено' },
+                'default': 'false'
+            },
+            field: {
+                name: 'Не показувати непрацюючі канали',
+                description: 'Автоматично приховувати підтверджено непрацюючі канали (канали з CORS або невідомим статусом залишаються; при відновленні канал повертається сам)'
+            },
+            onChange: function () {
+                Zorio.events.emit('settings:changed', Zorio.Storage.getSettings());
+                Zorio.events.emit('catalog:changed', { filterChanged: true });
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'zorio',
+            param: {
+                name: KEYS.CHECK_INTERVAL_HOURS,
+                type: 'select',
+                values: { '1': 'Кожну годину', '6': 'Кожні 6 годин', '12': 'Кожні 12 годин', '24': 'Раз на 24 години' },
+                'default': '6'
+            },
+            field: {
+                name: 'Інтервал повторної перевірки',
+                description: 'Як часто повторно перевіряти кешовані результати доступності каналів'
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'zorio',
+            param: { name: 'zorio_check_now', type: 'trigger' },
+            field: {
+                name: 'Перевірити зараз',
+                description: 'Запустити поступову фонову перевірку всіх каналів у каталозі'
+            },
+            onChange: function () {
+                if (!Zorio.streamHealthChecker || !Zorio.playlistService) return;
+                var list = Zorio.playlistService.getCatalog().channels || [];
+                if (!list.length) {
+                    if (Lampa.Noty) Lampa.Noty.show('ZORIO: каталог порожній — спочатку завантажте плейлист');
+                    return;
+                }
+                var queued = Zorio.streamHealthChecker.startBackgroundScan(list, {
+                    force: true,
+                    onComplete: function (summary) {
+                        if (Lampa.Noty) {
+                            Lampa.Noty.show('Перевірку завершено • Працює: ' + summary.working +
+                                ' • Не працює: ' + summary.broken +
+                                ' • Не вдалося перевірити: ' + summary.unverified);
+                        }
+                    }
+                });
+                if (Lampa.Noty) Lampa.Noty.show('ZORIO: запущено фонову перевірку (' + queued + ' потоків)…');
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'zorio',
+            param: { name: 'zorio_stat_last_check', type: 'static' },
+            field: {
+                name: 'Остання перевірка',
+                description: 'Час останнього завершеного сканування каналів'
+            },
+            onRender: function (item) {
+                var s = Zorio.streamHealthChecker ? Zorio.streamHealthChecker.getSummary() : { lastCheckAt: 0, isRunning: false };
+                var txt = s.isRunning ? 'Триває перевірка…' : (s.lastCheckAt ? Zorio.Utils.formatDateTime(s.lastCheckAt) : 'Ще не виконувалась');
+                setSettingValueText(item, txt);
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'zorio',
+            param: { name: 'zorio_stat_working', type: 'static' },
+            field: {
+                name: 'Кількість працюючих каналів',
+                description: 'Підтверджено доступні потоки'
+            },
+            onRender: function (item) {
+                var s = Zorio.streamHealthChecker ? Zorio.streamHealthChecker.getSummary() : { working: 0 };
+                setSettingValueText(item, String(s.working));
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'zorio',
+            param: { name: 'zorio_stat_broken', type: 'static' },
+            field: {
+                name: 'Кількість непрацюючих каналів',
+                description: 'Підтверджені 404 / 403 / 401 / 5xx / тайм-аут'
+            },
+            onRender: function (item) {
+                var s = Zorio.streamHealthChecker ? Zorio.streamHealthChecker.getSummary() : { broken: 0 };
+                setSettingValueText(item, String(s.broken));
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: 'zorio',
+            param: { name: 'zorio_stat_unverified', type: 'static' },
+            field: {
+                name: 'Не вдалося перевірити (CORS / мережа)',
+                description: 'Залишаються видимими у каталозі, доки не перевіряться'
+            },
+            onRender: function (item) {
+                var s = Zorio.streamHealthChecker ? Zorio.streamHealthChecker.getSummary() : { unverified: 0, unchecked: 0 };
+                setSettingValueText(item, String(s.unverified + s.unchecked));
+            }
+        });
+
+        // --- Playlists & Player Settings ---
         Lampa.SettingsApi.addParam({
             component: 'zorio',
             param: { name: 'zorio_open_playlists', type: 'trigger' },
             field: {
                 name: 'Мої IPTV-плейлисти',
-                description: 'Додати або видалити власний M3U/M3U8 плейлист та налаштувати EPG'
+                description: 'Керування вбудованим DuckKota Online та додатковими M3U/M3U8 плейлистами'
             },
             onChange: function () {
                 if (Lampa.Activity && typeof Lampa.Activity.push === 'function') {
@@ -6842,25 +7294,6 @@
                         page: 1
                     });
                 }
-            }
-        });
-
-        Lampa.SettingsApi.addParam({
-            component: 'zorio',
-            param: { name: 'zorio_show_diagnostics', type: 'trigger' },
-            field: {
-                name: 'Діагностика потоків (звіт)',
-                description: 'Показати статистику перевірених, робочих і проблемних каналів'
-            },
-            onChange: function () {
-                if (!Zorio.diagnostics) return;
-                var s = Zorio.diagnostics.getSummary();
-                var text = 'Усього: ' + s.totalChannels +
-                    ' • Робочих: ' + s.working +
-                    ' • Тимч. недоступні: ' + s.temporarilyUnavailable +
-                    ' • Геоблок/Авториз.: ' + s.geoBlocked +
-                    ' • Без альтернатив: ' + s.withoutAlternatives;
-                if (Lampa.Noty) Lampa.Noty.show(text);
             }
         });
 
@@ -6922,7 +7355,7 @@
             },
             field: {
                 name: 'Автоматичне оновлення плейлистів',
-                description: 'Інтервал фонового оновлення ваших підключених плейлистів'
+                description: 'Інтервал фонового оновлення підключених плейлистів'
             }
         });
 
@@ -6936,7 +7369,7 @@
             },
             field: {
                 name: 'Масштаб інтерфейсу ZORIO',
-                description: 'Зручний розмір елементів для великих ТВ або невеликих екранів'
+                description: 'Зручний розмір елементів для великих ТВ або планшетів'
             },
             onChange: function () {
                 Zorio.events.emit('settings:changed', Zorio.Storage.getSettings());
@@ -6968,7 +7401,7 @@
                 description: 'Вкажіть URL телепрограми XMLTV (.xml або .xml.gz)'
             },
             onChange: function (val) {
-                if (Zorio.epgService) Zorio.epgService.load(val || '');
+                if (Zorio.epgService) Zorio.epgService.load(val || Zorio.DEFAULT_EPG_URL || '');
             }
         });
 
@@ -7018,7 +7451,7 @@
         this._playlistsView = new Zorio.PlaylistsView(this);
         this._player = new Zorio.ZorioPlayer(this);
 
-        this._onCatalogChanged = function () {
+        this._onCatalogChanged = function (ev) {
             self.renderTopFilters();
             if (self._view === 'tv' && self._root) {
                 var shouldAutoSelect = !self._tvView._selectedChannel;
@@ -7026,6 +7459,7 @@
             } else if (self._view === 'playlists') {
                 self._playlistsView.refreshView();
             }
+            if (!(ev && ev.filterChanged)) self._scheduleAutoHealthCheck();
         };
 
         this._onPlaylistsUpdated = function () {
@@ -7041,6 +7475,13 @@
 
         this._onSettingsChanged = function (settings) {
             self._applyVisualSettings(settings);
+        };
+
+        this._onHealthUpdated = function () {
+            if (Zorio.Storage && Zorio.Storage.getSettings().hideBrokenChannels && self._view === 'tv' && self._root) {
+                self.renderTopFilters();
+                self._tvView._renderChannels(false);
+            }
         };
     }
 
@@ -7143,6 +7584,7 @@
         Zorio.events.on('playlists:updated', this._onPlaylistsUpdated);
         Zorio.events.on('epg:updated', this._onEpgUpdated);
         Zorio.events.on('settings:changed', this._onSettingsChanged);
+        Zorio.events.on('health:updated', this._onHealthUpdated);
 
         this._startClock();
         Zorio.playlistService.init();
@@ -7152,7 +7594,19 @@
         }
 
         this.showView(this._view);
+        this._scheduleAutoHealthCheck();
         return this.render();
+    };
+
+
+    ZorioComponent.prototype._scheduleAutoHealthCheck = function () {
+        if (!Zorio.streamHealthChecker || !Zorio.Storage || !Zorio.playlistService) return;
+        if (!Zorio.Storage.getSettings().autoCheckChannels) return;
+        if (this._healthStartTimer) clearTimeout(this._healthStartTimer);
+        this._healthStartTimer = setTimeout(function () {
+            var chs = Zorio.playlistService.getCatalog().channels || [];
+            if (chs.length) Zorio.streamHealthChecker.startBackgroundScan(chs, { force: false });
+        }, 1500);
     };
 
     ZorioComponent.prototype._startClock = function () {
@@ -7347,6 +7801,8 @@
         Zorio.events.off('playlists:updated', this._onPlaylistsUpdated);
         Zorio.events.off('epg:updated', this._onEpgUpdated);
         Zorio.events.off('settings:changed', this._onSettingsChanged);
+        Zorio.events.off('health:updated', this._onHealthUpdated);
+        if (this._healthStartTimer) { clearTimeout(this._healthStartTimer); this._healthStartTimer = null; }
 
         this._player.close(true);
         this._tvView.unmount();
